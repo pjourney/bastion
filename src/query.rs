@@ -226,7 +226,7 @@ pub fn object_view_for_ref(store: &Store, investigation_id: Uuid, raw: &str) -> 
     }
 }
 
-/// Enriched Object Explorer panel for the Gotham Entity Inspector.
+/// Enriched Object Explorer panel for the Entity Inspector.
 ///
 /// Additive fields on top of [`ObjectView`]: property assertion history with conflict flags,
 /// entity-scoped Admiralty / corroboration, chronological events, and a TLP-isolated cross-case

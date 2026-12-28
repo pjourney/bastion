@@ -265,7 +265,7 @@ export function TriadWorkspace({
       >
         <div>
           <div className="text-[10px] uppercase tracking-[0.16em]" style={{ color: "var(--text-faint)" }}>
-            Synchronized Gotham Triad
+            Synchronized Triad
           </div>
           <h1 className="mt-1 text-[18px] font-semibold tracking-tight">
             Graph · Map · Timeline

@@ -9,7 +9,7 @@ A **published** tagged GitHub Release is the supported one-liner. It verifies a 
 Pin both the script URL and `OS_INT_VERSION` to the same tag. Do not fetch `install.sh` from `main`; a newer script on `main` may not match the tagged archive layout.
 
 ```bash
-OS_INT_VERSION=v0.2.1 curl -fsSL https://raw.githubusercontent.com/pjourney/osint-rat/v0.2.1/scripts/install.sh | bash
+OS_INT_VERSION=v0.2.1 curl -fsSL https://raw.githubusercontent.com/pjourney/bastion/v0.2.1/scripts/install.sh | bash
 ```
 
 `OS_INT_VERSION=latest` (the script default) calls GitHub `/releases/latest`. **Draft releases are not latest.** The Release workflow attaches binaries to a draft GitHub Release; `/releases/latest` stays empty until a maintainer publishes that draft. Pin a tag after publish, or install from source until then.
@@ -26,7 +26,7 @@ os-int doctor
 The crate is not on crates.io yet. Fetch GitHub Release artifacts from this repository:
 
 ```bash
-cargo binstall --git https://github.com/pjourney/osint-rat
+cargo binstall --git https://github.com/pjourney/bastion
 ```
 
 `Cargo.toml` carries `[package.metadata.binstall]` with hardcoded `.tar.gz` / `.zip` URLs so the binary is fetched from GitHub Releases, not built from source. `cargo binstall os-int` (crates.io lookup) will fail until a crate is published; that publish is deferred.
@@ -46,28 +46,28 @@ A tap recipe would `url` one of those tarballs, `sha256` the matching `.sha256` 
 
 ## Windows
 
-Download `os-int-x86_64-pc-windows-msvc.zip` from a **published** [GitHub Release](https://github.com/pjourney/osint-rat/releases), verify the `.sha256` file, and put `os-int.exe` on your `PATH`. The zip nests `os-int-x86_64-pc-windows-msvc/os-int.exe`. PowerShell:
+Download `os-int-x86_64-pc-windows-msvc.zip` from a **published** [GitHub Release](https://github.com/pjourney/bastion/releases), verify the `.sha256` file, and put `os-int.exe` on your `PATH`. The zip nests `os-int-x86_64-pc-windows-msvc/os-int.exe`. PowerShell:
 
 ```powershell
 Get-FileHash os-int-x86_64-pc-windows-msvc.zip -Algorithm SHA256
 ```
 
-There is no `install.sh` for Windows. `cargo install --git https://github.com/pjourney/osint-rat` works when a Rust toolchain is present.
+There is no `install.sh` for Windows. `cargo install --git https://github.com/pjourney/bastion` works when a Rust toolchain is present.
 
 ## From source
 
 Rust **1.89** or newer (edition 2024). SQLite is bundled.
 
 ```bash
-git clone https://github.com/pjourney/osint-rat.git
-cd osint-rat
+git clone https://github.com/pjourney/bastion.git
+cd bastion
 cargo install --path .
 ```
 
 Or:
 
 ```bash
-cargo install --git https://github.com/pjourney/osint-rat
+cargo install --git https://github.com/pjourney/bastion
 ```
 
 Use this path when no published tagged release exists yet.

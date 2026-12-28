@@ -133,7 +133,7 @@ pub struct PivotMatrixPair {
     pub sample_keys: Vec<String>,
 }
 
-/// One entity occurrence inside a bridge, enriched for Gotham navigation.
+/// One entity occurrence inside a bridge, enriched for workbench navigation.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PivotMatrixOccurrence {
     pub investigation_id: Uuid,

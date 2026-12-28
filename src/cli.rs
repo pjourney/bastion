@@ -441,7 +441,7 @@ pub enum Command {
         #[arg(long)]
         allow_non_loopback: bool,
     },
-    /// Launch the embedded Gotham-grade web UI (API + SPA on loopback).
+    /// Launch the embedded web workbench (API + SPA on loopback).
     Ui {
         /// Bind address. Defaults to `127.0.0.1:8787`.
         #[arg(long, default_value = "127.0.0.1:8787")]

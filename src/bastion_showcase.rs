@@ -1,8 +1,8 @@
-//! Full-spectrum Gotham showcase investigation fixture.
+//! Full-spectrum Bastion showcase investigation fixture.
 //!
-//! The archive under `examples/gotham-showcase/` is this snapshot serialized. It uses
+//! The archive under `examples/bastion-showcase/` is this snapshot serialized. It uses
 //! documentation-range identifiers only (RFC 2606 domains, RFC 5737 / RFC 3849 addresses)
-//! so every Gotham workbench lights up without live collection or real-world PII.
+//! so every Bastion workbench lights up without live collection or real-world PII.
 
 use chrono::{TimeZone, Utc};
 use uuid::Uuid;
@@ -69,7 +69,7 @@ const fn uuid(tag: u8) -> Uuid {
 fn day(year: i32, month: u32, day: u32, hour: u32) -> Timestamp {
     Utc.with_ymd_and_hms(year, month, day, hour, 0, 0)
         .single()
-        .expect("gotham showcase timestamp")
+        .expect("bastion showcase timestamp")
 }
 
 fn actor() -> Identity {
@@ -79,9 +79,9 @@ fn actor() -> Identity {
     }
 }
 
-/// Portable archive for `examples/gotham-showcase/investigation.osint.json`.
-pub fn gotham_showcase_manifest() -> ArchiveManifest {
-    let data = gotham_showcase_data();
+/// Portable archive for `examples/bastion-showcase/investigation.osint.json`.
+pub fn bastion_showcase_manifest() -> ArchiveManifest {
+    let data = bastion_showcase_data();
     let audit_entry_count = data.audit.len() as u64;
     let audit_chain_head = data.audit.last().map(|entry| entry.hash.clone());
     ArchiveManifest {
@@ -95,8 +95,8 @@ pub fn gotham_showcase_manifest() -> ArchiveManifest {
     }
 }
 
-/// In-memory snapshot that lights every Gotham workbench with interconnected synthetic data.
-pub fn gotham_showcase_data() -> InvestigationData {
+/// In-memory snapshot that lights every Bastion workbench with interconnected synthetic data.
+pub fn bastion_showcase_data() -> InvestigationData {
     let t0 = day(2024, 9, 10, 8);
     let t1 = day(2024, 9, 12, 10);
     let t2 = day(2024, 9, 15, 14);
@@ -104,9 +104,9 @@ pub fn gotham_showcase_data() -> InvestigationData {
     let t4 = day(2024, 9, 20, 18);
     let mut data = InvestigationData::empty(Investigation {
         id: INVESTIGATION,
-        name: "Gotham Showcase".into(),
-        description: "Full-spectrum synthetic fixture for the embedded Gotham UI: geo arcs, multi-hop link prediction, ACH, snapshots, watches, and a pending HITL proposal. Documentation-range only.".into(),
-        tags: vec!["showcase".into(), "gotham".into(), "fixture".into()],
+        name: "Bastion Showcase".into(),
+        description: "Full-spectrum synthetic fixture for the embedded Bastion UI: geo arcs, multi-hop link prediction, ACH, snapshots, watches, and a pending HITL proposal. Documentation-range only.".into(),
+        tags: vec!["showcase".into(), "bastion".into(), "fixture".into()],
         marking: Marking::TlpGreen,
         created_at: t0,
         updated_at: t4,
@@ -118,7 +118,7 @@ pub fn gotham_showcase_data() -> InvestigationData {
         title: "northbridge.example".into(),
         kind: PageKind::Domain,
         target: Some("northbridge.example".into()),
-        description: "RFC 2606 documentation domain for the Gotham showcase.".into(),
+        description: "RFC 2606 documentation domain for the Bastion showcase.".into(),
         notes: "Import then open bastion ui — every workbench should populate immediately.".into(),
         entity_id: Some(DOMAIN_A),
         created_at: t0,
@@ -959,7 +959,7 @@ fn audit(t0: Timestamp, t3: Timestamp, t4: Timestamp) -> Vec<AuditEntry> {
         actor: identity.user_id.clone(),
         machine: identity.machine_name.clone(),
         occurred_at: t0,
-        summary: "Created Gotham Showcase".into(),
+        summary: "Created Bastion Showcase".into(),
         details: Fields::new(),
         target_ids: Vec::new(),
         prev_hash: String::new(),
@@ -1000,7 +1000,7 @@ fn audit(t0: Timestamp, t3: Timestamp, t4: Timestamp) -> Vec<AuditEntry> {
 }
 
 /// Canonical apex domain id in the showcase snapshot.
-pub fn gotham_domain_id() -> Uuid {
+pub fn showcase_domain_id() -> Uuid {
     DOMAIN_A
 }
 
@@ -1014,8 +1014,8 @@ mod tests {
 
     #[test]
     fn showcase_lights_geo_predict_ach_snapshots_watch_and_proposal() {
-        let data = gotham_showcase_data();
-        assert_eq!(data.investigation.name, "Gotham Showcase");
+        let data = bastion_showcase_data();
+        assert_eq!(data.investigation.name, "Bastion Showcase");
         assert!(data.entities.len() >= 10);
         assert!(data.hypotheses.len() >= 2);
         assert!(!data.hypothesis_evidence.is_empty());
@@ -1039,12 +1039,12 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "rewrite examples/gotham-showcase/investigation.osint.json from the builder"]
-    fn write_checked_in_gotham_showcase_archive() {
+    #[ignore = "rewrite examples/bastion-showcase/investigation.osint.json from the builder"]
+    fn write_checked_in_bastion_showcase_archive() {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/gotham-showcase/investigation.osint.json");
+            .join("examples/bastion-showcase/investigation.osint.json");
         std::fs::create_dir_all(path.parent().expect("parent")).expect("dir");
-        let json = serde_json::to_string_pretty(&gotham_showcase_manifest()).expect("json");
+        let json = serde_json::to_string_pretty(&bastion_showcase_manifest()).expect("json");
         std::fs::write(&path, format!("{json}\n")).expect("write");
     }
 }

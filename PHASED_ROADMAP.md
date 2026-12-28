@@ -15,16 +15,16 @@
 
 | Phase | Name | Status |
 | --- | --- | --- |
-| 0 | Foundation & vision freeze | Done ([#4](https://github.com/pjourney/osint-rat/pull/4)) |
-| 1 | Ontology runtime v1 | Done ([#5](https://github.com/pjourney/osint-rat/pull/5)) |
-| 2 | Graph & Search Around | Done ([#6](https://github.com/pjourney/osint-rat/pull/6)) |
-| 3 | Entity resolution | Done ([#7](https://github.com/pjourney/osint-rat/pull/7)) |
-| 4 | Ingest plane & connectors | Done ([#8](https://github.com/pjourney/osint-rat/pull/8)) |
-| 5 | Playbooks & automations | Done ([#9](https://github.com/pjourney/osint-rat/pull/9)) |
-| 6 | Temporal & geospatial | Done ([#10](https://github.com/pjourney/osint-rat/pull/10)) |
-| 7 | Team, markings & audit | Done ([#11](https://github.com/pjourney/osint-rat/pull/11)) |
-| 8 | Scale, API & STIX | Done ([#12](https://github.com/pjourney/osint-rat/pull/12)) |
-| 9 | Distribution, demos & open platform | Done ([#13](https://github.com/pjourney/osint-rat/pull/13)) |
+| 0 | Foundation & vision freeze | Done ([#4](https://github.com/pjourney/bastion/pull/4)) |
+| 1 | Ontology runtime v1 | Done ([#5](https://github.com/pjourney/bastion/pull/5)) |
+| 2 | Graph & Search Around | Done ([#6](https://github.com/pjourney/bastion/pull/6)) |
+| 3 | Entity resolution | Done ([#7](https://github.com/pjourney/bastion/pull/7)) |
+| 4 | Ingest plane & connectors | Done ([#8](https://github.com/pjourney/bastion/pull/8)) |
+| 5 | Playbooks & automations | Done ([#9](https://github.com/pjourney/bastion/pull/9)) |
+| 6 | Temporal & geospatial | Done ([#10](https://github.com/pjourney/bastion/pull/10)) |
+| 7 | Team, markings & audit | Done ([#11](https://github.com/pjourney/bastion/pull/11)) |
+| 8 | Scale, API & STIX | Done ([#12](https://github.com/pjourney/bastion/pull/12)) |
+| 9 | Distribution, demos & open platform | Done ([#13](https://github.com/pjourney/bastion/pull/13)) |
 
 ---
 

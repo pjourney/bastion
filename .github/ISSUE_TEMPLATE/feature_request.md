@@ -27,4 +27,4 @@ What you do today, and why it falls short.
 
 ## See also
 
-The [user guide](https://github.com/pjourney/osint-rat/blob/main/docs/guide.md) and [architecture notes](https://github.com/pjourney/osint-rat/blob/main/docs/ARCHITECTURE.md) describe the current behavior and the layer a change would live in.
+The [user guide](https://github.com/pjourney/bastion/blob/main/docs/guide.md) and [architecture notes](https://github.com/pjourney/bastion/blob/main/docs/ARCHITECTURE.md) describe the current behavior and the layer a change would live in.

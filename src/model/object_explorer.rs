@@ -1,4 +1,4 @@
-//! Read-only Object Explorer 2.0 panel data for the Gotham Entity Inspector.
+//! Read-only Object Explorer 2.0 panel data for the Entity Inspector.
 //!
 //! Pure helpers over workspace snapshots: per-property assertion history with conflict
 //! flags, entity-scoped Admiralty grades, and corroboration summaries. Cross-case pivot

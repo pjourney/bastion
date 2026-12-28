@@ -1,6 +1,6 @@
-# Gotham Showcase case
+# Bastion Showcase case
 
-A **full-spectrum** documentation-range fixture for the embedded Gotham SPA. It uses only RFC 2606 domains (`*.example`), RFC 5737 / RFC 3849 addresses, and synthetic people/orgs — zero real-world PII and no live collection.
+A **full-spectrum** documentation-range fixture for the embedded Bastion SPA. It uses only RFC 2606 domains (`*.example`), RFC 5737 / RFC 3849 addresses, and synthetic people/orgs — zero real-world PII and no live collection.
 
 Opening the UI against this case immediately lights every workbench:
 
@@ -21,20 +21,20 @@ Opening the UI against this case immediately lights every workbench:
 From the repository root (after `os-int` is on your `PATH`, or via `cargo run --`):
 
 ```bash
-mkdir -p /tmp/os-int-gotham
-alias os-int-gotham='os-int --data-dir /tmp/os-int-gotham --config /tmp/os-int-gotham/config.toml'
+mkdir -p /tmp/bastion-showcase
+alias bastion-showcase='os-int --data-dir /tmp/bastion-showcase --config /tmp/bastion-showcase/config.toml'
 
-os-int-gotham import examples/gotham-showcase
-os-int-gotham doctor
-os-int-gotham graph predict "Gotham Showcase"
-os-int-gotham ui --case "Gotham Showcase"
+bastion-showcase import examples/bastion-showcase
+bastion-showcase doctor
+bastion-showcase graph predict "Bastion Showcase"
+bastion-showcase ui --case "Bastion Showcase"
 ```
 
 Equivalent one-liner with Cargo:
 
 ```bash
-cargo run -- --data-dir /tmp/os-int-gotham --config /tmp/os-int-gotham/config.toml import examples/gotham-showcase
-cargo run -- --data-dir /tmp/os-int-gotham --config /tmp/os-int-gotham/config.toml ui --case "Gotham Showcase" --no-open
+cargo run -- --data-dir /tmp/bastion-showcase --config /tmp/bastion-showcase/config.toml import examples/bastion-showcase
+cargo run -- --data-dir /tmp/bastion-showcase --config /tmp/bastion-showcase/config.toml ui --case "Bastion Showcase" --no-open
 ```
 
 Inside the SPA: press `?` for keyboard chords (`g o` Overview, `g t` Triad, `g g` Graph, …).
@@ -44,7 +44,7 @@ Inside the SPA: press `?` for keyboard chords (`g o` Overview, `g t` Triad, `g g
 Maintainers rewrite the archive from the typed builder:
 
 ```bash
-cargo test --lib gotham_showcase::tests::write_checked_in_gotham_showcase_archive -- --ignored --nocapture
+cargo test --lib bastion_showcase::tests::write_checked_in_bastion_showcase_archive -- --ignored --nocapture
 ```
 
 The Example Corp demo under [`examples/demo-case/`](../demo-case/) stays untouched — this showcase is additive.

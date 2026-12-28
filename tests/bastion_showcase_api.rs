@@ -1,18 +1,18 @@
-//! End-to-end UI API smoke against the Gotham showcase fixture.
+//! End-to-end UI API smoke against the Bastion showcase fixture.
 
 use std::net::SocketAddr;
 use std::path::Path;
 
 use axum::Router;
 use os_int::api::router_with_ui;
+use os_int::bastion_showcase::{bastion_showcase_data, bastion_showcase_manifest};
 use os_int::exchange;
-use os_int::gotham_showcase::{gotham_showcase_data, gotham_showcase_manifest};
 use os_int::paths::AppPaths;
 use os_int::storage::Store;
 use tokio::net::TcpListener;
 
 fn showcase_archive_path() -> std::path::PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/gotham-showcase/investigation.osint.json")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/bastion-showcase/investigation.osint.json")
 }
 
 async fn spawn_router(router: Router) -> String {
@@ -32,9 +32,9 @@ fn import_showcase_store(data_dir: &Path) -> (Store, String) {
     paths.ensure_dirs().expect("dirs");
     let imported =
         exchange::import_investigation(&mut store, &showcase_archive_path(), &paths, false)
-            .expect("import gotham showcase");
-    assert_eq!(imported.investigation.name, "Gotham Showcase");
-    assert_eq!(imported, gotham_showcase_data());
+            .expect("import bastion showcase");
+    assert_eq!(imported.investigation.name, "Bastion Showcase");
+    assert_eq!(imported, bastion_showcase_data());
     (store, imported.investigation.id.to_string())
 }
 
@@ -57,19 +57,19 @@ async fn get_json(
 }
 
 #[test]
-fn checked_in_gotham_showcase_archive_matches_builder() {
+fn checked_in_bastion_showcase_archive_matches_builder() {
     let text = std::fs::read_to_string(showcase_archive_path()).expect("showcase archive");
     let file: exchange::ArchiveManifest = serde_json::from_str(&text).expect("parse archive");
-    let built = gotham_showcase_manifest();
+    let built = bastion_showcase_manifest();
     assert_eq!(file.format, "os-int-investigation");
     assert_eq!(file.format_version, exchange::FORMAT_VERSION);
     assert_eq!(file.data, built.data);
 }
 
 #[tokio::test]
-async fn gotham_showcase_ui_api_smoke_suite() {
+async fn bastion_showcase_ui_api_smoke_suite() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let token = "gotham-showcase-token";
+    let token = "bastion-showcase-token";
     let (store, case_id) = import_showcase_store(directory.path());
     let router = router_with_ui(
         store,
@@ -527,7 +527,7 @@ async fn gotham_showcase_ui_api_smoke_suite() {
         .header("content-type", "application/json")
         .body(
             serde_json::json!({
-                "name": "gotham-oql-domains",
+                "name": "bastion-oql-domains",
                 "description": "Showcase OQL Studio saved view",
                 "query": "kind = domain LIMIT 25",
                 "default_max_marking": "tlp:green"
@@ -540,7 +540,7 @@ async fn gotham_showcase_ui_api_smoke_suite() {
     assert_eq!(save_view.status(), reqwest::StatusCode::OK);
     let saved: serde_json::Value =
         serde_json::from_slice(&save_view.bytes().await.expect("bytes")).expect("json");
-    assert_eq!(saved["name"], "gotham-oql-domains");
+    assert_eq!(saved["name"], "bastion-oql-domains");
     assert_eq!(saved["query"], "kind = domain LIMIT 25");
 
     let (status, listed_views) = get_json(
@@ -556,7 +556,7 @@ async fn gotham_showcase_ui_api_smoke_suite() {
             .as_array()
             .expect("views")
             .iter()
-            .any(|view| view["name"] == "gotham-oql-domains"),
+            .any(|view| view["name"] == "bastion-oql-domains"),
         "saved view must list: {listed_views}"
     );
 
@@ -564,7 +564,7 @@ async fn gotham_showcase_ui_api_smoke_suite() {
         &client,
         &base,
         token,
-        &format!("/v1/investigations/{case}/views/gotham-oql-domains/run"),
+        &format!("/v1/investigations/{case}/views/bastion-oql-domains/run"),
     )
     .await;
     assert_eq!(status, reqwest::StatusCode::OK);
@@ -578,7 +578,7 @@ async fn gotham_showcase_ui_api_smoke_suite() {
 
     let delete_view = client
         .delete(format!(
-            "{base}/v1/investigations/{case}/views/gotham-oql-domains"
+            "{base}/v1/investigations/{case}/views/bastion-oql-domains"
         ))
         .header("Authorization", format!("Bearer {token}"))
         .send()
@@ -768,7 +768,7 @@ async fn gotham_showcase_ui_api_smoke_suite() {
     assert!(conformance["violations"].is_array(), "{conformance}");
 
     let (status, global_search) =
-        get_json(&client, &base, token, "/v1/search?q=gotham&limit=15").await;
+        get_json(&client, &base, token, "/v1/search?q=bastion&limit=15").await;
     assert_eq!(status, reqwest::StatusCode::OK, "{global_search}");
     assert!(global_search["hits"].is_array(), "{global_search}");
     assert!(global_search["total"].is_number(), "{global_search}");
@@ -827,7 +827,7 @@ async fn gotham_showcase_ui_api_smoke_suite() {
         .body(
             serde_json::json!({
                 "format": "json",
-                "source_label": "gotham-showcase-dry-run",
+                "source_label": "bastion-showcase-dry-run",
                 "provenance": "external",
                 "payload": ingest_payload
             })
@@ -916,7 +916,7 @@ async fn gotham_showcase_ui_api_smoke_suite() {
             serde_json::json!({
                 "ceiling": "tlp:red",
                 "format": "html",
-                "reason": "gotham showcase custody smoke"
+                "reason": "bastion showcase custody smoke"
             })
             .to_string(),
         )
@@ -948,7 +948,7 @@ async fn gotham_showcase_ui_api_smoke_suite() {
         .body(
             serde_json::json!({
                 "ceiling": "tlp:red",
-                "title": "Gotham Showcase Brief"
+                "title": "Bastion Showcase Brief"
             })
             .to_string(),
         )
@@ -958,7 +958,7 @@ async fn gotham_showcase_ui_api_smoke_suite() {
     assert_eq!(dossier_preview.status(), reqwest::StatusCode::OK);
     let dossier_preview_body: serde_json::Value =
         serde_json::from_slice(&dossier_preview.bytes().await.expect("bytes")).expect("json");
-    assert_eq!(dossier_preview_body["title"], "Gotham Showcase Brief");
+    assert_eq!(dossier_preview_body["title"], "Bastion Showcase Brief");
     assert!(dossier_preview_body["executive_summary"].is_object());
     assert!(dossier_preview_body["key_entities"].is_array());
     assert!(dossier_preview_body["custody_attestation"].is_object());
@@ -971,8 +971,8 @@ async fn gotham_showcase_ui_api_smoke_suite() {
             serde_json::json!({
                 "ceiling": "tlp:red",
                 "format": "html",
-                "title": "Gotham Showcase Brief",
-                "reason": "gotham showcase dossier smoke"
+                "title": "Bastion Showcase Brief",
+                "reason": "bastion showcase dossier smoke"
             })
             .to_string(),
         )
@@ -991,7 +991,7 @@ async fn gotham_showcase_ui_api_smoke_suite() {
         64
     );
     let dossier_html = dossier_export_body["payload"].as_str().unwrap_or_default();
-    assert!(dossier_html.contains("Gotham Showcase Brief"));
+    assert!(dossier_html.contains("Bastion Showcase Brief"));
     assert!(
         !dossier_html.contains("<script")
             && !dossier_html.contains("<link")
@@ -1034,9 +1034,9 @@ async fn gotham_showcase_ui_api_smoke_suite() {
 }
 
 #[tokio::test]
-async fn gotham_showcase_watch_alert_triage_lifecycle() {
+async fn bastion_showcase_watch_alert_triage_lifecycle() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let token = "gotham-watch-token";
+    let token = "bastion-watch-token";
     let (store, case_id) = import_showcase_store(directory.path());
     let router = router_with_ui(
         store,
@@ -1146,7 +1146,7 @@ async fn gotham_showcase_watch_alert_triage_lifecycle() {
         ))
         .header("Authorization", format!("Bearer {token}"))
         .header("content-type", "application/json")
-        .body(r#"{"status":"acknowledged","note":"gotham triage"}"#)
+        .body(r#"{"status":"acknowledged","note":"bastion triage"}"#)
         .send()
         .await
         .expect("triage");
@@ -1154,7 +1154,7 @@ async fn gotham_showcase_watch_alert_triage_lifecycle() {
     let triaged_body: serde_json::Value =
         serde_json::from_slice(&triaged.bytes().await.expect("bytes")).expect("json");
     assert_eq!(triaged_body["status"], "acknowledged");
-    assert_eq!(triaged_body["triage_note"], "gotham triage");
+    assert_eq!(triaged_body["triage_note"], "bastion triage");
 
     let resolved = client
         .post(format!(
@@ -1198,9 +1198,9 @@ async fn gotham_showcase_watch_alert_triage_lifecycle() {
 }
 
 #[tokio::test]
-async fn gotham_showcase_case_timeline_studio_api() {
+async fn bastion_showcase_case_timeline_studio_api() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let token = "gotham-timeline-token";
+    let token = "bastion-timeline-token";
     let (store, case_id) = import_showcase_store(directory.path());
     let router = router_with_ui(
         store,
@@ -1351,9 +1351,9 @@ async fn gotham_showcase_case_timeline_studio_api() {
 }
 
 #[tokio::test]
-async fn gotham_showcase_playbook_studio_api() {
+async fn bastion_showcase_playbook_studio_api() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let token = "gotham-playbook-token";
+    let token = "bastion-playbook-token";
     let (store, case_id) = import_showcase_store(directory.path());
     let router = router_with_ui(
         store,
@@ -1576,9 +1576,9 @@ async fn gotham_showcase_playbook_studio_api() {
 }
 
 #[tokio::test]
-async fn gotham_showcase_stix_studio_preview_import_and_isolation() {
+async fn bastion_showcase_stix_studio_preview_import_and_isolation() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let token = "gotham-stix-token";
+    let token = "bastion-stix-token";
     let (store, case_id) = import_showcase_store(directory.path());
     let router = router_with_ui(
         store,
@@ -1637,7 +1637,7 @@ async fn gotham_showcase_stix_studio_preview_import_and_isolation() {
 
     let import_bundle = serde_json::json!({
         "type": "bundle",
-        "id": "bundle--gotham-stix",
+        "id": "bundle--bastion-stix",
         "spec_version": "2.1",
         "objects": [
             {
@@ -1660,7 +1660,7 @@ async fn gotham_showcase_stix_studio_preview_import_and_isolation() {
                 "type": "domain-name",
                 "spec_version": "2.1",
                 "id": "domain-name--fresh",
-                "value": "gotham-stix-fresh.example",
+                "value": "bastion-stix-fresh.example",
                 "object_marking_refs": ["marking-definition--34098fce-860f-48ae-8e50-ebd3cc5e41da"]
             },
             {
@@ -1681,7 +1681,7 @@ async fn gotham_showcase_stix_studio_preview_import_and_isolation() {
         .body(
             serde_json::json!({
                 "bundle": import_bundle,
-                "source_label": "gotham-stix-dry-run",
+                "source_label": "bastion-stix-dry-run",
                 "provenance": "external"
             })
             .to_string(),
@@ -1737,7 +1737,7 @@ async fn gotham_showcase_stix_studio_preview_import_and_isolation() {
             .as_array()
             .expect("entities")
             .iter()
-            .any(|item| item["value"] == "gotham-stix-fresh.example"),
+            .any(|item| item["value"] == "bastion-stix-fresh.example"),
         "dry-run must not write: {entities_before}"
     );
 
@@ -1779,7 +1779,7 @@ async fn gotham_showcase_stix_studio_preview_import_and_isolation() {
         .body(
             serde_json::json!({
                 "bundle": import_bundle,
-                "source_label": "gotham-stix-commit",
+                "source_label": "bastion-stix-commit",
                 "provenance": "external",
                 "confirm": true
             })
@@ -1810,7 +1810,7 @@ async fn gotham_showcase_stix_studio_preview_import_and_isolation() {
     assert!(after_entities.len() > before_count);
     let fresh = after_entities
         .iter()
-        .find(|item| item["value"] == "gotham-stix-fresh.example")
+        .find(|item| item["value"] == "bastion-stix-fresh.example")
         .expect("fresh entity");
     assert_eq!(fresh["provenance"], "external");
     let duplicate = after_entities
@@ -1865,9 +1865,9 @@ async fn gotham_showcase_stix_studio_preview_import_and_isolation() {
 }
 
 #[tokio::test]
-async fn gotham_showcase_geo_map_studio() {
+async fn bastion_showcase_geo_map_studio() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let token = "gotham-geo-studio-token";
+    let token = "bastion-geo-studio-token";
     let (store, case_id) = import_showcase_store(directory.path());
     let router = router_with_ui(
         store,
@@ -2047,9 +2047,9 @@ async fn post_json(
 }
 
 #[tokio::test]
-async fn gotham_showcase_proposal_studio() {
+async fn bastion_showcase_proposal_studio() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let token = "gotham-proposal-studio-token";
+    let token = "bastion-proposal-studio-token";
     let (store, case_id) = import_showcase_store(directory.path());
     let router = router_with_ui(
         store,
@@ -2284,9 +2284,9 @@ async fn gotham_showcase_proposal_studio() {
 }
 
 #[tokio::test]
-async fn gotham_showcase_resolution_studio() {
+async fn bastion_showcase_resolution_studio() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let token = "gotham-resolution-studio-token";
+    let token = "bastion-resolution-studio-token";
     let (mut store, case_id) = import_showcase_store(directory.path());
     let investigation_id = uuid::Uuid::parse_str(&case_id).expect("case uuid");
 
@@ -2666,9 +2666,9 @@ async fn gotham_showcase_resolution_studio() {
 }
 
 #[tokio::test]
-async fn gotham_showcase_case_archive_studio() {
+async fn bastion_showcase_case_archive_studio() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let token = "gotham-case-archive-token";
+    let token = "bastion-case-archive-token";
     let (store, case_id) = import_showcase_store(directory.path());
     let router = router_with_ui(
         store,
@@ -2694,7 +2694,7 @@ async fn gotham_showcase_case_archive_studio() {
     assert!(
         cases
             .iter()
-            .any(|row| row["name"] == "Gotham Showcase" && row["audit_chain_status"] == "valid")
+            .any(|row| row["name"] == "Bastion Showcase" && row["audit_chain_status"] == "valid")
     );
 
     let (status, bad_marking) =
@@ -2796,7 +2796,7 @@ async fn gotham_showcase_case_archive_studio() {
         "/v1/cases/archive/import/preview",
         serde_json::json!({
             "archive_json": showcase_json,
-            "target_name": "Gotham Showcase Import"
+            "target_name": "Bastion Showcase Import"
         }),
     )
     .await;
@@ -2804,7 +2804,7 @@ async fn gotham_showcase_case_archive_studio() {
     assert_eq!(dry_run["zero_writeback"], true);
     assert_eq!(dry_run["never_overwrites_existing"], true);
     assert_eq!(dry_run["source_format_version"], 5);
-    assert_eq!(dry_run["proposed_name"], "Gotham Showcase Import");
+    assert_eq!(dry_run["proposed_name"], "Bastion Showcase Import");
     assert_eq!(dry_run["remaps_ids"], true);
     assert!(dry_run["counts"]["entities"].as_u64().unwrap_or(0) > 0);
     assert!(dry_run["provenance"]["collected"].as_u64().unwrap_or(0) > 0);
@@ -2845,7 +2845,7 @@ async fn gotham_showcase_case_archive_studio() {
         "/v1/cases/archive/import/commit",
         serde_json::json!({
             "archive_json": showcase_json,
-            "target_name": "Gotham Showcase Import",
+            "target_name": "Bastion Showcase Import",
             "confirm": false
         }),
     )
@@ -2859,13 +2859,13 @@ async fn gotham_showcase_case_archive_studio() {
         "/v1/cases/archive/import/commit",
         serde_json::json!({
             "archive_json": showcase_json,
-            "target_name": "Gotham Showcase Import",
+            "target_name": "Bastion Showcase Import",
             "confirm": true
         }),
     )
     .await;
     assert_eq!(status, reqwest::StatusCode::CREATED, "{committed}");
-    assert_eq!(committed["name"], "Gotham Showcase Import");
+    assert_eq!(committed["name"], "Bastion Showcase Import");
     assert_eq!(committed["never_overwrites_existing"], true);
     assert_eq!(committed["remapped_ids"], true);
     let imported_id = committed["investigation_id"]
@@ -2908,7 +2908,7 @@ async fn gotham_showcase_case_archive_studio() {
     )
     .await;
     assert_eq!(status, reqwest::StatusCode::OK, "{original}");
-    assert_eq!(original["investigation"]["name"], "Gotham Showcase");
+    assert_eq!(original["investigation"]["name"], "Bastion Showcase");
 
     let (status, original_entities) = get_json(
         &client,

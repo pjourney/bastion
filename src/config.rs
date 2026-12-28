@@ -35,7 +35,7 @@ pub fn require_timeout_seconds(seconds: u64, field: &str) -> Result<()> {
 pub const DEFAULT_USER_AGENT: &str = concat!(
     "os-int/",
     env!("CARGO_PKG_VERSION"),
-    " (+https://github.com/pjourney/osint-rat)"
+    " (+https://github.com/pjourney/bastion)"
 );
 const DEFAULT_REQUEST_TIMEOUT_SECONDS: u64 = 20;
 const DEFAULT_CONNECT_TIMEOUT_SECONDS: u64 = 10;
@@ -384,7 +384,7 @@ impl Default for ToolDefinitionConfig {
 /// The commented configuration file written on first launch.
 pub const DEFAULT_CONFIG_TOML: &str = r#"# Bastion configuration
 # Every setting is optional; delete a line to fall back to the built-in default.
-# Full reference: https://github.com/pjourney/osint-rat/blob/main/docs/guide.md#configuration
+# Full reference: https://github.com/pjourney/bastion/blob/main/docs/guide.md#configuration
 
 [ui]
 # auto | dark | light | mono | phosphor | amber
@@ -433,7 +433,7 @@ history_turns = 4
 # input = "argument"
 
 [network]
-# Defaults to "os-int/<version> (+https://github.com/pjourney/osint-rat)".
+# Defaults to "os-int/<version> (+https://github.com/pjourney/bastion)".
 # user_agent = "os-int"
 request_timeout_seconds = 20
 connect_timeout_seconds = 10

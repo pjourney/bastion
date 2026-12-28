@@ -22,17 +22,17 @@ os-int-learn open "Example Corp"
 
 Inside the workbench: `g` Graph, `s` Search Around two hops, `Enter` to focus a node (palette **Object View** for the typed reading), `3` Evidence (cited findings), `t` time lens (playbook timeline). From the clone root the import path is `examples/demo-case`.
 
-## Gotham Showcase (full UI surface)
+## Bastion Showcase (full UI surface)
 
-For the embedded SPA, import the additive [`examples/gotham-showcase/`](../examples/gotham-showcase/) archive. It seeds geo arcs, multi-hop link-prediction leads, ACH hypotheses, two DNS snapshots, a passive watch, and a pending HITL proposal — still documentation-range only.
+For the embedded SPA, import the additive [`examples/bastion-showcase/`](../examples/bastion-showcase/) archive. It seeds geo arcs, multi-hop link-prediction leads, ACH hypotheses, two DNS snapshots, a passive watch, and a pending HITL proposal — still documentation-range only.
 
 ```bash
-os-int-learn import ../examples/gotham-showcase
-os-int-learn graph predict "Gotham Showcase"
-os-int-learn ui --case "Gotham Showcase"
+os-int-learn import ../examples/bastion-showcase
+os-int-learn graph predict "Bastion Showcase"
+os-int-learn ui --case "Bastion Showcase"
 ```
 
-Press `?` in the UI for `g`+key navigation chords. Details: [`examples/gotham-showcase/README.md`](../examples/gotham-showcase/README.md).
+Press `?` in the UI for `g`+key navigation chords. Details: [`examples/bastion-showcase/README.md`](../examples/bastion-showcase/README.md).
 
 ## Collect a domain, then read it
 

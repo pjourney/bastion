@@ -316,7 +316,7 @@ mod tests {
     fn empty_case(marking: Marking) -> InvestigationData {
         InvestigationData::empty(Investigation {
             id: Uuid::from_u128(1),
-            name: "Gotham Workbench".into(),
+            name: "Bastion Workbench".into(),
             description: String::new(),
             tags: Vec::new(),
             marking,

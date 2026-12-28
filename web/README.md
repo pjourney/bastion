@@ -1,6 +1,6 @@
 # Bastion web UI
 
-Gotham-grade analytical SPA for Bastion, formerly `os-int` (Vite + React 19 + TypeScript + Tailwind).
+Analytical SPA for the Bastion web workbench (Vite + React 19 + TypeScript + Tailwind).
 
 ## Develop
 

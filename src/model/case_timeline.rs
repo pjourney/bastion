@@ -1,4 +1,4 @@
-//! Unified multi-track case timeline for the Gotham Timeline & Activity Forensics Studio.
+//! Unified multi-track case timeline for the Timeline & Activity Forensics Studio.
 //!
 //! Pure: no SQLite. Callers compose bi-temporal `as_of` / `known_at` projection and
 //! [`crate::model::redact_investigation`] before invoking [`build_case_timeline`] so TLP

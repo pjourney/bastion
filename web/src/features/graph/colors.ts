@@ -1,4 +1,4 @@
-/** Entity-kind and overlay color tokens for the Gotham graph canvas. */
+/** Entity-kind and overlay color tokens for the graph canvas. */
 
 const KIND_COLORS: Record<string, string> = {
   domain: "#5b91e0",
