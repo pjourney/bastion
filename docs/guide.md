@@ -430,6 +430,8 @@ In the embedded SPA, open **Relationships** (`g 8`, Left Rail, or Command Palett
 
 In the embedded SPA, open **Case Diff** (`g =`, Left Rail, or Command Palette) for the Cross-Case Investigation Diff & Overlap Comparison Studio. Select Case B from other visible investigations, choose match mode (`exact` / `normalized` / `identifier`), and optionally filter by entity kind or search (`GET …/compare-case/{other_id}/studio`). The KPI strip shows left/right/shared/exclusive counts, divergent entities, attribute conflicts, shared evidence, and Jaccard entity/evidence overlap bars plus a per-kind breakdown. The four-tab workbench lists matched pairs with expandable side-by-side attribute diffs, left-only exclusive entities, right-only exclusive entities, and shared evidence with provenance and NATO grades. Honour the global TLP ceiling. Pivot to Dossier 360, Graph Canvas, or Cross-Case Bridge. Export the already-redacted comparison report as JSON, CSV, or Markdown. The studio is read-only.
 
+In the embedded SPA, open **Packet Forensics** (`g ~`, Left Rail, or Command Palette) for the offline PCAP / PCAPNG 3-pane studio. Upload a capture or click **Load Sample Capture**, then inspect the packet list, protocol tree, and hex/ASCII dump. Display filters use Wireshark-style expressions such as `dns || tls.sni contains "example"`. Flows, protocol hierarchy, and extracted IOCs are computed locally by the bounded Rust dissector (`POST /v1/cases/{id}/pcap/analyze`). Promote selected IPs, domains, SNIs, HTTP hosts, or JA3 hashes with **Promote Selected to Case (EXT)** (`POST /v1/cases/{id}/pcap/promote`). The studio never captures live traffic and never runs `tshark` or `tcpdump`. CLI: `bastion pcap inspect <file> [--filter <expr>] [--json]` and `bastion pcap promote --case <id> <file> [--tlp tlp:amber]`.
+
 In the embedded SPA, open **Redaction Diff** (`g ,`, Left Rail, or Command Palette) for the Interactive TLP Redaction & Classification Diff Studio. Choose a baseline TLP and a release target TLP (or a `RED → AMBER` / `AMBER → GREEN` / `RED → CLEAR` preset) to inspect every viewer-visible entity, relationship, assertion, finding, source, and note that will be kept, withheld, pruned, or scrubbed (`GET /v1/cases/{id}/redaction-diff`). The KPI strip reports Kept, Withheld, Pruned, and Release Ratio. Kind and status pills plus search narrow the color-coded table of TLP, provenance, status, and reason codes. **Jump to Release Gate / Export at Target TLP** downloads the existing archive export at the target ceiling and opens Release Gate. Honour the global TLP ceiling: above-ceiling records never appear. The studio is read-only.
 
 In the embedded SPA, open **Release Gate** (`g -`, Left Rail, or Command Palette) for the Case Executive Readiness & Release Gate Studio. The executive banner shows `READY` / `READY WITH WARNINGS` / `BLOCKED`, a 0–100 readiness gauge, a target TLP release-ceiling selector, and a Strict Mode toggle (`GET …/readiness/studio`). The redaction-impact strip reports included vs redacted entities, relationships, evidence, and assertions at the target ceiling. The 8-gate governance matrix filters by `all` / `block` / `warn` / `pass`, expands affected items, and pivots to Audit Chain, Assertions, AI Review, Evidence Vault, Ontology Health, ACH, Lineage, or Custody & Release. Honour the global TLP ceiling plus `as_of` / `known_at`. Export the already-redacted pre-release readiness certificate as JSON, CSV, or Markdown. The studio is read-only.
@@ -836,6 +838,8 @@ bastion [OPTIONS] [COMMAND]
 | `export <name> [-o <path>] [--format archive\|geojson\|stix\|graphml\|csv\|csv-nodes\|csv-edges\|html] [--max-marking TLP] [--as-of RFC3339] [--known-at RFC3339]` | Write a portable directory, GeoJSON, STIX 2.1, GraphML, CSV graph views, or offline HTML dossier. Optional marking ceiling and bi-temporal as-of (interop formats). `-o -` writes a single-file format to stdout. Archive copy skips symbolic links |
 | `geojson <name> [-o <file>]` | Write a GeoJSON FeatureCollection |
 | `cooccur <name> [--window <hours>]` | Print pairs that share an Event, source, or time window (`--json` supported) |
+| `pcap inspect <file> [--filter <expr>] [--json]` | Offline PCAP / PCAPNG dissection. Never captures live traffic |
+| `pcap promote --case <id> <file> [--tlp TLP]` | Promote extracted IOCs into a case with EXT provenance |
 | `pivot lookup <value> [--kind …] [--max-marking …]` | Find a normalized entity value across all cases (`--json` supported). Marking ceiling never leaks above-ceiling cases or entities |
 | `pivot overlaps [--case …] [--kind …] [--min-cases N] [--limit N] [--max-marking …]` | Shared entity keys across cases (default `min_cases=2`; `--json` supported) |
 | `diff <name> (--from/--to \| --base-source/--head-source \| --collector --latest) [--max-marking …] [--json] [--markdown]` | Passive collector snapshot delta (appeared/disappeared/changed; marking-ceiling safe) |
@@ -1098,6 +1102,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail groups every studio into six co
 | `g 9` | Evidence Vault & Forensic Artifact Explorer Studio |
 | `g 0` | Property Assertions & Conflict Resolution Studio |
 | `g -` | Case Executive Readiness & Release Gate Studio |
+| `g ~` | Packet Forensics (offline PCAP / PCAPNG) |
 | `g ,` | Interactive TLP Redaction & Classification Diff Studio |
 | `g =` | Cross-Case Investigation Diff & Overlap Comparison Studio |
 | `g ]` | Ego-Network & N-Hop Subgraph Extraction Studio |
@@ -1111,7 +1116,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail groups every studio into six co
 | `g \` | Toggle split / open the recommended layout preset |
 | `?` | Toggle keyboard shortcuts reference |
 | `Esc` | Close shortcuts modal, or clear pending `g` chord |
-| `⌘K` / `Ctrl+K` | Command palette (search all 45 studios by label, domain, view id, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
+| `⌘K` / `Ctrl+K` | Command palette (search all 47 studios by label, domain, view id, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
 
 ## Troubleshooting
 

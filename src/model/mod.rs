@@ -67,6 +67,7 @@ pub mod oql;
 pub mod page;
 pub mod pathfinding;
 pub mod pattern_of_life;
+pub mod pcap;
 pub mod pivot;
 pub mod playbook;
 pub mod playbook_studio;
@@ -447,6 +448,13 @@ pub use pattern_of_life::{
     ObservationKind, PatternOfLifeError, PatternOfLifeOptions, PatternOfLifeReport, QuietGap,
     TemporalBurst, TimeSpan, co_occurrence_report, extract_activity_observations,
     pattern_of_life_report, shannon_entropy_bits,
+};
+pub use pcap::{
+    MAX_PCAP_BYTES, MAX_PCAP_FILTER_CHARS, MAX_PCAP_HEX_BYTES, MAX_PCAP_HTTP_BODY_BYTES,
+    MAX_PCAP_PACKETS, MAX_PCAP_RETURNED_PACKETS, PcapAnalysisReport, PcapError, PcapField,
+    PcapFlow, PcapIocs, PcapLayer, PcapPacket, PcapPromotePlan, PcapPromoteSelection,
+    PcapProtocolRow, analyze_pcap, decode_pcap_base64, encode_pcap_base64,
+    promote_pcap_iocs_to_case, sample_pcap_bytes, sample_pcapng_bytes, validate_display_filter,
 };
 pub use pivot::{
     DEFAULT_MIN_CASES, MATRIX_SAMPLE_KEYS, PivotCluster, PivotKey, PivotLookupReport,

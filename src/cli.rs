@@ -331,6 +331,11 @@ pub enum Command {
         #[command(subcommand)]
         command: BoardCommand,
     },
+    /// Offline PCAP / PCAPNG packet forensics. Never captures live traffic.
+    Pcap {
+        #[command(subcommand)]
+        command: PcapCommand,
+    },
     /// Cross-case entity pivot: lookup a value or find overlaps across investigations.
     Pivot {
         #[command(subcommand)]
@@ -1271,6 +1276,32 @@ pub enum SchemaCommand {
 }
 
 #[derive(Debug, Subcommand)]
+pub enum PcapCommand {
+    /// Dissect an offline PCAP or PCAPNG file. Never captures live traffic.
+    Inspect {
+        /// Path to a `.pcap` or `.pcapng` capture.
+        file: PathBuf,
+        /// Optional Wireshark-style display filter (`dns`, `tls.sni contains "corp"`, …).
+        #[arg(long)]
+        filter: Option<String>,
+        /// Machine-readable JSON report.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Promote extracted IOCs from an offline capture into a case with EXT provenance.
+    Promote {
+        /// Path to a `.pcap` or `.pcapng` capture.
+        file: PathBuf,
+        /// Investigation name, UUID, or unique UUID prefix.
+        #[arg(long = "case")]
+        case: String,
+        /// Optional TLP marking applied to promoted objects (`tlp:amber`, …).
+        #[arg(long)]
+        tlp: Option<String>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
 pub enum BoardCommand {
     /// Create a board on a case.
     Create {
@@ -1787,6 +1818,7 @@ pub async fn run_with(mut cli: Cli) -> Result<()> {
         Some(Command::View { ref command }) => view_command(&cli, command),
         Some(Command::Schema { ref command }) => schema_command(&cli, command),
         Some(Command::Board { ref command }) => board_command(&cli, command),
+        Some(Command::Pcap { ref command }) => pcap_command(&cli, command),
         Some(Command::Pivot { ref command }) => pivot_command(&cli, command),
         Some(Command::Diff {
             ref investigation,
@@ -4794,6 +4826,155 @@ fn view_delete_command(cli: &Cli, name: &str, case: Option<&str>) -> Result<()> 
     }
     println!("deleted view {}", view.name);
     Ok(())
+}
+
+fn pcap_command(cli: &Cli, command: &PcapCommand) -> Result<()> {
+    match command {
+        PcapCommand::Inspect { file, filter, json } => {
+            pcap_inspect_command(cli, file, filter.as_deref(), *json || cli.json)
+        }
+        PcapCommand::Promote { file, case, tlp } => {
+            pcap_promote_command(cli, file, case, tlp.as_deref())
+        }
+    }
+}
+
+fn pcap_inspect_command(
+    cli: &Cli,
+    path: &std::path::Path,
+    filter: Option<&str>,
+    json: bool,
+) -> Result<()> {
+    let _runtime = Runtime::load(cli)?;
+    let bytes = read_pcap_file(path)?;
+    let filename = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("capture.pcap");
+    let report = crate::model::analyze_pcap(&bytes, filename, filter).map_err(user_err)?;
+    if json {
+        return print_json(&report);
+    }
+    println!(
+        "Packet Forensics  {}  {} packets  sha256={}",
+        report.filename, report.packet_count, report.sha256
+    );
+    println!(
+        "{:<6} {:<16} {:<22} {:<22} {:<8} {:<6} Info",
+        "#", "Time", "Source", "Destination", "Proto", "Len"
+    );
+    for packet in &report.packets {
+        println!(
+            "{:<6} {:<16} {:<22} {:<22} {:<8} {:<6} {}",
+            packet.number,
+            packet.time_label,
+            truncate_pcap_cli(&packet.src, 22),
+            truncate_pcap_cli(&packet.dst, 22),
+            packet.protocol,
+            packet.length,
+            packet.info
+        );
+    }
+    if report.truncated {
+        println!("(truncated)");
+    }
+    Ok(())
+}
+
+fn pcap_promote_command(
+    cli: &Cli,
+    path: &std::path::Path,
+    case: &str,
+    tlp: Option<&str>,
+) -> Result<()> {
+    let mut runtime = Runtime::load(cli)?;
+    let bytes = read_pcap_file(path)?;
+    let filename = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("capture.pcap");
+    let investigation = runtime.store.require_investigation(case)?;
+    let data = runtime.store.load_investigation(investigation.id)?;
+    let marking = match tlp {
+        Some(value) => Marking::parse(value).map_err(user_err)?,
+        None => investigation.marking,
+    };
+    let (batch, plan) = crate::model::promote_pcap_iocs_to_case(
+        &data,
+        &bytes,
+        filename,
+        &crate::model::PcapPromoteSelection::default(),
+        marking,
+    )
+    .map_err(user_err)?;
+    let summary = runtime.store.apply_batch(
+        ApplyContext {
+            investigation_id: investigation.id,
+            page_id: None,
+            job_id: None,
+        },
+        &batch,
+    )?;
+    let source_id = summary
+        .source_ids
+        .first()
+        .copied()
+        .ok_or_else(|| user_err("PCAP promote produced no source"))?;
+    let mut details = crate::model::Fields::new();
+    details.push("provenance", Provenance::External.as_str());
+    details.push("pcap_sha256", plan.sha256.as_str());
+    details.push("filename", plan.filename.as_str());
+    details.push("marking", plan.marking.as_str());
+    details.push("entity_count", plan.entity_count.to_string());
+    let audit = runtime.store.append_audit(
+        investigation.id,
+        AuditKind::PcapPromote,
+        &format!(
+            "PCAP IOC promotion (EXT) from {}: {} entit(y/ies) linked to {}",
+            plan.filename, plan.entity_count, plan.sha256
+        ),
+        details,
+        vec![source_id],
+    )?;
+    if cli.json {
+        return print_json(&serde_json::json!({
+            "created_entities": summary.new_entities,
+            "source_id": source_id,
+            "provenance": "external",
+            "sha256": plan.sha256,
+            "audit_hash": audit.hash,
+        }));
+    }
+    println!(
+        "Promoted {} IOC entit(y/ies) from {} with EXT provenance (audit {})",
+        summary.new_entities, plan.filename, audit.hash
+    );
+    Ok(())
+}
+
+fn read_pcap_file(path: &std::path::Path) -> Result<Vec<u8>> {
+    let metadata =
+        std::fs::metadata(path).wrap_err_with(|| format!("could not stat {}", path.display()))?;
+    if metadata.len() as usize > crate::model::MAX_PCAP_BYTES {
+        return Err(user_err(format!(
+            "capture is {} bytes; maximum is {} bytes",
+            metadata.len(),
+            crate::model::MAX_PCAP_BYTES
+        )));
+    }
+    std::fs::read(path).wrap_err_with(|| format!("could not read {}", path.display()))
+}
+
+fn truncate_pcap_cli(value: &str, max: usize) -> String {
+    if value.chars().count() <= max {
+        value.to_string()
+    } else {
+        value
+            .chars()
+            .take(max.saturating_sub(1))
+            .collect::<String>()
+            + "…"
+    }
 }
 
 fn board_command(cli: &Cli, command: &BoardCommand) -> Result<()> {

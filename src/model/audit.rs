@@ -81,6 +81,8 @@ pub enum AuditKind {
     BoardNodeMoved,
     /// Manual analytical connector added to an investigation board.
     BoardConnectorCreated,
+    /// Offline PCAP IOC promotion with EXT provenance.
+    PcapPromote,
 }
 
 impl AuditKind {
@@ -135,6 +137,7 @@ impl AuditKind {
             AuditKind::BoardNodeAdded => "board_node_added",
             AuditKind::BoardNodeMoved => "board_node_moved",
             AuditKind::BoardConnectorCreated => "board_connector_created",
+            AuditKind::PcapPromote => "pcap_promote",
         }
     }
 
@@ -209,6 +212,7 @@ impl AuditKind {
             "board_connector_created" | "board_connect" | "board_connector" => {
                 Ok(AuditKind::BoardConnectorCreated)
             }
+            "pcap_promote" | "pcap" | "packet_forensics" => Ok(AuditKind::PcapPromote),
             other => Err(format!("unknown audit kind {other:?}")),
         }
     }
@@ -264,6 +268,7 @@ impl AuditKind {
             AuditKind::BoardNodeAdded => "board node added",
             AuditKind::BoardNodeMoved => "board node moved",
             AuditKind::BoardConnectorCreated => "board connector created",
+            AuditKind::PcapPromote => "pcap promote",
         }
     }
 }

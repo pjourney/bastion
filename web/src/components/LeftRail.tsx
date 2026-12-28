@@ -47,6 +47,7 @@ import {
   Split,
   Timer,
   Waypoints,
+  Waves,
   X,
 } from "lucide-react";
 import type { AppView } from "../api/types";
@@ -83,6 +84,7 @@ const ITEMS: NavItem[] = [
   { id: "briefing", label: LEFT_RAIL_STUDIO_LABELS.briefing, icon: Newspaper, ready: true },
   { id: "notebook", label: LEFT_RAIL_STUDIO_LABELS.notebook, icon: NotebookPen, ready: true },
   { id: "lineage", label: LEFT_RAIL_STUDIO_LABELS.lineage, icon: GitFork, ready: true },
+  { id: "pcap", label: LEFT_RAIL_STUDIO_LABELS.pcap, icon: Waves, ready: true },
   { id: "dossier360", label: LEFT_RAIL_STUDIO_LABELS.dossier360, icon: ScanSearch, ready: true },
   { id: "pathfinding", label: LEFT_RAIL_STUDIO_LABELS.pathfinding, icon: Route, ready: true },
   { id: "compare", label: LEFT_RAIL_STUDIO_LABELS.compare, icon: Columns2, ready: true },

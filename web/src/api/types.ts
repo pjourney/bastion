@@ -1038,7 +1038,8 @@ export type AppView =
   | "blueprints"
   | "auditChain"
   | "globalSearch"
-  | "redactionDiff";
+  | "redactionDiff"
+  | "pcap";
 
 export type PortfolioSortKey = "risk" | "entities" | "alerts" | "proposals" | "name";
 
@@ -5160,4 +5161,123 @@ export interface RedactionDiffView {
   passive_only: boolean;
   zero_writeback: boolean;
   tlp_enforced: boolean;
+}
+
+export interface PcapField {
+  name: string;
+  value: string;
+}
+
+export interface PcapLayer {
+  name: string;
+  fields: PcapField[];
+}
+
+export interface PcapPacket {
+  number: number;
+  timestamp_ms: number;
+  time_label: string;
+  src: string;
+  dst: string;
+  protocol: string;
+  length: number;
+  captured_length: number;
+  info: string;
+  layers: PcapLayer[];
+  hex: string;
+  ascii: string;
+  warning?: string | null;
+  src_ip?: string | null;
+  dst_ip?: string | null;
+  src_port?: number | null;
+  dst_port?: number | null;
+  dns_qname?: string | null;
+  tls_sni?: string | null;
+  tls_ja3?: string | null;
+  http_host?: string | null;
+  http_user_agent?: string | null;
+  l7_protocols: string[];
+}
+
+export interface PcapFlow {
+  src_ip: string;
+  src_port: number;
+  dst_ip: string;
+  dst_port: number;
+  protocol: string;
+  packets: number;
+  bytes: number;
+  first_seen_ms: number;
+  last_seen_ms: number;
+  duration_ms: number;
+  l7_protocols: string[];
+  beaconing_score: number;
+}
+
+export interface PcapProtocolRow {
+  protocol: string;
+  packets: number;
+  bytes: number;
+  pct: number;
+}
+
+export interface PcapIocs {
+  ips: string[];
+  domains: string[];
+  tls_snis: string[];
+  ja3_hashes: string[];
+  http_hosts: string[];
+  user_agents: string[];
+}
+
+export interface PcapAnalysisReport {
+  filename: string;
+  format: string;
+  sha256: string;
+  byte_length: number;
+  packet_count: number;
+  parsed_packets: number;
+  returned_packets: number;
+  truncated: boolean;
+  warnings: string[];
+  filter?: string | null;
+  filter_valid: boolean;
+  packets: PcapPacket[];
+  flows: PcapFlow[];
+  protocol_hierarchy: PcapProtocolRow[];
+  iocs: PcapIocs;
+  passive_only: boolean;
+  live_capture: boolean;
+}
+
+export interface PcapAnalyzeRequest {
+  filename?: string;
+  payload_base64?: string;
+  filter?: string;
+  use_sample?: boolean;
+}
+
+export interface PcapPromoteRequest {
+  confirm: boolean;
+  filename?: string;
+  payload_base64?: string;
+  use_sample?: boolean;
+  tlp?: string;
+  ips?: string[];
+  domains?: string[];
+  tls_snis?: string[];
+  ja3_hashes?: string[];
+  http_hosts?: string[];
+}
+
+export interface PcapPromoteReport {
+  created_entities: number;
+  source_id: string;
+  provenance: string;
+  sha256: string;
+  filename: string;
+  marking: string;
+  audit_entry_id: string;
+  audit_hash: string;
+  iocs: PcapIocs;
 }
