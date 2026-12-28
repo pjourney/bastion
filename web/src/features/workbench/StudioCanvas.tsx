@@ -7,9 +7,11 @@ import type {
   Entity,
   Finding,
   GovernanceTab,
+  Hypothesis,
   Investigation,
   InvestigationSummary,
   Marking,
+  Proposal,
   Relationship,
   Source,
   GlobalSearchStudioHit,
@@ -71,6 +73,8 @@ export type CaseBundle = {
   events: CaseEvent[];
   audit: AuditEntry[];
   hypothesesCount: number;
+  hypotheses: Hypothesis[];
+  proposals: Proposal[];
 };
 
 export type StudioCanvasProps = {
@@ -132,6 +136,7 @@ export type StudioCanvasProps = {
   compareEntityIds: string[];
   onPersistCompareEntityIds: (entityIds: string[]) => void;
   onOpenSearchHit: (hit: GlobalSearchStudioHit) => void;
+  onStartWorkflow: (workflowId: string) => void;
 };
 
 export function StudioCanvas(props: StudioCanvasProps) {
@@ -258,11 +263,15 @@ export function StudioCanvas(props: StudioCanvasProps) {
           findings={bundle.findings}
           eventsCount={bundle.events.length}
           hypothesesCount={bundle.hypothesesCount}
+          hypotheses={bundle.hypotheses}
+          proposals={bundle.proposals}
           audit={bundle.audit}
           verify={verify}
           onVerified={props.onVerified}
           onOpenOntology={() => props.onChangeView("ontology")}
           onOpenAudit={() => props.onChangeView("audit")}
+          onStartWorkflow={props.onStartWorkflow}
+          onOpenStudio={props.onChangeView}
         />
       )}
       {investigation && view === "ontology" && (
