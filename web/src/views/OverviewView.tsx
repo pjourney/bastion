@@ -1,15 +1,20 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ApiClient } from "../api/client";
 import type {
+  AchMatrix,
   AuditEntry,
   AuditVerifyReport,
   Entity,
   Finding,
+  Hypothesis,
   Investigation,
+  Proposal,
   Relationship,
 } from "../api/types";
 import { ProvenanceBadge } from "../components/ProvenanceBadge";
 import { MarkingPill } from "../components/MarkingPill";
+import { CaseHomeActionHub, computeCaseRecommendations } from "../features/workflows";
+import type { StudioId } from "../features/workflows";
 import { countByProvenance, formatHash, formatTimestamp } from "../lib/format";
 
 type Props = {
@@ -21,11 +26,15 @@ type Props = {
   findings: Finding[];
   eventsCount: number;
   hypothesesCount: number;
+  hypotheses: Hypothesis[];
+  proposals: Proposal[];
   audit: AuditEntry[];
   verify: AuditVerifyReport | null;
   onVerified: (report: AuditVerifyReport) => void;
   onOpenOntology: () => void;
   onOpenAudit: () => void;
+  onStartWorkflow: (workflowId: string) => void;
+  onOpenStudio: (studioId: StudioId) => void;
 };
 
 export function OverviewView({
@@ -37,20 +46,94 @@ export function OverviewView({
   findings,
   eventsCount,
   hypothesesCount,
+  hypotheses,
+  proposals,
   audit,
   verify,
   onVerified,
   onOpenOntology,
   onOpenAudit,
+  onStartWorkflow,
+  onOpenStudio,
 }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [achMatrix, setAchMatrix] = useState<AchMatrix | null>(null);
+  const [blindSpotCount, setBlindSpotCount] = useState(0);
+  const [healthIssueCount, setHealthIssueCount] = useState(0);
+  const [snapshotCount, setSnapshotCount] = useState<number | undefined>(undefined);
   const provenance = countByProvenance(entities);
   const totalProv = Math.max(
     provenance.COL + provenance.EXT + provenance.ANL + provenance.AI,
     1,
   );
   const recent = [...audit].sort((a, b) => b.seq - a.seq).slice(0, 8);
+
+  useEffect(() => {
+    let cancelled = false;
+    setAchMatrix(null);
+    setBlindSpotCount(0);
+    setHealthIssueCount(0);
+    setSnapshotCount(undefined);
+    const marking = investigation.marking === "unmarked" ? undefined : investigation.marking;
+    void (async () => {
+      const [matrixResult, blindSpotResult, healthResult, snapshotResult] = await Promise.allSettled([
+        client.getAchMatrix(investigation.id, { maxMarking: marking }),
+        client.getBlindSpotStudio(investigation.id, { max_marking: marking }),
+        client.getHealthStudio(investigation.id, { max_marking: marking }),
+        client.listSnapshots(investigation.id, { maxMarking: marking }),
+      ]);
+      if (cancelled) {
+        return;
+      }
+      if (matrixResult.status === "fulfilled") {
+        setAchMatrix(matrixResult.value);
+      }
+      if (blindSpotResult.status === "fulfilled") {
+        setBlindSpotCount(blindSpotResult.value.blind_spots.length);
+      }
+      if (healthResult.status === "fulfilled") {
+        const counts = healthResult.value.scorecard.counts;
+        setHealthIssueCount(counts.critical + counts.high);
+      }
+      if (snapshotResult.status === "fulfilled") {
+        setSnapshotCount(snapshotResult.value.snapshots.length);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [client, investigation.id, investigation.marking]);
+
+  const recommendations = useMemo(
+    () =>
+      computeCaseRecommendations({
+        entities,
+        relationships,
+        findings,
+        proposals,
+        hypotheses,
+        achMatrix,
+        blindSpotCount,
+        healthIssueCount,
+        snapshotCount,
+        audit: verify,
+        caseMarking: investigation.marking,
+      }),
+    [
+      achMatrix,
+      blindSpotCount,
+      entities,
+      healthIssueCount,
+      findings,
+      hypotheses,
+      investigation.marking,
+      proposals,
+      relationships,
+      snapshotCount,
+      verify,
+    ],
+  );
 
   async function runVerify() {
     setBusy(true);
@@ -79,6 +162,12 @@ export function OverviewView({
         </div>
         <MarkingPill marking={investigation.marking} />
       </div>
+
+      <CaseHomeActionHub
+        recommendations={recommendations}
+        onStartWorkflow={onStartWorkflow}
+        onOpenStudio={onOpenStudio}
+      />
 
       <div
         className="mb-4 flex items-center gap-3 rounded-[3px] border px-3 py-2"
