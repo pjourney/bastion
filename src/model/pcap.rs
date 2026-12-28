@@ -347,7 +347,6 @@ pub fn promote_pcap_iocs_to_case(
         .push("provenance", Provenance::External.as_str());
     source.fields.push("marking", marking.as_str());
     let source_key = batch.add_source(source);
-    let mut entity_count = 0usize;
     for ip in &chosen.ips {
         push_promoted_entity(
             &mut batch,
@@ -361,7 +360,6 @@ pub fn promote_pcap_iocs_to_case(
                 sha256: &report.sha256,
             },
         );
-        entity_count += 1;
     }
     for domain in chosen
         .domains
@@ -381,7 +379,6 @@ pub fn promote_pcap_iocs_to_case(
                 sha256: &report.sha256,
             },
         );
-        entity_count += 1;
     }
     for ja3 in &chosen.ja3_hashes {
         let ja3_value = format!("ja3:{ja3}");
@@ -397,11 +394,10 @@ pub fn promote_pcap_iocs_to_case(
                 sha256: &report.sha256,
             },
         );
-        entity_count += 1;
     }
     // Deduplicate entities that were added through overlapping domain/SNI/host lists.
     dedupe_batch_entities(&mut batch);
-    entity_count = batch.entities.len();
+    let entity_count = batch.entities.len();
     let plan = PcapPromotePlan {
         sha256: report.sha256,
         filename: report.filename,
@@ -2837,7 +2833,7 @@ fn md5(input: &[u8]) -> [u8; 16] {
         padded.push(0);
     }
     padded.extend_from_slice(&bit_len.to_le_bytes());
-    for chunk in padded.chunks_exact(64) {
+    for chunk in padded.as_chunks::<64>().0 {
         let mut words = [0u32; 16];
         for (index, word) in words.iter_mut().enumerate() {
             let start = index * 4;
