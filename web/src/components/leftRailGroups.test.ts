@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { AppView } from "../api/types";
 import {
+  CORE_HUBS,
   LEFT_RAIL_GROUPS,
   LEFT_RAIL_STUDIO_LABELS,
+  coreHubForStudio,
   filterLeftRailGroups,
   groupedViewIds,
   groupIdForView,
+  isCoreHubStudio,
   studioMatchesFilter,
 } from "./leftRailGroups";
 
@@ -149,5 +152,37 @@ describe("leftRailGroups filter matching", () => {
 
   it("returns no groups when nothing matches", () => {
     expect(filterLeftRailGroups("no-such-studio")).toEqual([]);
+  });
+});
+
+describe("focused core hubs", () => {
+  it("defines the six task hubs with primary destinations and subtitles", () => {
+    expect(CORE_HUBS.map((hub) => hub.label)).toEqual([
+      "Overview",
+      "Investigate",
+      "Map & Graph",
+      "Analyze",
+      "Collect",
+      "Brief & Release",
+    ]);
+    expect(CORE_HUBS.map((hub) => hub.primaryStudioId)).toEqual([
+      "workspace",
+      "globalSearch",
+      "triad",
+      "ach",
+      "playbooks",
+      "briefing",
+    ]);
+    expect(CORE_HUBS.every((hub) => hub.subtitle.length > 0)).toBe(true);
+  });
+
+  it("treats hub member studios as core destinations and specialist studios as outside the hubs", () => {
+    expect(coreHubForStudio("workspace")?.id).toBe("overview");
+    expect(coreHubForStudio("mission")?.id).toBe("overview");
+    expect(coreHubForStudio("dossier360")?.id).toBe("investigate");
+    expect(coreHubForStudio("triad")?.id).toBe("mapGraph");
+    expect(isCoreHubStudio("graph")).toBe(false);
+    expect(isCoreHubStudio("resolution")).toBe(false);
+    expect(coreHubForStudio("graph")).toBeNull();
   });
 });
