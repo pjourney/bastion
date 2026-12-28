@@ -53,18 +53,19 @@ use crate::model::{
     OntologySchemaPage, OntologySchemaSaveResult, PathfindingRequest, PathfindingView,
     PatternOfLifeOptions, PlaybookCatalog, PlaybookCollectionHistory, PlaybookPlanOptions,
     PlaybookPlanReport, PlaybookRunReport, Proposal, ProposalStatus, ProposalStudioKind,
-    ProposalStudioOptions, ProposalStudioStatusFilter, Provenance, Relationship,
-    RelationshipStudioRequest, RelationshipStudioView, ReleaseExportView, ReleasePreviewView,
-    ReleaseReadinessRequest, ReleaseReadinessView, ResolutionRejection, ResolutionStudioOptions,
-    ResolutionStudioView, SavedView, SchemaConformanceReport, SchemaValidationOptions,
-    SidecarManifestValidationReport, SignatureVerifyView, SnapshotDelta, SnapshotDeltaOptions,
-    StixImportCommitReport, StixImportPreviewReport, StixPreviewOptions, StixPreviewReport,
-    StructuredIngestFormat, StructuredIngestOptions, TemporalAnomalyRequest, TemporalAnomalyView,
-    TemporalAxis, TemporalQuery, TemporalReplayRequest, TemporalReplayView, TimelineOrder,
-    Timestamp, ViewsStudioOptions, ViewsStudioPreview, ViewsStudioView, VisualQueryRequest,
+    ProposalStudioOptions, ProposalStudioStatusFilter, Provenance, RedactionDiffRequest,
+    RedactionDiffView, Relationship, RelationshipStudioRequest, RelationshipStudioView,
+    ReleaseExportView, ReleasePreviewView, ReleaseReadinessRequest, ReleaseReadinessView,
+    ResolutionRejection, ResolutionStudioOptions, ResolutionStudioView, SavedView,
+    SchemaConformanceReport, SchemaValidationOptions, SidecarManifestValidationReport,
+    SignatureVerifyView, SnapshotDelta, SnapshotDeltaOptions, StixImportCommitReport,
+    StixImportPreviewReport, StixPreviewOptions, StixPreviewReport, StructuredIngestFormat,
+    StructuredIngestOptions, TemporalAnomalyRequest, TemporalAnomalyView, TemporalAxis,
+    TemporalQuery, TemporalReplayRequest, TemporalReplayView, TimelineOrder, Timestamp,
+    ViewsStudioOptions, ViewsStudioPreview, ViewsStudioView, VisualQueryRequest,
     VisualQueryResultView, WatchCondition, WatchEvaluationReport, WatchRule, WatchSeverity,
     WorkbenchAxis, WorkbenchLayoutsOptions, WorkbenchLayoutsView, WorkbenchRedactionSummary,
-    Workspace, ach_matrix, analyze_corroboration_as_of, build_ingest_batch,
+    Workspace, ach_matrix, analyze_corroboration_as_of, build_ingest_batch, build_redaction_diff,
     build_stix_import_batch, build_stix_preview, bundle_payload_text,
     enforce_ach_simulate_payload_cap, enforce_assertion_conflict_payload_cap,
     enforce_blueprint_payload_cap, enforce_bulk_triage_payload_cap, enforce_compare_payload_cap,
@@ -81,9 +82,9 @@ use crate::model::{
     validate_case_compare_spec, validate_compare_spec, validate_ego_network_spec,
     validate_evidence_vault_spec, validate_health_studio_spec,
     validate_identifier_correlation_spec, validate_investigation_schema, validate_pathfinding_spec,
-    validate_relationship_studio_spec, validate_release_readiness_spec, validate_schema_definition,
-    validate_stix21_bundle, validate_temporal_anomaly_spec, validate_temporal_replay_spec,
-    validate_visual_query_spec,
+    validate_redaction_diff_request, validate_relationship_studio_spec,
+    validate_release_readiness_spec, validate_schema_definition, validate_stix21_bundle,
+    validate_temporal_anomaly_spec, validate_temporal_replay_spec, validate_visual_query_spec,
 };
 use crate::query::{
     GraphAsOfView, GraphTemporalDiffView, SearchAroundView, ach_sensitivity_error_is_not_found,
@@ -288,6 +289,15 @@ pub fn router_with_ui_and_config(
         .route("/v1/operations/overview", get(operations_overview_handler))
         .route("/v1/portfolio/matrix", get(portfolio_matrix_handler))
         .route("/v1/cases/studio", get(cases_studio_handler))
+        .route("/v1/cases/{id}/redaction-diff", get(redaction_diff_handler))
+        .route(
+            "/api/v1/cases/{id}/redaction-diff",
+            get(redaction_diff_handler),
+        )
+        .route(
+            "/v1/investigations/{id}/redaction-diff",
+            get(redaction_diff_handler),
+        )
         .route(
             "/v1/cases/archive/import/preview",
             post(cases_archive_import_preview_handler),
@@ -3054,6 +3064,65 @@ struct ReleaseReadinessQuery {
     target_marking: Option<String>,
     marking_ceiling: Option<String>,
     max_marking: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct RedactionDiffQuery {
+    baseline_tlp: Option<String>,
+    target_tlp: Option<String>,
+    viewer_max_tlp: Option<String>,
+    max_tlp: Option<String>,
+    max_marking: Option<String>,
+    marking_ceiling: Option<String>,
+    kinds: Option<String>,
+}
+
+async fn redaction_diff_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    Query(query): Query<RedactionDiffQuery>,
+) -> ApiResult<Json<RedactionDiffView>> {
+    authorize(&headers, &state.token)?;
+    let store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    let data = store
+        .load_investigation(investigation.id)
+        .map_err(ApiError::internal)?;
+    let request = RedactionDiffRequest {
+        baseline_tlp: query.baseline_tlp,
+        target_tlp: query.target_tlp,
+        viewer_max_tlp: query.viewer_max_tlp,
+        max_tlp: query.max_tlp,
+        max_marking: query.max_marking,
+        marking_ceiling: query.marking_ceiling,
+        kinds: query.kinds,
+    };
+    let spec =
+        validate_redaction_diff_request(&request, investigation.marking).map_err(|error| {
+            if error.is_not_found() {
+                ApiError::not_found(color_eyre::eyre::eyre!(error))
+            } else {
+                ApiError::bad_request(color_eyre::eyre::eyre!(error))
+            }
+        })?;
+    if spec
+        .viewer_max_tlp
+        .is_some_and(|ceiling| investigation.marking.exceeds(ceiling))
+    {
+        return Err(ApiError::not_found(color_eyre::eyre::eyre!(
+            "investigation not found"
+        )));
+    }
+    match build_redaction_diff(&data, &spec) {
+        Ok(view) => Ok(Json(view)),
+        Err(error) if error.is_not_found() => {
+            Err(ApiError::not_found(color_eyre::eyre::eyre!(error)))
+        }
+        Err(error) => Err(ApiError::bad_request(color_eyre::eyre::eyre!(error))),
+    }
 }
 
 async fn release_readiness_handler(

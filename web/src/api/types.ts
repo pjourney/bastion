@@ -1037,7 +1037,8 @@ export type AppView =
   | "blindspotAnalysis"
   | "blueprints"
   | "auditChain"
-  | "globalSearch";
+  | "globalSearch"
+  | "redactionDiff";
 
 export type PortfolioSortKey = "risk" | "entities" | "alerts" | "proposals" | "name";
 
@@ -5088,6 +5089,74 @@ export interface BlindSpotStudioView {
   collector_matrix: CollectorCoverageCell[];
   blind_spots: BlindSpotFinding[];
   truncated: boolean;
+  passive_only: boolean;
+  zero_writeback: boolean;
+  tlp_enforced: boolean;
+}
+
+export type RedactionDiffKind =
+  | "entity"
+  | "relationship"
+  | "assertion"
+  | "finding"
+  | "source"
+  | "note";
+
+export type RedactionDiffStatus = "kept" | "withheld" | "pruned" | "scrubbed";
+
+export type RedactionDiffReason =
+  | "tlp_above_target"
+  | "dangling_endpoint_pruned"
+  | "source_withheld"
+  | "field_scrubbed"
+  | "within_ceiling";
+
+export interface RedactionDiffQuery {
+  baseline_tlp?: Marking | string;
+  target_tlp?: Marking | string;
+  viewer_max_tlp?: Marking | string;
+  max_tlp?: Marking | string;
+  kinds?: string;
+}
+
+export interface RedactionDiffItem {
+  kind: RedactionDiffKind;
+  record_id: string;
+  label: string;
+  record_tlp: Marking;
+  provenance: string;
+  status: RedactionDiffStatus;
+  reason_code: RedactionDiffReason;
+  detail: string;
+}
+
+export interface RedactionDiffKindCounts {
+  entity: number;
+  relationship: number;
+  assertion: number;
+  finding: number;
+  source: number;
+  note: number;
+}
+
+export interface RedactionDiffSummary {
+  kept: number;
+  withheld: number;
+  pruned: number;
+  scrubbed: number;
+  by_kind: RedactionDiffKindCounts;
+  release_ready_ratio: number;
+  baseline_tlp: Marking;
+  target_tlp: Marking;
+  effective_baseline_tlp: Marking;
+}
+
+export interface RedactionDiffView {
+  case_id: string;
+  case_name: string;
+  summary: RedactionDiffSummary;
+  items: RedactionDiffItem[];
+  viewer_max_tlp?: Marking | null;
   passive_only: boolean;
   zero_writeback: boolean;
   tlp_enforced: boolean;

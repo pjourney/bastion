@@ -43,6 +43,7 @@ export const NAV_CHORDS: Readonly<Record<string, AppView>> = {
   "9": "evidenceVault",
   "0": "assertionConflicts",
   "-": "releaseReadiness",
+  ",": "redactionDiff",
   "=": "caseCompare",
   "[": "achSensitivity",
   "]": "egoNetwork",
