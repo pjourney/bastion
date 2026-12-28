@@ -51,7 +51,7 @@ rusqlite = { version = "0.41.1", features = ["bundled"] }
 scraper = "0.27.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.157"
-serde_yaml = "0.9.34"
+serde-yaml-rust2 = "0.5.0"
 sha2 = "0.11.0"
 shlex = "2.0.1"
 tokio = { version = "1.53.3", features = ["rt-multi-thread", "macros", "process", "time", "sync", "signal", "fs", "net", "io-util", "test-util"] }

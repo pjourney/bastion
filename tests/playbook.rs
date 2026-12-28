@@ -128,6 +128,36 @@ fn invalid_yaml_never_reaches_apply() {
 }
 
 #[test]
+fn yaml_playbook_file_loads_from_disk() {
+    let directory = tempfile::tempdir().expect("tempdir");
+    let path = directory.path().join("custom-domain.yaml");
+    let source =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("playbooks/domain-infra.yaml");
+    std::fs::copy(&source, &path).expect("copy playbook");
+    let loaded = load_playbook(path.to_str().expect("utf-8")).expect("load yaml playbook");
+    let bundled_playbook = bundled("domain-infra").expect("bundled");
+    assert_eq!(loaded.id, bundled_playbook.id);
+    assert_eq!(loaded.seed.kind, bundled_playbook.seed.kind);
+    assert_eq!(loaded.steps.len(), bundled_playbook.steps.len());
+    assert_eq!(loaded.name, bundled_playbook.name);
+}
+
+#[test]
+fn invalid_yaml_file_is_rejected_without_apply() {
+    let directory = tempfile::tempdir().expect("tempdir");
+    let path = directory.path().join("broken.yaml");
+    std::fs::write(&path, b"[unterminated: : :").expect("write");
+    let actual = load_playbook(path.to_str().expect("utf-8")).expect_err("invalid file");
+    assert!(
+        actual.message.to_ascii_lowercase().contains("yaml")
+            || actual.message.contains("mapping")
+            || actual.message.contains("format"),
+        "{}",
+        actual.message
+    );
+}
+
+#[test]
 fn path_traversal_spec_is_refused() {
     let actual = load_playbook("../evil.yaml").expect_err("traverse");
     assert!(
