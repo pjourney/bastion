@@ -70,7 +70,7 @@ export function CaseHomeActionHub({ recommendations, onStartWorkflow, onOpenStud
                     <button
                       type="button"
                       className="rounded-[3px] px-2.5 py-1 text-[11px] font-semibold"
-                      style={{ background: "var(--accent)", color: "#fff" }}
+                      style={{ background: "var(--accent)", color: "var(--on-accent)" }}
                       data-testid={`recommendation-start-${recommendation.id}`}
                       onClick={() => onStartWorkflow(recommendation.workflowId ?? "")}
                     >
@@ -119,7 +119,7 @@ export function CaseHomeActionHub({ recommendations, onStartWorkflow, onOpenStud
               <button
                 type="button"
                 className="mt-3 self-start rounded-[3px] px-2.5 py-1 text-[11px] font-semibold"
-                style={{ background: "var(--accent)", color: "#fff" }}
+                style={{ background: "var(--accent)", color: "var(--on-accent)" }}
                 data-testid={`overview-workflow-start-${workflow.id}`}
                 onClick={() => onStartWorkflow(workflow.id)}
               >

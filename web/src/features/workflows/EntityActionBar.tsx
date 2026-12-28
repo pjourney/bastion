@@ -29,7 +29,7 @@ export function EntityActionBar({
   return (
     <div
       className="flex flex-wrap items-center gap-2 border-b px-3 py-1.5"
-      style={{ borderColor: "var(--border)", background: "rgba(17, 22, 29, 0.88)" }}
+      style={{ borderColor: "var(--border)", background: "rgba(17, 20, 26, 0.92)" }}
       data-testid="entity-action-bar"
     >
       <div className="min-w-0">

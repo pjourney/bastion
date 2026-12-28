@@ -273,7 +273,7 @@ export function CaseArchiveStudio({
         {state.error && (
           <div
             className="mb-3 rounded-[3px] border px-3 py-2 text-[12px]"
-            style={{ borderColor: "rgba(205, 66, 70, 0.45)", color: "#cd4246" }}
+            style={{ borderColor: "rgba(201, 84, 84, 0.28)", color: "#c95454" }}
             data-testid="cases-error"
           >
             {state.error}
@@ -390,7 +390,7 @@ export function CaseArchiveStudio({
                           background:
                             row.audit_chain_status === "valid"
                               ? "var(--accent-soft)"
-                              : "rgba(205, 66, 70, 0.12)",
+                              : "rgba(201, 84, 84, 0.12)",
                         }}
                       >
                         {auditChainLabel(row.audit_chain_status)}

@@ -43,7 +43,7 @@ export function TimelineHistogram({
                 y={y}
                 width={Math.max(barWidth - 2, 1)}
                 height={Math.max(barHeight, bucket.count > 0 ? 2 : 0)}
-                fill={selected ? "var(--accent)" : "rgba(45,114,210,0.45)"}
+                fill={selected ? "var(--accent)" : "rgba(78,128,189,0.40)"}
                 className="cursor-pointer"
                 onClick={() => onSelectBucket(bucket)}
                 data-testid={`histogram-bucket-${index}`}

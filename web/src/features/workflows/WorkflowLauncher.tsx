@@ -62,7 +62,7 @@ export function WorkflowLauncher({ open, onClose, onStartWorkflow }: Props) {
               <button
                 type="button"
                 className="mt-3 self-start rounded-[3px] px-2.5 py-1 text-[11px] font-semibold"
-                style={{ background: "var(--accent)", color: "#fff" }}
+                style={{ background: "var(--accent)", color: "var(--on-accent)" }}
                 data-testid={`workflow-start-${workflow.id}`}
                 onClick={() => {
                   onStartWorkflow(workflow.id);

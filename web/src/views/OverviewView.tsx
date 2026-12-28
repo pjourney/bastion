@@ -172,8 +172,8 @@ export function OverviewView({
       <div
         className="mb-4 flex items-center gap-3 rounded-[3px] border px-3 py-2"
         style={{
-          borderColor: "rgba(166,99,33,0.45)",
-          background: "rgba(166,99,33,0.08)",
+          borderColor: "rgba(196,139,59,0.26)",
+          background: "rgba(196,139,59,0.09)",
         }}
       >
         <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--marking)" }}>

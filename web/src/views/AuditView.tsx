@@ -185,9 +185,9 @@ function IntegrityBadge({ verify }: { verify: AuditVerifyReport | null }) {
     <span
       className="rounded-[3px] border px-2 py-0.5 text-[10px] uppercase tracking-wider"
       style={{
-        borderColor: verify.valid ? "rgba(35,133,81,0.45)" : "rgba(205,66,70,0.45)",
+        borderColor: verify.valid ? "rgba(61,153,112,0.28)" : "rgba(201,84,84,0.28)",
         color: verify.valid ? "var(--ok)" : "var(--danger)",
-        background: verify.valid ? "rgba(35,133,81,0.08)" : "rgba(205,66,70,0.08)",
+        background: verify.valid ? "rgba(61,153,112,0.10)" : "rgba(201,84,84,0.10)",
       }}
       data-testid="audit-integrity"
     >

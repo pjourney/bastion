@@ -2,6 +2,7 @@
 
 import { provenanceBadge, triggerBlobDownload } from "../../api/client";
 import type { Entity, Marking, ProvenanceBadgeCode, Relationship } from "../../api/types";
+import { PALETTE } from "../../styles/palette";
 import { kindColor } from "./colors";
 import { entityMarkingOf, tlpBannerLabel } from "./lensState";
 
@@ -53,23 +54,23 @@ export type PresentationPreview = {
 };
 
 const THEME = {
-  background: "#0b0f14",
-  panel: "#121821",
-  text: "#e2e8f0",
-  muted: "#8b98a8",
-  faint: "#5f6b7a",
-  edge: "#314053",
-  edgeLabel: "#8b98a8",
-  border: "#1e2a38",
+  background: PALETTE.bgCanvas,
+  panel: PALETTE.bgChrome,
+  text: PALETTE.text,
+  muted: PALETTE.textMuted,
+  faint: PALETTE.textFaint,
+  edge: PALETTE.borderStrong,
+  edgeLabel: PALETTE.textMuted,
+  border: PALETTE.border,
 } as const;
 
 const TLP_BANNER_COLORS: Record<string, { bg: string; fg: string }> = {
-  unmarked: { bg: "#334155", fg: "#e2e8f0" },
-  "tlp:clear": { bg: "#475569", fg: "#f8fafc" },
-  "tlp:green": { bg: "#166534", fg: "#ecfdf5" },
-  "tlp:amber": { bg: "#92400e", fg: "#fffbeb" },
-  "tlp:amber+strict": { bg: "#78350f", fg: "#fef3c7" },
-  "tlp:red": { bg: "#7f1d1d", fg: "#fee2e2" },
+  unmarked: { bg: "#2a3140", fg: PALETTE.text },
+  "tlp:clear": { bg: "#3a4356", fg: PALETTE.text },
+  "tlp:green": { bg: "#245c46", fg: "#e7f4ee" },
+  "tlp:amber": { bg: "#6d5224", fg: "#f6eedd" },
+  "tlp:amber+strict": { bg: "#5c4520", fg: "#f3e6c8" },
+  "tlp:red": { bg: "#6d3030", fg: "#f6e4e4" },
 };
 
 const DEFAULT_OPTIONS: PresentationOptions = {
@@ -275,7 +276,7 @@ export function renderGraphPresentationSvg(input: PresentationInput): string {
     const cy = originY + node.y;
     const fill = kindColor(node.kind);
     parts.push(
-      `<circle cx="${fmt(cx)}" cy="${fmt(cy)}" fill="${fill}" r="${fmt(NODE_RADIUS)}" stroke="#0b0f14" stroke-width="1.5"/>`,
+      `<circle cx="${fmt(cx)}" cy="${fmt(cy)}" fill="${fill}" r="${fmt(NODE_RADIUS)}" stroke="${PALETTE.bgCanvas}" stroke-width="1.5"/>`,
     );
     parts.push(
       `<text fill="${THEME.text}" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="10" text-anchor="middle" x="${fmt(cx)}" y="${fmt(cy + NODE_RADIUS + 14)}">${escapeXml(truncateLabel(node.label, 28))}</text>`,

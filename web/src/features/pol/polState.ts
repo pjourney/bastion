@@ -437,15 +437,15 @@ export function cadenceCellAriaLabel(cell: CadenceCell): string {
 export function intensityFill(intensity: IntensityBucket): string {
   switch (intensity) {
     case 0:
-      return "rgba(36, 47, 61, 0.55)";
+      return "rgba(42, 49, 64, 0.55)";
     case 1:
-      return "rgba(45, 114, 210, 0.22)";
+      return "rgba(78, 128, 189, 0.18)";
     case 2:
-      return "rgba(45, 114, 210, 0.42)";
+      return "rgba(78, 128, 189, 0.36)";
     case 3:
-      return "rgba(45, 114, 210, 0.66)";
+      return "rgba(78, 128, 189, 0.52)";
     case 4:
-      return "rgba(45, 114, 210, 0.92)";
+      return "rgba(78, 128, 189, 0.72)";
   }
 }
 

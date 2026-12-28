@@ -41,7 +41,7 @@ function intensityBackground(intensity: number): string {
     return "transparent";
   }
   const alpha = 0.12 + intensity * 0.55;
-  return `rgba(61, 139, 253, ${alpha.toFixed(3)})`;
+  return `rgba(78, 128, 189, ${alpha.toFixed(3)})`;
 }
 
 export function BridgeMatrixPanel({

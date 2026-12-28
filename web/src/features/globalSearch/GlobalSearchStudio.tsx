@@ -285,7 +285,7 @@ function HighlightedSnippet({ text, terms }: { text: string; terms: readonly str
     <p className="mt-1 text-[12px]" data-testid="global-search-snippet">
       {parts.map((part, index) =>
         part.matched ? (
-          <mark key={`${index}:${part.text}`} style={{ background: "rgba(91, 145, 224, 0.45)", color: "inherit" }}>
+          <mark key={`${index}:${part.text}`} style={{ background: "rgba(78, 128, 189, 0.28)", color: "inherit" }}>
             {part.text}
           </mark>
         ) : (

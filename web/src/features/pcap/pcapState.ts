@@ -1,6 +1,7 @@
 /** Pure helpers for the Packet Forensics 3-pane studio. */
 
 import type { PcapIocs, PcapPacket } from "../../api/types";
+import { PALETTE } from "../../styles/palette";
 
 export type PcapStudioTab = "packets" | "flows" | "hierarchy" | "iocs";
 
@@ -30,14 +31,14 @@ export const PCAP_IOC_KINDS: ReadonlyArray<{ id: PcapIocKind; label: string }> =
 ];
 
 const PROTOCOL_TONES: Record<string, string> = {
-  DNS: "#3d8bfd",
-  TLS: "#c87619",
-  HTTP: "#238551",
-  TCP: "#8b98a8",
-  UDP: "#7157d9",
-  ICMP: "#cd4246",
-  ICMPv6: "#cd4246",
-  ARP: "#a66321",
+  DNS: PALETTE.accent,
+  TLS: PALETTE.warning,
+  HTTP: PALETTE.success,
+  TCP: PALETTE.textMuted,
+  UDP: PALETTE.ai,
+  ICMP: PALETTE.danger,
+  ICMPv6: PALETTE.danger,
+  ARP: PALETTE.warning,
 };
 
 export function emptyIocSelection(): PcapIocSelection {

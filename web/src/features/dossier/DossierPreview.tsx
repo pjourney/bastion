@@ -81,7 +81,7 @@ export function DossierPreview({
             className="mt-4 rounded-[3px] border px-3 py-2.5"
             style={{
               borderColor: "var(--marking)",
-              background: "rgba(166, 99, 33, 0.12)",
+              background: "rgba(196, 139, 59, 0.09)",
             }}
             data-testid="redaction-banner"
           >

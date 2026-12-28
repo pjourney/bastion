@@ -40,7 +40,7 @@ export function TopBar({
       className="flex items-center gap-3 border-b px-3"
       style={{
         height: "var(--topbar-height)",
-        background: "rgba(17, 22, 29, 0.92)",
+        background: "rgba(17, 20, 26, 0.92)",
         borderColor: "var(--border)",
         backdropFilter: "blur(8px)",
       }}
@@ -196,9 +196,9 @@ function AuditChip({ audit }: { audit: AuditVerifyReport | null }) {
     <div
       className="inline-flex items-center gap-1.5 rounded-[3px] border px-2 py-1 text-[11px]"
       style={{
-        borderColor: ok ? "rgba(35,133,81,0.45)" : "rgba(205,66,70,0.45)",
+        borderColor: ok ? "rgba(61,153,112,0.28)" : "rgba(201,84,84,0.28)",
         color: ok ? "var(--ok)" : "var(--danger)",
-        background: ok ? "rgba(35,133,81,0.08)" : "rgba(205,66,70,0.08)",
+        background: ok ? "rgba(61,153,112,0.10)" : "rgba(201,84,84,0.10)",
       }}
       title={audit.head_hash ?? undefined}
       data-testid="audit-chip"

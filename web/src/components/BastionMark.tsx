@@ -21,11 +21,11 @@ export function BastionMark({ size = 28 }: Props) {
       aria-hidden="true"
       focusable="false"
     >
-      <rect width="32" height="32" rx="3" fill="#0b0f14" />
-      <path fill="#2d72d2" d={BASTION_FORT_OUTER_PATH} />
-      <path fill="#11161d" d={BASTION_COURTYARD_PATH} />
-      <path fill="#2d72d2" d={BASTION_CITADEL_PATH} />
-      <path fill="#11161d" d={BASTION_KEEP_PATH} />
+      <rect width="32" height="32" rx="3" fill="#0c0e12" />
+      <path fill="#4e80bd" d={BASTION_FORT_OUTER_PATH} />
+      <path fill="#161a22" d={BASTION_COURTYARD_PATH} />
+      <path fill="#4e80bd" d={BASTION_CITADEL_PATH} />
+      <path fill="#161a22" d={BASTION_KEEP_PATH} />
     </svg>
   );
 }

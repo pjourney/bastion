@@ -1,30 +1,31 @@
 import type { WatchSeverity } from "../../api/types";
+import { PALETTE } from "../../styles/palette";
 
 const STYLES: Record<WatchSeverity, { bg: string; fg: string; border: string }> = {
   info: {
-    bg: "rgba(90, 110, 140, 0.16)",
-    fg: "#8a9bb5",
-    border: "rgba(90, 110, 140, 0.45)",
+    bg: "rgba(107, 117, 136, 0.12)",
+    fg: PALETTE.textMuted,
+    border: "rgba(107, 117, 136, 0.28)",
   },
   low: {
-    bg: "rgba(45, 140, 110, 0.16)",
-    fg: "#3d9b7a",
-    border: "rgba(45, 140, 110, 0.45)",
+    bg: PALETTE.successSoft,
+    fg: PALETTE.success,
+    border: PALETTE.successBorder,
   },
   medium: {
-    bg: "rgba(200, 150, 40, 0.16)",
-    fg: "#c9a03a",
-    border: "rgba(200, 150, 40, 0.45)",
+    bg: PALETTE.warningSoft,
+    fg: PALETTE.warning,
+    border: PALETTE.warningBorder,
   },
   high: {
-    bg: "rgba(200, 100, 40, 0.16)",
-    fg: "#d47a3c",
-    border: "rgba(200, 100, 40, 0.45)",
+    bg: "rgba(196, 139, 59, 0.12)",
+    fg: PALETTE.warning,
+    border: PALETTE.warningBorder,
   },
   critical: {
-    bg: "rgba(190, 55, 55, 0.18)",
-    fg: "#e05b5b",
-    border: "rgba(190, 55, 55, 0.5)",
+    bg: PALETTE.dangerSoft,
+    fg: PALETTE.danger,
+    border: PALETTE.dangerBorder,
   },
 };
 

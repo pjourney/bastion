@@ -29,7 +29,7 @@ describe("BastionMark", () => {
     expect(svg).toHaveAttribute("viewBox", "0 0 32 32");
     expect(svg).toHaveAttribute("width", "28");
     expect(svg).toHaveAttribute("height", "28");
-    expect(svg?.querySelector("rect")).toHaveAttribute("fill", "#0b0f14");
+    expect(svg?.querySelector("rect")).toHaveAttribute("fill", "#0c0e12");
     expect(svg?.querySelector("rect")).toHaveAttribute("rx", "3");
   });
 
@@ -40,13 +40,13 @@ describe("BastionMark", () => {
     expect(svg).toHaveAttribute("width", "32");
     expect(paths).toHaveLength(4);
     expect(paths[0]).toHaveAttribute("d", BASTION_FORT_OUTER_PATH);
-    expect(paths[0]).toHaveAttribute("fill", "#2d72d2");
+    expect(paths[0]).toHaveAttribute("fill", "#4e80bd");
     expect(paths[1]).toHaveAttribute("d", BASTION_COURTYARD_PATH);
-    expect(paths[1]).toHaveAttribute("fill", "#11161d");
+    expect(paths[1]).toHaveAttribute("fill", "#161a22");
     expect(paths[2]).toHaveAttribute("d", BASTION_CITADEL_PATH);
-    expect(paths[2]).toHaveAttribute("fill", "#2d72d2");
+    expect(paths[2]).toHaveAttribute("fill", "#4e80bd");
     expect(paths[3]).toHaveAttribute("d", BASTION_KEEP_PATH);
-    expect(paths[3]).toHaveAttribute("fill", "#11161d");
+    expect(paths[3]).toHaveAttribute("fill", "#161a22");
     expect(container.innerHTML).not.toContain(RETIRED_SHIELD_PATH);
     expect(container.innerHTML).not.toContain("dangerouslySetInnerHTML");
   });
@@ -69,5 +69,10 @@ describe("BastionMark", () => {
     expect(faviconSvg).not.toContain(RETIRED_SHIELD_PATH);
     expect(decodedIndex).not.toContain(RETIRED_SHIELD_PATH);
     expect(faviconSvg).not.toContain("os-int");
+    expect(faviconSvg).toContain("#0c0e12");
+    expect(faviconSvg).toContain("#4e80bd");
+    expect(faviconSvg).toContain("#161a22");
+    expect(decodeURIComponent(indexHtml)).toContain("#0c0e12");
+    expect(indexHtml).toContain('name="theme-color"');
   });
 });

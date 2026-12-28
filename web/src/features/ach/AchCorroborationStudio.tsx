@@ -366,7 +366,7 @@ export function AchCorroborationStudio({
               <button
                 type="button"
                 className="rounded-[3px] px-3 py-1.5 text-[11px] font-medium"
-                style={{ background: "var(--accent)", color: "#f4f8ff" }}
+                style={{ background: "var(--accent)", color: "#f4f7fb" }}
                 onClick={() => void onCreate()}
                 disabled={busy || !title.trim()}
                 data-testid="ach-create-submit"
@@ -395,9 +395,9 @@ export function AchCorroborationStudio({
               type="button"
               className="rounded-[3px] border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide"
               style={{
-                borderColor: ui.diagnosticOnly ? "rgba(45,114,210,0.5)" : "var(--border)",
-                background: ui.diagnosticOnly ? "rgba(45,114,210,0.16)" : "transparent",
-                color: ui.diagnosticOnly ? "#5b91e0" : "var(--text-muted)",
+                borderColor: ui.diagnosticOnly ? "rgba(78,128,189,0.40)" : "var(--border)",
+                background: ui.diagnosticOnly ? "rgba(78,128,189,0.14)" : "transparent",
+                color: ui.diagnosticOnly ? "#4e80bd" : "var(--text-muted)",
               }}
               onClick={() => patch({ diagnosticOnly: !ui.diagnosticOnly })}
               data-testid="ach-diagnostic-only"
@@ -497,7 +497,7 @@ export function AchCorroborationStudio({
                       className={row.diagnostic ? "ach-diagnostic" : undefined}
                       style={
                         row.diagnostic
-                          ? { background: "rgba(45, 114, 210, 0.08)" }
+                          ? { background: "rgba(78, 128, 189, 0.10)" }
                           : undefined
                       }
                       data-testid={`ach-evidence-row-${row.evidence_id}`}
@@ -507,7 +507,7 @@ export function AchCorroborationStudio({
                         className="sticky left-0 z-[1] border-b px-2 py-2 align-top"
                         style={{
                           borderColor: "var(--border)",
-                          background: row.diagnostic ? "rgba(22, 35, 52, 0.98)" : "var(--bg-1)",
+                          background: row.diagnostic ? "rgba(22, 26, 34, 0.98)" : "var(--bg-1)",
                         }}
                       >
                         <div className="flex items-start gap-2">
@@ -534,9 +534,9 @@ export function AchCorroborationStudio({
                                 <span
                                   className="mono rounded-[2px] px-1.5 py-[1px] text-[9px] font-semibold tracking-wide"
                                   style={{
-                                    color: "#5b91e0",
-                                    background: "rgba(45, 114, 210, 0.16)",
-                                    border: "1px solid rgba(45, 114, 210, 0.4)",
+                                    color: "#4e80bd",
+                                    background: "rgba(78, 128, 189, 0.14)",
+                                    border: "1px solid rgba(78, 128, 189, 0.28)",
                                   }}
                                   data-testid="ach-diagnostic-badge"
                                   title={`Diagnosticity score ${row.diagnosticity_score}`}
@@ -548,9 +548,9 @@ export function AchCorroborationStudio({
                                 <span
                                   className="mono rounded-[2px] px-1.5 py-[1px] text-[9px] font-semibold"
                                   style={{
-                                    color: "#d4923c",
-                                    background: "rgba(200, 118, 25, 0.16)",
-                                    border: "1px solid rgba(200, 118, 25, 0.4)",
+                                    color: "#c48b3b",
+                                    background: "rgba(196, 139, 59, 0.09)",
+                                    border: "1px solid rgba(196, 139, 59, 0.26)",
                                   }}
                                   data-testid="ach-single-source"
                                 >
@@ -561,9 +561,9 @@ export function AchCorroborationStudio({
                                 <span
                                   className="mono rounded-[2px] px-1.5 py-[1px] text-[9px] font-semibold"
                                   style={{
-                                    color: "#cd4246",
-                                    background: "rgba(205, 66, 70, 0.14)",
-                                    border: "1px solid rgba(205, 66, 70, 0.4)",
+                                    color: "#c95454",
+                                    background: "rgba(201, 84, 84, 0.12)",
+                                    border: "1px solid rgba(201, 84, 84, 0.28)",
                                   }}
                                   data-testid="ach-circular"
                                 >
@@ -698,13 +698,13 @@ export function AchCorroborationStudio({
                                 className="mono h-8 w-10 rounded-[2px] border text-[11px] font-semibold"
                                 style={{
                                   borderColor: active
-                                    ? "rgba(45,114,210,0.7)"
+                                    ? "rgba(78,128,189,0.55)"
                                     : "var(--border)",
                                   background:
                                     count === 0
                                       ? "transparent"
-                                      : `rgba(45, 114, 210, ${0.08 + intensity * 0.42})`,
-                                  color: count === 0 ? "var(--text-faint)" : "#8eb6ef",
+                                      : `rgba(78, 128, 189, ${0.08 + intensity * 0.42})`,
+                                  color: count === 0 ? "var(--text-faint)" : "#8fb0d4",
                                 }}
                                 onClick={() => {
                                   if (active) {
@@ -932,10 +932,10 @@ function ClaimCard({
   const entityId = item.claim.entity_id;
   const tone =
     item.bucket === "corroborated"
-      ? { fg: "#3d9b6a", bg: "rgba(35,133,81,0.14)" }
+      ? { fg: "#3d9970", bg: "rgba(61,153,112,0.12)" }
       : item.bucket === "contested"
-        ? { fg: "#cd4246", bg: "rgba(205,66,70,0.14)" }
-        : { fg: "#d4923c", bg: "rgba(200,118,25,0.14)" };
+        ? { fg: "#c95454", bg: "rgba(201,84,84,0.12)" }
+        : { fg: "#c48b3b", bg: "rgba(196,139,59,0.09)" };
   return (
     <div
       className="rounded-[3px] border px-3 py-2"
@@ -997,12 +997,12 @@ function ClaimCard({
 function StatusBadge({ status }: { status: HypothesisStatus }) {
   const tone =
     status === "supported"
-      ? { fg: "#3d9b6a", bg: "rgba(35,133,81,0.16)" }
+      ? { fg: "#3d9970", bg: "rgba(61,153,112,0.12)" }
       : status === "refuted"
-        ? { fg: "#cd4246", bg: "rgba(205,66,70,0.14)" }
+        ? { fg: "#c95454", bg: "rgba(201,84,84,0.12)" }
         : status === "archived"
-          ? { fg: "#5f6b7a", bg: "rgba(95,107,122,0.16)" }
-          : { fg: "#5b91e0", bg: "rgba(45,114,210,0.16)" };
+          ? { fg: "#6b7588", bg: "rgba(107,117,136,0.12)" }
+          : { fg: "#4e80bd", bg: "rgba(78,128,189,0.14)" };
   return (
     <span
       className="mono rounded-[2px] px-1.5 py-[1px] text-[9px] font-semibold uppercase tracking-wide"
@@ -1031,19 +1031,19 @@ function cellStyle(cell: CellScore): CSSProperties {
   switch (cell) {
     case "C":
       return {
-        color: "#3d9b6a",
-        borderColor: "rgba(35, 133, 81, 0.5)",
-        background: "rgba(35, 133, 81, 0.14)",
+        color: "#3d9970",
+        borderColor: "rgba(61, 153, 112, 0.28)",
+        background: "rgba(61, 153, 112, 0.12)",
       };
     case "I":
       return {
-        color: "#cd4246",
-        borderColor: "rgba(205, 66, 70, 0.5)",
-        background: "rgba(205, 66, 70, 0.14)",
+        color: "#c95454",
+        borderColor: "rgba(201, 84, 84, 0.28)",
+        background: "rgba(201, 84, 84, 0.12)",
       };
     case "N":
       return {
-        color: "#8b98a8",
+        color: "#9ca6b8",
         borderColor: "var(--border-strong)",
         background: "var(--bg-2)",
       };

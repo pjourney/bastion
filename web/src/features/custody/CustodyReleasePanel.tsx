@@ -283,9 +283,9 @@ export function CustodyReleasePanel({
             style={{
               background:
                 chainStatus === "VERIFIED"
-                  ? "rgba(35, 133, 81, 0.16)"
+                  ? "rgba(61, 153, 112, 0.12)"
                   : chainStatus === "BROKEN"
-                    ? "rgba(190, 55, 55, 0.18)"
+                    ? "rgba(201, 84, 84, 0.12)"
                     : "var(--bg-1)",
               color:
                 chainStatus === "VERIFIED"
@@ -483,7 +483,7 @@ export function CustodyReleasePanel({
               <button
                 type="button"
                 className="rounded-[3px] px-3 py-1.5 text-[12px] font-medium"
-                style={{ background: "var(--accent)", color: "#f4f8ff" }}
+                style={{ background: "var(--accent)", color: "#f4f7fb" }}
                 onClick={() => void onExport()}
                 disabled={!exportEnabled}
                 data-testid="custody-export-btn"
@@ -602,7 +602,7 @@ export function CustodyReleasePanel({
             <button
               type="button"
               className="mt-3 rounded-[3px] px-3 py-1.5 text-[12px] font-medium"
-              style={{ background: "var(--accent)", color: "#f4f8ff" }}
+              style={{ background: "var(--accent)", color: "#f4f7fb" }}
               onClick={() => void onVerify()}
               disabled={busy}
               data-testid="custody-verify-btn"
@@ -614,9 +614,9 @@ export function CustodyReleasePanel({
               style={{
                 background:
                   verifyStatus === "VERIFIED"
-                    ? "rgba(35, 133, 81, 0.16)"
+                    ? "rgba(61, 153, 112, 0.12)"
                     : verifyStatus === "INVALID"
-                      ? "rgba(190, 55, 55, 0.18)"
+                      ? "rgba(201, 84, 84, 0.12)"
                       : "var(--bg-1)",
                 color:
                   verifyStatus === "VERIFIED"

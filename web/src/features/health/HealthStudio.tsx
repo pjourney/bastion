@@ -200,7 +200,7 @@ export function HealthStudio({
                 cy="60"
                 r={GAUGE_RADIUS}
                 fill="none"
-                stroke="var(--accent, #5b91e0)"
+                stroke="var(--accent, #4e80bd)"
                 strokeWidth="8"
                 strokeDasharray={gauge.circumference}
                 strokeDashoffset={gauge.offset}
@@ -262,7 +262,7 @@ export function HealthStudio({
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full" style={{ background: "var(--border)" }}>
                   <div
                     className="h-full"
-                    style={{ width: `${dimension.score}%`, background: "var(--accent, #5b91e0)" }}
+                    style={{ width: `${dimension.score}%`, background: "var(--accent, #4e80bd)" }}
                   />
                 </div>
                 <div className="mt-1 text-[11px]" style={{ color: "var(--text-muted)" }}>

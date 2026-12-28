@@ -269,7 +269,7 @@ export function BlindspotAnalysisStudio({
                 cy="60"
                 r={GAUGE_RADIUS}
                 fill="none"
-                stroke="var(--accent, #5b91e0)"
+                stroke="var(--accent, #4e80bd)"
                 strokeWidth="8"
                 strokeDasharray={gauge.circumference}
                 strokeDashoffset={gauge.offset}
@@ -413,7 +413,7 @@ export function BlindspotAnalysisStudio({
                               className="h-full"
                               style={{
                                 width: `${Math.max(0, Math.min(100, cell.coverage_pct))}%`,
-                                background: cell.coverage_pct < 100 ? "var(--danger, #d66)" : "var(--accent, #5b91e0)",
+                                background: cell.coverage_pct < 100 ? "var(--danger, #d66)" : "var(--accent, #4e80bd)",
                               }}
                             />
                           </div>

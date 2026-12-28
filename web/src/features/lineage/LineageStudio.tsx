@@ -199,13 +199,13 @@ export function LineageStudio({
             label="Single-Source Risk"
             value={studio?.kpis.single_source_count ?? 0}
             testId="kpi-single-source"
-            tone="#d4923c"
+            tone="#c48b3b"
           />
           <TelemetryTile
             label="AI-Only Risk"
             value={studio?.kpis.ai_only_count ?? 0}
             testId="kpi-ai-only"
-            tone="#c45c4a"
+            tone="#c95454"
           />
           <TelemetryTile
             label="Provenance Mix"

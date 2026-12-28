@@ -234,7 +234,7 @@ export function WatchTriagePanel({
           <button
             type="button"
             className="rounded-[3px] px-2.5 py-1.5 text-[11px] font-medium"
-            style={{ background: "var(--accent)", color: "#f4f8ff" }}
+            style={{ background: "var(--accent)", color: "#f4f7fb" }}
             onClick={() => void onEvaluate()}
             disabled={busy}
             data-testid="evaluate-watches"
@@ -495,7 +495,7 @@ export function WatchTriagePanel({
             <button
               type="submit"
               className="rounded-[3px] px-3 py-1.5 text-[12px] font-medium"
-              style={{ background: "var(--accent)", color: "#f4f8ff" }}
+              style={{ background: "var(--accent)", color: "#f4f7fb" }}
               disabled={busy}
               data-testid="add-watch-submit"
             >
