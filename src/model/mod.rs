@@ -74,6 +74,7 @@ pub mod portfolio;
 pub mod proposal_studio;
 pub mod query_builder;
 pub mod redaction;
+pub mod redaction_diff;
 pub mod relationship;
 pub mod relationship_studio;
 pub mod release_readiness;
@@ -489,6 +490,12 @@ pub use query_builder::{
 pub use redaction::{
     RedactionCounts, RedactionManifest, effective_marking, marking_from_fields,
     redact_investigation,
+};
+pub use redaction_diff::{
+    RedactionDiffError, RedactionDiffItem, RedactionDiffKind, RedactionDiffKindCounts,
+    RedactionDiffReason, RedactionDiffRequest, RedactionDiffSpec, RedactionDiffStatus,
+    RedactionDiffSummary, RedactionDiffView, build_redaction_diff,
+    redaction_diff_json_for_leak_check, validate_redaction_diff_request,
 };
 pub use relationship::{Relationship, kinds as relation, normalize_relationship_kind};
 pub use relationship_studio::{

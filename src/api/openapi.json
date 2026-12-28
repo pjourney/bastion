@@ -635,6 +635,28 @@
         }
       }
     },
+    "/v1/cases/{id}/redaction-diff": {
+      "get": {
+        "summary": "Interactive TLP Redaction & Classification Diff Studio (read-only)",
+        "description": "Classifies viewer-visible entities, relationships, assertions, findings, sources, and notes as kept, withheld, pruned, or scrubbed when downgrading from baseline_tlp to target_tlp. Applies viewer_max_tlp (aliases max_tlp, max_marking, marking_ceiling) via redact_investigation before the comparison so a restricted viewer cannot learn titles, IDs, or details above their ceiling. target_tlp must be less than or equal to baseline_tlp. Invalid TLP or kinds returns 400. Unknown investigation or investigation marking above the viewer ceiling returns 404. Alias: /api/v1/cases/{id}/redaction-diff. Never writes SQLite.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "baseline_tlp", "in": "query", "schema": { "type": "string" }, "description": "Baseline TLP ceiling; defaults to the investigation marking" },
+          { "name": "target_tlp", "in": "query", "schema": { "type": "string" }, "description": "Target release TLP ceiling; defaults to TLP:GREEN" },
+          { "name": "viewer_max_tlp", "in": "query", "schema": { "type": "string" }, "description": "Active viewer marking ceiling" },
+          { "name": "max_tlp", "in": "query", "schema": { "type": "string" } },
+          { "name": "max_marking", "in": "query", "schema": { "type": "string" } },
+          { "name": "marking_ceiling", "in": "query", "schema": { "type": "string" } },
+          { "name": "kinds", "in": "query", "schema": { "type": "string" }, "description": "Comma-separated kinds: entity, relationship, assertion, finding, source, note" }
+        ],
+        "responses": {
+          "200": { "description": "RedactionDiffView with summary counts, release_ready_ratio, and classified items" },
+          "400": { "description": "Invalid TLP, inverted ceilings, or unknown kinds" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation or investigation above viewer ceiling" }
+        }
+      }
+    },
     "/v1/investigations/{id}/readiness/studio": {
       "get": {
         "summary": "Case Executive Readiness & Release Gate Studio (read-only)",

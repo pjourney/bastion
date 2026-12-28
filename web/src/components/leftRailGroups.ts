@@ -59,6 +59,7 @@ export const LEFT_RAIL_VIEW_GROUP: { readonly [K in AppView]: LeftRailGroupId } 
   notebook: "analysis",
   lineage: "analysis",
   releaseReadiness: "governance",
+  redactionDiff: "governance",
   blindspotAnalysis: "governance",
   health: "governance",
   evidenceVault: "governance",
@@ -107,6 +108,7 @@ export const LEFT_RAIL_STUDIO_LABELS: { readonly [K in AppView]: string } = {
   notebook: "Notebook",
   lineage: "Lineage",
   releaseReadiness: "Release Gate",
+  redactionDiff: "Redaction Diff",
   blindspotAnalysis: "Blind Spots",
   health: "Health",
   evidenceVault: "Evidence Vault",
@@ -162,6 +164,7 @@ export const LEFT_RAIL_GROUPS: readonly LeftRailGroupDef[] = [
     label: "Governance & Collection",
     viewIds: [
       "releaseReadiness",
+      "redactionDiff",
       "blindspotAnalysis",
       "health",
       "evidenceVault",

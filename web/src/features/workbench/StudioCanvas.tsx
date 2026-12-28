@@ -34,6 +34,7 @@ import { RelationshipStudio } from "../relationships";
 import { EvidenceVaultStudio } from "../evidenceVault";
 import { AssertionConflictsStudio } from "../assertionConflicts";
 import { ReleaseReadinessStudio } from "../releaseReadiness";
+import { RedactionDiffStudio } from "../redactionDiff";
 import { CaseCompareStudio } from "../caseCompare";
 import { GlobalSearchStudio } from "../globalSearch";
 import { AchSensitivityStudio } from "../achSensitivity";
@@ -618,6 +619,14 @@ export function StudioCanvas(props: StudioCanvasProps) {
           knownAt={props.knownAt ?? ""}
           onOpenStudio={props.onChangeView}
           onOpenGovernanceTab={props.onOpenGovernanceTab}
+        />
+      )}
+      {investigation && view === "redactionDiff" && (
+        <RedactionDiffStudio
+          client={client}
+          caseId={investigation.id}
+          caseMarking={caseMarking}
+          onOpenStudio={props.onChangeView}
         />
       )}
       {investigation && view === "achSensitivity" && (
