@@ -81,6 +81,16 @@ pub enum AuditKind {
     BoardNodeMoved,
     /// Manual analytical connector added to an investigation board.
     BoardConnectorCreated,
+    /// Key assumption created.
+    AssumptionCreated,
+    /// Key assumption updated (including explicit analyst status changes).
+    AssumptionUpdated,
+    /// Key assumption deleted.
+    AssumptionDeleted,
+    /// Warning indicator created.
+    IndicatorCreated,
+    /// Warning indicator deleted.
+    IndicatorDeleted,
 }
 
 impl AuditKind {
@@ -135,6 +145,11 @@ impl AuditKind {
             AuditKind::BoardNodeAdded => "board_node_added",
             AuditKind::BoardNodeMoved => "board_node_moved",
             AuditKind::BoardConnectorCreated => "board_connector_created",
+            AuditKind::AssumptionCreated => "assumption_created",
+            AuditKind::AssumptionUpdated => "assumption_updated",
+            AuditKind::AssumptionDeleted => "assumption_deleted",
+            AuditKind::IndicatorCreated => "indicator_created",
+            AuditKind::IndicatorDeleted => "indicator_deleted",
         }
     }
 
@@ -209,6 +224,13 @@ impl AuditKind {
             "board_connector_created" | "board_connect" | "board_connector" => {
                 Ok(AuditKind::BoardConnectorCreated)
             }
+            "assumption_created" | "assumption_create" => Ok(AuditKind::AssumptionCreated),
+            "assumption_updated" | "assumption_update" | "assumption_status" => {
+                Ok(AuditKind::AssumptionUpdated)
+            }
+            "assumption_deleted" | "assumption_delete" => Ok(AuditKind::AssumptionDeleted),
+            "indicator_created" | "indicator_create" => Ok(AuditKind::IndicatorCreated),
+            "indicator_deleted" | "indicator_delete" => Ok(AuditKind::IndicatorDeleted),
             other => Err(format!("unknown audit kind {other:?}")),
         }
     }
@@ -264,6 +286,11 @@ impl AuditKind {
             AuditKind::BoardNodeAdded => "board node added",
             AuditKind::BoardNodeMoved => "board node moved",
             AuditKind::BoardConnectorCreated => "board connector created",
+            AuditKind::AssumptionCreated => "assumption created",
+            AuditKind::AssumptionUpdated => "assumption updated",
+            AuditKind::AssumptionDeleted => "assumption deleted",
+            AuditKind::IndicatorCreated => "indicator created",
+            AuditKind::IndicatorDeleted => "indicator deleted",
         }
     }
 }

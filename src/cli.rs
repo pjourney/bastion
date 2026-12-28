@@ -12,19 +12,23 @@ use crate::ingest::{
 };
 use crate::jobs::JobContext;
 use crate::model::{
-    AdmiraltyRating, AgentAction, AlertStatus, AuditKind, BoardConnectorStyle, BoardNodeKind,
-    BoardViewport, Confidence, DEFAULT_MAX_CYCLE_LEN, DEFAULT_SEARCH_HOPS, EntityKind,
-    EvidenceKind, EvidenceStance, EvidenceWeight, HypothesisStatus, JobRecord, JobStatus,
+    AdmiraltyRating, AgentAction, AlertStatus, AssumptionSensitivity, AssumptionStatus, AuditKind,
+    BoardConnectorStyle, BoardNodeKind, BoardViewport, Confidence, DEFAULT_MAX_CYCLE_LEN,
+    DEFAULT_SEARCH_HOPS, EntityKind, EvidenceKind, EvidenceStance, EvidenceWeight,
+    HypothesisStatus, IndicatorDirection, IndicatorSeverity, JobRecord, JobStatus,
     MAX_CONCURRENT_PLAYBOOK_JOBS, Marking, NewPropertyAssertion, PageKind, Provenance, RefKind,
     Role, Target, TargetKind, TemporalQuery, Timestamp, WatchCondition, WatchSeverity, Workspace,
-    ach_matrix, analyze_corroboration_as_of, diff_graph_as_of, now, parse_board_node_kind_key,
-    redact_investigation, snapshot_as_of,
+    ach_matrix, analyze_corroboration_as_of, diff_graph_as_of, now, parse_assumption_confidence,
+    parse_board_node_kind_key, parse_indicator_rule_json, redact_investigation, snapshot_as_of,
 };
 use crate::paths::AppPaths;
 use crate::playbook::{
     ExecuteOptions, bind_resolve_plan, bundled_ids, execute, load_playbook, plan_playbook,
 };
-use crate::storage::{ApplyContext, NewBoard, NewBoardConnector, NewBoardNode, NewPage, Store};
+use crate::storage::{
+    ApplyContext, NewBoard, NewBoardConnector, NewBoardNode, NewKeyAssumption, NewPage,
+    NewWarningIndicator, Store,
+};
 use crate::tools::ToolRegistry;
 use chrono::{DateTime, SubsecRound, Utc};
 use clap::{ArgGroup, Parser, Subcommand};
@@ -330,6 +334,15 @@ pub enum Command {
     Board {
         #[command(subcommand)]
         command: BoardCommand,
+    },
+    /// Key Assumptions Check and Indicators & Warnings.
+    ///
+    /// Assumptions and indicators stay analyst provenance (`ANL`). Evaluation is
+    /// strictly passive over collected case records: it never probes, never
+    /// writes assumption status, and `--max-tlp` redacts before matching.
+    Tradecraft {
+        #[command(subcommand)]
+        command: TradecraftCommand,
     },
     /// Cross-case entity pivot: lookup a value or find overlaps across investigations.
     Pivot {
@@ -1406,6 +1419,93 @@ pub enum BoardCommand {
 }
 
 #[derive(Debug, Subcommand)]
+pub enum TradecraftCommand {
+    /// Record a key assumption on a case.
+    AddAssumption {
+        /// Investigation name, UUID, or unique UUID prefix.
+        #[arg(long = "case")]
+        case: String,
+        /// Assumption statement.
+        #[arg(long)]
+        statement: String,
+        /// Why the assumption is in play.
+        #[arg(long)]
+        rationale: Option<String>,
+        /// `low`, `medium`, `high`, or `critical`.
+        #[arg(long, default_value = "medium")]
+        sensitivity: String,
+        /// Analyst confidence `0..=100`.
+        #[arg(long, default_value_t = 50)]
+        confidence: i64,
+        /// `supported`, `unverified`, `fragile`, `broken`, or `retired`.
+        #[arg(long, default_value = "unverified")]
+        status: String,
+        /// Assumption TLP (`tlp-green`, `TLP:AMBER`, …). Defaults to unmarked.
+        #[arg(long, alias = "marking")]
+        tlp: Option<String>,
+    },
+    /// Explicitly set a key assumption status. Evaluation never writes this field.
+    SetStatus {
+        /// Assumption UUID.
+        assumption_id: String,
+        /// `supported`, `unverified`, `fragile`, `broken`, or `retired`.
+        #[arg(long)]
+        status: String,
+    },
+    /// Record a passive warning indicator.
+    AddIndicator {
+        /// Investigation name, UUID, or unique UUID prefix.
+        #[arg(long = "case")]
+        case: String,
+        /// Indicator title.
+        #[arg(long)]
+        title: String,
+        /// Optional description.
+        #[arg(long)]
+        description: Option<String>,
+        /// Linked assumption UUID on the same case.
+        #[arg(long)]
+        assumption: Option<String>,
+        /// `info`, `watch`, `warning`, or `critical`.
+        #[arg(long, default_value = "watch")]
+        severity: String,
+        /// `confirms` or `refutes`.
+        #[arg(long, default_value = "confirms")]
+        direction: String,
+        /// Passive matcher JSON (`entity_kind_count_at_least`, …).
+        #[arg(long = "rule-json")]
+        rule_json: String,
+        /// Indicator TLP (`tlp-green`, `TLP:AMBER`, …). Defaults to unmarked.
+        #[arg(long, alias = "marking")]
+        tlp: Option<String>,
+    },
+    /// Evaluate warning indicators against collected case records.
+    Evaluate {
+        /// Investigation name, UUID, or unique UUID prefix.
+        #[arg(long = "case")]
+        case: String,
+        /// Strip records above this TLP ceiling before evaluation.
+        #[arg(long = "max-tlp", alias = "max-marking")]
+        max_tlp: Option<String>,
+        /// Machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// List assumptions and indicators on a case.
+    List {
+        /// Investigation name, UUID, or unique UUID prefix.
+        #[arg(long = "case")]
+        case: String,
+        /// Strip records above this TLP ceiling.
+        #[arg(long = "max-tlp", alias = "max-marking")]
+        max_tlp: Option<String>,
+        /// Machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
+}
+
+#[derive(Debug, Subcommand)]
 pub enum PivotCommand {
     /// Find every visible occurrence of a value across investigations.
     Lookup {
@@ -1787,6 +1887,7 @@ pub async fn run_with(mut cli: Cli) -> Result<()> {
         Some(Command::View { ref command }) => view_command(&cli, command),
         Some(Command::Schema { ref command }) => schema_command(&cli, command),
         Some(Command::Board { ref command }) => board_command(&cli, command),
+        Some(Command::Tradecraft { ref command }) => tradecraft_command(&cli, command),
         Some(Command::Pivot { ref command }) => pivot_command(&cli, command),
         Some(Command::Diff {
             ref investigation,
@@ -5148,6 +5249,215 @@ fn board_export_command(
     Ok(())
 }
 
+fn tradecraft_command(cli: &Cli, command: &TradecraftCommand) -> Result<()> {
+    match command {
+        TradecraftCommand::AddAssumption {
+            case,
+            statement,
+            rationale,
+            sensitivity,
+            confidence,
+            status,
+            tlp,
+        } => tradecraft_add_assumption_command(
+            cli,
+            case,
+            statement,
+            rationale.as_deref(),
+            sensitivity,
+            *confidence,
+            status,
+            tlp.as_deref(),
+        ),
+        TradecraftCommand::SetStatus {
+            assumption_id,
+            status,
+        } => tradecraft_set_status_command(cli, assumption_id, status),
+        TradecraftCommand::AddIndicator {
+            case,
+            title,
+            description,
+            assumption,
+            severity,
+            direction,
+            rule_json,
+            tlp,
+        } => tradecraft_add_indicator_command(
+            cli,
+            case,
+            title,
+            description.as_deref(),
+            assumption.as_deref(),
+            severity,
+            direction,
+            rule_json,
+            tlp.as_deref(),
+        ),
+        TradecraftCommand::Evaluate {
+            case,
+            max_tlp,
+            json,
+        } => tradecraft_evaluate_command(cli, case, max_tlp.as_deref(), *json || cli.json),
+        TradecraftCommand::List {
+            case,
+            max_tlp,
+            json,
+        } => tradecraft_list_command(cli, case, max_tlp.as_deref(), *json || cli.json),
+    }
+}
+
+fn parse_tradecraft_uuid(value: &str, label: &str) -> Result<Uuid> {
+    Uuid::parse_str(value.trim()).map_err(|_| user_err(format!("{label} must be a UUID")))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn tradecraft_add_assumption_command(
+    cli: &Cli,
+    case: &str,
+    statement: &str,
+    rationale: Option<&str>,
+    sensitivity: &str,
+    confidence: i64,
+    status: &str,
+    tlp: Option<&str>,
+) -> Result<()> {
+    let mut runtime = Runtime::load(cli)?;
+    let investigation = runtime.store.require_investigation(case)?;
+    let assumption = runtime.store.create_key_assumption(NewKeyAssumption {
+        investigation_id: investigation.id,
+        statement: statement.to_string(),
+        rationale: rationale.unwrap_or("").to_string(),
+        sensitivity: AssumptionSensitivity::parse(sensitivity).map_err(user_err)?,
+        confidence: parse_assumption_confidence(confidence).map_err(user_err)?,
+        status: AssumptionStatus::parse(status).map_err(user_err)?,
+        marking: parse_board_tlp(tlp)?,
+        linked_finding_ids: Vec::new(),
+        linked_entity_ids: Vec::new(),
+    })?;
+    if cli.json {
+        return print_json(&assumption);
+    }
+    println!(
+        "Created assumption {} ({})",
+        assumption.statement, assumption.id
+    );
+    Ok(())
+}
+
+fn tradecraft_set_status_command(cli: &Cli, assumption_id: &str, status: &str) -> Result<()> {
+    let mut runtime = Runtime::load(cli)?;
+    let assumption_id = parse_tradecraft_uuid(assumption_id, "assumption id")?;
+    let updated = runtime.store.set_assumption_status(
+        assumption_id,
+        AssumptionStatus::parse(status).map_err(user_err)?,
+    )?;
+    if cli.json {
+        return print_json(&updated);
+    }
+    println!("Assumption {} status {}", updated.id, updated.status);
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn tradecraft_add_indicator_command(
+    cli: &Cli,
+    case: &str,
+    title: &str,
+    description: Option<&str>,
+    assumption: Option<&str>,
+    severity: &str,
+    direction: &str,
+    rule_json: &str,
+    tlp: Option<&str>,
+) -> Result<()> {
+    let mut runtime = Runtime::load(cli)?;
+    let investigation = runtime.store.require_investigation(case)?;
+    let assumption_id = match assumption {
+        Some(raw) => Some(parse_tradecraft_uuid(raw, "assumption id")?),
+        None => None,
+    };
+    let indicator = runtime
+        .store
+        .create_warning_indicator(NewWarningIndicator {
+            investigation_id: investigation.id,
+            assumption_id,
+            title: title.to_string(),
+            description: description.unwrap_or("").to_string(),
+            severity: IndicatorSeverity::parse(severity).map_err(user_err)?,
+            direction: IndicatorDirection::parse(direction).map_err(user_err)?,
+            rule: parse_indicator_rule_json(rule_json).map_err(user_err)?,
+            marking: parse_board_tlp(tlp)?,
+        })?;
+    if cli.json {
+        return print_json(&indicator);
+    }
+    println!("Created indicator {} ({})", indicator.title, indicator.id);
+    Ok(())
+}
+
+fn tradecraft_evaluate_command(
+    cli: &Cli,
+    case: &str,
+    max_tlp: Option<&str>,
+    json: bool,
+) -> Result<()> {
+    let runtime = Runtime::load(cli)?;
+    let investigation = runtime.store.require_investigation(case)?;
+    let ceiling = parse_max_marking(max_tlp)?;
+    let report = runtime
+        .store
+        .evaluate_tradecraft(investigation.id, ceiling)?;
+    if json {
+        return print_json(&report);
+    }
+    println!(
+        "{}  assumptions={}  triggered={}  refuting={}  review={}",
+        report.investigation_name,
+        report.summary.total_assumptions,
+        report.summary.triggered_warnings_count,
+        report.summary.refuting_triggers_count,
+        report.review_recommended
+    );
+    for evaluation in &report.evaluations {
+        println!(
+            "{}  {}  triggered={}  {}",
+            evaluation.indicator_id, evaluation.direction, evaluation.triggered, evaluation.title
+        );
+    }
+    Ok(())
+}
+
+fn tradecraft_list_command(cli: &Cli, case: &str, max_tlp: Option<&str>, json: bool) -> Result<()> {
+    let runtime = Runtime::load(cli)?;
+    let investigation = runtime.store.require_investigation(case)?;
+    let ceiling = parse_max_marking(max_tlp)?;
+    let listing = runtime
+        .store
+        .tradecraft_listing(investigation.id, ceiling)?;
+    if json {
+        return print_json(&listing);
+    }
+    println!(
+        "{}  assumptions={}  indicators={}",
+        listing.investigation_name,
+        listing.assumptions.len(),
+        listing.indicators.len()
+    );
+    for assumption in &listing.assumptions {
+        println!(
+            "A {}  {}  {}  {}",
+            assumption.id, assumption.status, assumption.sensitivity, assumption.statement
+        );
+    }
+    for indicator in &listing.indicators {
+        println!(
+            "I {}  {}  {}  {}",
+            indicator.id, indicator.severity, indicator.direction, indicator.title
+        );
+    }
+    Ok(())
+}
+
 fn board_delete_command(cli: &Cli, board_id: &str) -> Result<()> {
     let mut runtime = Runtime::load(cli)?;
     let board_id = parse_board_uuid(board_id, "board id")?;
@@ -8208,6 +8518,45 @@ mod tests {
             }) => assert!(allow_non_loopback),
             other => panic!("expected serve {other:?}"),
         }
+    }
+
+    #[test]
+    fn parses_tradecraft_add_assumption_and_evaluate() {
+        let add = Cli::try_parse_from([
+            "bastion",
+            "tradecraft",
+            "add-assumption",
+            "--case",
+            "Case",
+            "--statement",
+            "Host is hostile",
+            "--confidence",
+            "40",
+        ])
+        .expect("tradecraft add-assumption");
+        assert!(matches!(
+            add.command,
+            Some(Command::Tradecraft {
+                command: TradecraftCommand::AddAssumption { .. }
+            })
+        ));
+        let evaluate = Cli::try_parse_from([
+            "bastion",
+            "tradecraft",
+            "evaluate",
+            "--case",
+            "Case",
+            "--max-tlp",
+            "tlp:green",
+            "--json",
+        ])
+        .expect("tradecraft evaluate");
+        assert!(matches!(
+            evaluate.command,
+            Some(Command::Tradecraft {
+                command: TradecraftCommand::Evaluate { .. }
+            })
+        ));
     }
 
     #[test]

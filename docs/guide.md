@@ -860,6 +860,7 @@ bastion [OPTIONS] [COMMAND]
 | `view save\|list\|run\|delete` | Persist and run named OQL views (stricter marking ceiling wins on run) |
 | `schema show\|set\|clear\|validate` | Per-case ontology schema (object/link types) and conformance validation (`--strict-exit`, `--max-marking`, `--as-of`) |
 | `board create\|list\|show\|add-node\|move-node\|connect\|export\|delete` | Persistent investigation boards / link charts (`--json`, `--tlp`, `--max-tlp`). Export `--format json\|svg`. Above-ceiling titles and notes are redacted on the backend |
+| `tradecraft add-assumption\|set-status\|add-indicator\|evaluate\|list` | Key Assumptions Check and Indicators & Warnings (`--json`, `--tlp`, `--max-tlp`). Evaluation is passive over collected records and never writes assumption status. `--rule-json` accepts only typed local matchers |
 | `search <name> <query> [--kind entity\|source\|finding\|note\|event] [--limit N] [--cursor …]` | Case-wide FTS5 search (JSON with `--json`) |
 | `resolve suggest\|propose\|merge\|merges\|unmerge\|unresolve\|reject` | Suggestions include structured evidence; `propose` is pending; `merge [--dry-run]` / `reject` are analyst actions; `merges` lists the immutable ledger; `unmerge` safely reverses one ledger row |
 | `serve [--bind 127.0.0.1:8743]` | Localhost ontology HTTP API + embedded UI at `/` |
