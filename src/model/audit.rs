@@ -81,6 +81,8 @@ pub enum AuditKind {
     BoardNodeMoved,
     /// Manual analytical connector added to an investigation board.
     BoardConnectorCreated,
+    /// Offline PCAP IOC promotion with EXT provenance.
+    PcapPromote,
     /// Key assumption created.
     AssumptionCreated,
     /// Key assumption updated (including explicit analyst status changes).
@@ -145,6 +147,7 @@ impl AuditKind {
             AuditKind::BoardNodeAdded => "board_node_added",
             AuditKind::BoardNodeMoved => "board_node_moved",
             AuditKind::BoardConnectorCreated => "board_connector_created",
+            AuditKind::PcapPromote => "pcap_promote",
             AuditKind::AssumptionCreated => "assumption_created",
             AuditKind::AssumptionUpdated => "assumption_updated",
             AuditKind::AssumptionDeleted => "assumption_deleted",
@@ -224,6 +227,7 @@ impl AuditKind {
             "board_connector_created" | "board_connect" | "board_connector" => {
                 Ok(AuditKind::BoardConnectorCreated)
             }
+            "pcap_promote" | "pcap" | "packet_forensics" => Ok(AuditKind::PcapPromote),
             "assumption_created" | "assumption_create" => Ok(AuditKind::AssumptionCreated),
             "assumption_updated" | "assumption_update" | "assumption_status" => {
                 Ok(AuditKind::AssumptionUpdated)
@@ -286,6 +290,7 @@ impl AuditKind {
             AuditKind::BoardNodeAdded => "board node added",
             AuditKind::BoardNodeMoved => "board node moved",
             AuditKind::BoardConnectorCreated => "board connector created",
+            AuditKind::PcapPromote => "pcap promote",
             AuditKind::AssumptionCreated => "assumption created",
             AuditKind::AssumptionUpdated => "assumption updated",
             AuditKind::AssumptionDeleted => "assumption deleted",

@@ -113,6 +113,10 @@ import type {
   ReleaseReadinessView,
   RedactionDiffQuery,
   RedactionDiffView,
+  PcapAnalysisReport,
+  PcapAnalyzeRequest,
+  PcapPromoteRequest,
+  PcapPromoteReport,
   CaseCompareQuery,
   CaseCompareView,
   AchSensitivityQuery,
@@ -1923,6 +1927,39 @@ export class ApiClient {
     const suffix = params.toString();
     return this.getJson<RedactionDiffView>(
       `/v1/cases/${encodeURIComponent(id)}/redaction-diff${suffix ? `?${suffix}` : ""}`,
+      signal,
+    );
+  }
+
+  async getPcapSample(id: string, signal?: AbortSignal): Promise<PcapAnalysisReport> {
+    return this.getJson<PcapAnalysisReport>(
+      `/v1/cases/${encodeURIComponent(id)}/pcap/sample`,
+      signal,
+    );
+  }
+
+  async analyzePcap(
+    id: string,
+    body: PcapAnalyzeRequest,
+    signal?: AbortSignal,
+  ): Promise<PcapAnalysisReport> {
+    return this.sendJson<PcapAnalysisReport>(
+      `/v1/cases/${encodeURIComponent(id)}/pcap/analyze`,
+      "POST",
+      body,
+      signal,
+    );
+  }
+
+  async promotePcapIocs(
+    id: string,
+    body: PcapPromoteRequest,
+    signal?: AbortSignal,
+  ): Promise<PcapPromoteReport> {
+    return this.sendJson<PcapPromoteReport>(
+      `/v1/cases/${encodeURIComponent(id)}/pcap/promote`,
+      "POST",
+      body,
       signal,
     );
   }

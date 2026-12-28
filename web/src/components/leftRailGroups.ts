@@ -59,6 +59,7 @@ export const LEFT_RAIL_VIEW_GROUP: { readonly [K in AppView]: LeftRailGroupId } 
   briefing: "analysis",
   notebook: "analysis",
   lineage: "analysis",
+  pcap: "analysis",
   releaseReadiness: "governance",
   redactionDiff: "governance",
   blindspotAnalysis: "governance",
@@ -108,6 +109,7 @@ export const LEFT_RAIL_STUDIO_LABELS: { readonly [K in AppView]: string } = {
   briefing: "Briefing",
   notebook: "Notebook",
   lineage: "Lineage",
+  pcap: "Packet Forensics",
   releaseReadiness: "Release Gate",
   redactionDiff: "Redaction Diff",
   blindspotAnalysis: "Blind Spots",
@@ -158,7 +160,7 @@ export const LEFT_RAIL_GROUPS: readonly LeftRailGroupDef[] = [
   {
     id: "analysis",
     label: "Analysis & Reporting",
-    viewIds: ["ach", "achSensitivity", "oql", "queryBuilder", "briefing", "notebook", "lineage"],
+    viewIds: ["ach", "achSensitivity", "oql", "queryBuilder", "briefing", "notebook", "lineage", "pcap"],
   },
   {
     id: "governance",

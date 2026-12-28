@@ -635,6 +635,84 @@
         }
       }
     },
+    "/v1/cases/{id}/pcap/analyze": {
+      "post": {
+        "summary": "Offline PCAP/PCAPNG analysis (Packet Forensics)",
+        "description": "Passive offline dissection of a classic PCAP or PCAPNG capture. Accepts JSON with payload_base64 + filename + optional display filter, or raw capture bytes. Caps: 32 MiB / 50,000 packets. Never opens sockets or runs tshark/tcpdump. Aliases: /v1/investigations/{id}/pcap/analyze.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "filename": { "type": "string" },
+                  "payload_base64": { "type": "string" },
+                  "filter": { "type": "string" },
+                  "use_sample": { "type": "boolean" }
+                }
+              }
+            },
+            "application/vnd.tcpdump.pcap": { "schema": { "type": "string", "format": "binary" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "PcapAnalysisReport with packets, flows, protocol hierarchy, and IOCs" },
+          "400": { "description": "Oversized, unrecognized, or invalid display filter" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation" }
+        }
+      }
+    },
+    "/v1/cases/{id}/pcap/sample": {
+      "get": {
+        "summary": "Analyze the built-in deterministic sample capture",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "PcapAnalysisReport for bastion-sample.pcap" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation" }
+        }
+      }
+    },
+    "/v1/cases/{id}/pcap/promote": {
+      "post": {
+        "summary": "Promote selected PCAP IOCs into the case with EXT provenance",
+        "description": "Requires confirm: true. Creates EXT entities/sources linked to the capture SHA-256 and appends a hash-chained pcap_promote audit entry.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["confirm"],
+                "properties": {
+                  "confirm": { "type": "boolean" },
+                  "filename": { "type": "string" },
+                  "payload_base64": { "type": "string" },
+                  "use_sample": { "type": "boolean" },
+                  "tlp": { "type": "string" },
+                  "ips": { "type": "array", "items": { "type": "string" } },
+                  "domains": { "type": "array", "items": { "type": "string" } },
+                  "tls_snis": { "type": "array", "items": { "type": "string" } },
+                  "ja3_hashes": { "type": "array", "items": { "type": "string" } },
+                  "http_hosts": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Promotion report with audit_entry_id and audit_hash" },
+          "400": { "description": "Missing confirm or no matching IOCs" },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Reader cannot mutate" },
+          "404": { "description": "Unknown investigation" }
+        }
+      }
+    },
     "/v1/cases/{id}/redaction-diff": {
       "get": {
         "summary": "Interactive TLP Redaction & Classification Diff Studio (read-only)",

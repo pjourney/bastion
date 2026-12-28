@@ -50,6 +50,7 @@ export const NAV_CHORDS: Readonly<Record<string, AppView>> = {
   ";": "temporalAnomalies",
   "'": "identifierCorrelation",
   ".": "blindspotAnalysis",
+  "~": "pcap",
 };
 
 export type ChordPrefix = "g";

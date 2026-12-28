@@ -404,7 +404,7 @@ bastion view delete domains --case "Example Corp"
 
 When a saved view has a default marking ceiling and the caller also passes `--max-marking`, the **stricter** (lower) ceiling wins.
 
-In the embedded SPA, the left rail opens in **Focused** mode. **Workflows** launches a goal-first picker. Six task hubs cover daily work: **Overview** (Mission Control / Workspace), **Investigate** (Cross-Case Search + Dossier 360), **Map & Graph** (Triad Workspace), **Analyze** (ACH & Blind Spots), **Collect** (Playbooks & Evidence Vault), and **Brief & Release** (Briefing & Release Gate). A specialist studio opened from `⌘K` or a workflow step appears in an **Active Tool** slot. **All Tools (46)** restores the six-domain catalog and instant filter. Rail mode stays in memory for the session.
+In the embedded SPA, the left rail opens in **Focused** mode. **Workflows** launches a goal-first picker. Six task hubs cover daily work: **Overview** (Mission Control / Workspace), **Investigate** (Cross-Case Search + Dossier 360), **Map & Graph** (Triad Workspace), **Analyze** (ACH & Blind Spots), **Collect** (Playbooks & Evidence Vault), and **Brief & Release** (Briefing & Release Gate). A specialist studio opened from `⌘K` or a workflow step appears in an **Active Tool** slot. **All Tools (47)** restores the six-domain catalog and instant filter. Rail mode stays in memory for the session.
 
 Guided workflows chain existing studios: **Triage a New Target**, **Resolve Duplicate Identities**, **Trace Infrastructure & Links**, **Test Hypotheses & Check Gaps**, **Scrub TLP & Release a Brief**, and **Cross-Case Investigation Sweep**. Starting a workflow docks a stepper above the studio viewport. **Next Step**, **Back**, and numbered step pills switch studios while the active case and selected entity stay in place.
 
@@ -433,6 +433,8 @@ In the embedded SPA, open **Bulk Triage** (`g 7`, Left Rail, or Command Palette)
 In the embedded SPA, open **Relationships** (`g 8`, Left Rail, or Command Palette) for the Relationship & Link Intelligence Matrix Studio. The KPI bar shows total visible links, corroboration rate, AI-only links, reciprocal pairs, and average confidence. Click an Entity-Kind × Entity-Kind heatmap cell to filter the ranked table (`GET …/relationships/studio`). Filter by search text, relationship kind, provenance pills (`COL`/`EXT`/`ANL`/`AI`), minimum confidence, uncorroborated-only, and risk flags. Honour the global TLP ceiling plus `as_of` / `known_at`. Pivot to Inspect, Dossier 360, or Pathfinder. Export the already-redacted rows as JSON or CSV. The studio is read-only.
 
 In the embedded SPA, open **Case Diff** (`g =`, Left Rail, or Command Palette) for the Cross-Case Investigation Diff & Overlap Comparison Studio. Select Case B from other visible investigations, choose match mode (`exact` / `normalized` / `identifier`), and optionally filter by entity kind or search (`GET …/compare-case/{other_id}/studio`). The KPI strip shows left/right/shared/exclusive counts, divergent entities, attribute conflicts, shared evidence, and Jaccard entity/evidence overlap bars plus a per-kind breakdown. The four-tab workbench lists matched pairs with expandable side-by-side attribute diffs, left-only exclusive entities, right-only exclusive entities, and shared evidence with provenance and NATO grades. Honour the global TLP ceiling. Pivot to Dossier 360, Graph Canvas, or Cross-Case Bridge. Export the already-redacted comparison report as JSON, CSV, or Markdown. The studio is read-only.
+
+In the embedded SPA, open **Packet Forensics** (`g ~`, Left Rail, or Command Palette) for the offline PCAP / PCAPNG 3-pane studio. Upload a capture or click **Load Sample Capture**, then inspect the packet list, protocol tree, and hex/ASCII dump. Display filters use Wireshark-style expressions such as `dns || tls.sni contains "example"`. Flows, protocol hierarchy, and extracted IOCs are computed locally by the bounded Rust dissector (`POST /v1/cases/{id}/pcap/analyze`). Promote selected IPs, domains, SNIs, HTTP hosts, or JA3 hashes with **Promote Selected to Case (EXT)** (`POST /v1/cases/{id}/pcap/promote`). The studio never captures live traffic and never runs `tshark` or `tcpdump`. CLI: `bastion pcap inspect <file> [--filter <expr>] [--json]` and `bastion pcap promote --case <id> <file> [--tlp tlp:amber]`.
 
 In the embedded SPA, open **Redaction Diff** (`g ,`, Left Rail, or Command Palette) for the Interactive TLP Redaction & Classification Diff Studio. Choose a baseline TLP and a release target TLP (or a `RED → AMBER` / `AMBER → GREEN` / `RED → CLEAR` preset) to inspect every viewer-visible entity, relationship, assertion, finding, source, and note that will be kept, withheld, pruned, or scrubbed (`GET /v1/cases/{id}/redaction-diff`). The KPI strip reports Kept, Withheld, Pruned, and Release Ratio. Kind and status pills plus search narrow the color-coded table of TLP, provenance, status, and reason codes. **Jump to Release Gate / Export at Target TLP** downloads the existing archive export at the target ceiling and opens Release Gate. Honour the global TLP ceiling: above-ceiling records never appear. The studio is read-only.
 
@@ -840,6 +842,8 @@ bastion [OPTIONS] [COMMAND]
 | `export <name> [-o <path>] [--format archive\|geojson\|stix\|graphml\|csv\|csv-nodes\|csv-edges\|html] [--max-marking TLP] [--as-of RFC3339] [--known-at RFC3339]` | Write a portable directory, GeoJSON, STIX 2.1, GraphML, CSV graph views, or offline HTML dossier. Optional marking ceiling and bi-temporal as-of (interop formats). `-o -` writes a single-file format to stdout. Archive copy skips symbolic links |
 | `geojson <name> [-o <file>]` | Write a GeoJSON FeatureCollection |
 | `cooccur <name> [--window <hours>]` | Print pairs that share an Event, source, or time window (`--json` supported) |
+| `pcap inspect <file> [--filter <expr>] [--json]` | Offline PCAP / PCAPNG dissection. Never captures live traffic |
+| `pcap promote --case <id> <file> [--tlp TLP]` | Promote extracted IOCs into a case with EXT provenance |
 | `pivot lookup <value> [--kind …] [--max-marking …]` | Find a normalized entity value across all cases (`--json` supported). Marking ceiling never leaks above-ceiling cases or entities |
 | `pivot overlaps [--case …] [--kind …] [--min-cases N] [--limit N] [--max-marking …]` | Shared entity keys across cases (default `min_cases=2`; `--json` supported) |
 | `diff <name> (--from/--to \| --base-source/--head-source \| --collector --latest) [--max-marking …] [--json] [--markdown]` | Passive collector snapshot delta (appeared/disappeared/changed; marking-ceiling safe) |
@@ -1063,7 +1067,7 @@ Inside a text field, letters insert text. They are not treated as commands until
 
 ### Embedded UI keyboard chords
 
-In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with **Workflows** and six task hubs. Switch to **All Tools (46)** to group every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. In All Tools mode, type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
+In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with **Workflows** and six task hubs. Switch to **All Tools (47)** to group every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. In All Tools mode, type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
 
 | Chord | Destination |
 | --- | --- |
@@ -1103,6 +1107,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with 
 | `g 9` | Evidence Vault & Forensic Artifact Explorer Studio |
 | `g 0` | Property Assertions & Conflict Resolution Studio |
 | `g -` | Case Executive Readiness & Release Gate Studio |
+| `g ~` | Packet Forensics (offline PCAP / PCAPNG) |
 | `g ,` | Interactive TLP Redaction & Classification Diff Studio |
 | `g =` | Cross-Case Investigation Diff & Overlap Comparison Studio |
 | `g ]` | Ego-Network & N-Hop Subgraph Extraction Studio |
@@ -1116,7 +1121,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with 
 | `g \` | Toggle split / open the recommended layout preset |
 | `?` | Toggle keyboard shortcuts reference |
 | `Esc` | Close shortcuts modal, or clear pending `g` chord |
-| `⌘K` / `Ctrl+K` | Command palette (search guided workflows and all 46 studios by label, domain, view id, intent, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
+| `⌘K` / `Ctrl+K` | Command palette (search guided workflows and all 47 studios by label, domain, view id, intent, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
 
 ## Troubleshooting
 
