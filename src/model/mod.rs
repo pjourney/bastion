@@ -90,6 +90,7 @@ pub mod temporal_anomalies;
 pub mod temporal_replay;
 pub mod time;
 pub mod timeline;
+pub mod tradecraft;
 pub mod views_studio;
 pub mod watch;
 pub mod workbench;
@@ -579,6 +580,17 @@ pub use temporal_replay::{
 };
 pub use time::parse_timestamp_untrusted;
 pub use timeline::{TimelineEvent, TimelineKind, TimelineRow, TimelineRowOrigin, overlay_timeline};
+pub use tradecraft::{
+    AssumptionSensitivity, AssumptionStatus, IndicatorDirection, IndicatorEvaluation,
+    IndicatorRule, IndicatorSeverity, KeyAssumption, MAX_ASSUMPTION_RATIONALE_CHARS,
+    MAX_ASSUMPTION_STATEMENT_CHARS, MAX_INDICATOR_DESCRIPTION_CHARS, MAX_INDICATOR_RULE_CHARS,
+    MAX_INDICATOR_TITLE_CHARS, REDACTED_TRADECRAFT_TEXT, TradecraftError, TradecraftListing,
+    TradecraftReport, TradecraftSummary, WarningIndicator, assumption_belongs_to_investigation,
+    evaluate_indicators, list_tradecraft, parse_assumption_confidence, parse_indicator_rule_json,
+    tradecraft_json_for_leak_check, tradecraft_provenance, validate_assumption_confidence,
+    validate_assumption_rationale, validate_assumption_statement, validate_indicator_description,
+    validate_indicator_title,
+};
 pub use views_studio::{
     GRAPH_LENS_ENVELOPE_PREFIX, MAX_STUDIO_SAMPLE_MATCHES, SavedViewStudioRow, ViewsStudioError,
     ViewsStudioKind, ViewsStudioKpis, ViewsStudioOptions, ViewsStudioPreview,

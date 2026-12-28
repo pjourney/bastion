@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AppView, GlobalSearchHit, InvestigationSummary, Marking } from "../api/types";
+import { STUDIO_INTENTS, searchIntentsAndWorkflows } from "../features/workflows";
 import { NAV_CHORDS } from "../lib/shortcuts";
 import { MarkingPill } from "./MarkingPill";
 import {
@@ -39,6 +40,7 @@ type Props = {
   graphActions?: PaletteItem[];
   governanceActions?: PaletteItem[];
   workbenchActions?: PaletteItem[];
+  onStartWorkflow?: (workflowId: string) => void;
 };
 
 const SEARCH_DEBOUNCE_MS = 180;
@@ -72,12 +74,16 @@ function matchesStudioQuery(entry: StudioPaletteEntry, query: string): boolean {
   const chord = entry.chord?.toLowerCase() ?? "";
   const compactChord = chord.replaceAll(" ", "");
   const compactNeedle = needle.replaceAll(" ", "");
+  const intent = STUDIO_INTENTS[entry.viewId];
   return (
     entry.label.toLowerCase().includes(needle) ||
     entry.domain.toLowerCase().includes(needle) ||
     entry.viewId.toLowerCase().includes(needle) ||
     chord.includes(needle) ||
-    compactChord.includes(compactNeedle)
+    compactChord.includes(compactNeedle) ||
+    intent.whenToUse.toLowerCase().includes(needle) ||
+    intent.summary.toLowerCase().includes(needle) ||
+    intent.keywords.some((keyword) => keyword.toLowerCase().includes(needle))
   );
 }
 
@@ -93,6 +99,7 @@ export function CommandPalette({
   graphActions = [],
   governanceActions = [],
   workbenchActions = [],
+  onStartWorkflow,
 }: Props) {
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
@@ -103,6 +110,21 @@ export function CommandPalette({
 
   const studioEntries = useMemo(() => listStudioPaletteEntries(), []);
 
+  const workflowItems = useMemo(() => {
+    return searchIntentsAndWorkflows(query)
+      .filter((hit) => hit.kind === "workflow")
+      .map((hit) => ({
+        id: `workflow:${hit.id}`,
+        workflowId: hit.id,
+        label: hit.title,
+        whenToUse: hit.whenToUse,
+        run: () => {
+          onStartWorkflow?.(hit.id);
+          onClose();
+        },
+      }));
+  }, [onClose, onStartWorkflow, query]);
+
   const studioItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     const matched = studioEntries.filter((entry) => matchesStudioQuery(entry, q));
@@ -110,6 +132,7 @@ export function CommandPalette({
       id: `view:${entry.viewId}`,
       label: entry.label,
       hint: studioHint(entry),
+      whenToUse: STUDIO_INTENTS[entry.viewId].whenToUse,
       group: entry.domain,
       viewId: entry.viewId,
       chord: entry.chord,
@@ -178,7 +201,10 @@ export function CommandPalette({
     query,
   ]);
 
-  const commandItems = useMemo(() => [...studioItems, ...otherItems], [otherItems, studioItems]);
+  const commandItems = useMemo(
+    () => [...workflowItems, ...studioItems, ...otherItems],
+    [otherItems, studioItems, workflowItems],
+  );
 
   const globalItems = useMemo(
     () =>
@@ -285,7 +311,12 @@ export function CommandPalette({
         if (!selected) {
           return;
         }
-        if (selected.kind === "command" && event.shiftKey && selected.item.split) {
+        if (
+          selected.kind === "command" &&
+          event.shiftKey &&
+          "split" in selected.item &&
+          selected.item.split
+        ) {
           selected.item.split();
           return;
         }
@@ -301,7 +332,9 @@ export function CommandPalette({
   }
 
   const showGlobalSection = query.trim().length >= MIN_LIVE_QUERY_CHARS;
-  const studioIndexById = new Map(studioItems.map((item, itemIndex) => [item.id, itemIndex]));
+  const studioIndexById = new Map(
+    studioItems.map((item, itemIndex) => [item.id, workflowItems.length + itemIndex]),
+  );
 
   return (
     <div
@@ -321,7 +354,7 @@ export function CommandPalette({
           ref={inputRef}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Jump to studio, case, chord, or search across all cases…"
+          placeholder="What are you trying to do? Search workflows, studios, cases…"
           className="w-full border-b bg-transparent px-4 py-3 text-[13px] outline-none"
           style={{ borderColor: "var(--border)" }}
           data-testid="palette-input"
@@ -334,6 +367,41 @@ export function CommandPalette({
                 : showGlobalSection
                   ? "No matches across cases"
                   : "No matches"}
+            </li>
+          )}
+          {workflowItems.length > 0 && (
+            <li>
+              <div
+                className="px-4 pb-1 pt-2 text-[10px] uppercase tracking-wider"
+                style={{ color: "var(--text-faint)" }}
+                data-testid="palette-workflows-heading"
+              >
+                Guided Workflows
+              </div>
+              <ul>
+                {workflowItems.map((item, itemIndex) => {
+                  const selected = itemIndex === index;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className="flex w-full flex-col gap-0.5 px-4 py-2 text-left"
+                        style={{
+                          background: selected ? "var(--accent-soft)" : "transparent",
+                        }}
+                        onMouseEnter={() => setIndex(itemIndex)}
+                        onClick={() => item.run()}
+                        data-testid={`palette-workflow-${item.workflowId}`}
+                      >
+                        <span className="truncate text-[12px]">{item.label}</span>
+                        <span className="truncate text-[11px]" style={{ color: "var(--text-muted)" }}>
+                          {item.whenToUse}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             </li>
           )}
           {LEFT_RAIL_GROUPS.map((group) => {
@@ -376,7 +444,16 @@ export function CommandPalette({
                             >
                               {item.group}
                             </span>
-                            <span className="min-w-0 flex-1 truncate text-[12px]">{item.label}</span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[12px]">{item.label}</span>
+                              <span
+                                className="block truncate text-[10px]"
+                                style={{ color: "var(--text-faint)" }}
+                                data-testid={`palette-when-${item.viewId}`}
+                              >
+                                {item.whenToUse}
+                              </span>
+                            </span>
                             {item.chord ? (
                               <span
                                 className="mono shrink-0 rounded-[2px] border px-1.5 py-0.5 text-[10px]"
@@ -412,7 +489,7 @@ export function CommandPalette({
             );
           })}
           {otherItems.map((item, offset) => {
-            const itemIndex = studioItems.length + offset;
+            const itemIndex = workflowItems.length + studioItems.length + offset;
             const selected = itemIndex === index;
             return (
               <li key={item.id}>

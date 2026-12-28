@@ -404,7 +404,11 @@ bastion view delete domains --case "Example Corp"
 
 When a saved view has a default marking ceiling and the caller also passes `--max-marking`, the **stricter** (lower) ceiling wins.
 
-In the embedded SPA, press `\` (or Command Palette **Toggle Split Pane**) to open a secondary studio beside the current workbench. From `⌘K` / `Ctrl+K`, `Enter` opens the highlighted studio in the primary pane and `Shift+Enter` (or the row **Split** pill) opens it in the secondary Split View pane without replacing the primary studio. Layout presets from `GET …/workbench/layouts` recommend Graph + Object Explorer, Graph + Timeline, Geo Map + Pattern of Life, and other analytical splits from TLP-redacted case signals. Drag the divider or use Arrow keys to resize; Swap / Close sit on the pane headers. URL query params `view`, `split`, `ratio`, and `entity` restore a multi-pane workspace. Both panes share the selected entity, TLP ceiling, and `as_of` / `known_at` context when **Sync Selection** is on.
+In the embedded SPA, the left rail opens in **Focused** mode. **Workflows** launches a goal-first picker. Six task hubs cover daily work: **Overview** (Mission Control / Workspace), **Investigate** (Cross-Case Search + Dossier 360), **Map & Graph** (Triad Workspace), **Analyze** (ACH & Blind Spots), **Collect** (Playbooks & Evidence Vault), and **Brief & Release** (Briefing & Release Gate). A specialist studio opened from `⌘K` or a workflow step appears in an **Active Tool** slot. **All Tools (47)** restores the six-domain catalog and instant filter. Rail mode stays in memory for the session.
+
+Guided workflows chain existing studios: **Triage a New Target**, **Resolve Duplicate Identities**, **Trace Infrastructure & Links**, **Test Hypotheses & Check Gaps**, **Scrub TLP & Release a Brief**, and **Cross-Case Investigation Sweep**. Starting a workflow docks a stepper above the studio viewport. **Next Step**, **Back**, and numbered step pills switch studios while the active case and selected entity stay in place.
+
+In the embedded SPA, press `\` (or Command Palette **Toggle Split Pane**) to open a secondary studio beside the current workbench. From `⌘K` / `Ctrl+K`, type a goal such as `merge`, `release`, or `triage` to surface matching workflows first. Each studio row shows a **Use when** hint. `Enter` opens the highlighted studio in the primary pane and `Shift+Enter` (or the row **Split** pill) opens it in the secondary Split View pane without replacing the primary studio. Layout presets from `GET …/workbench/layouts` recommend Graph + Object Explorer, Graph + Timeline, Geo Map + Pattern of Life, and other analytical splits from TLP-redacted case signals. Drag the divider or use Arrow keys to resize; Swap / Close sit on the pane headers. URL query params `view`, `split`, `ratio`, and `entity` restore a multi-pane workspace. Both panes share the selected entity, TLP ceiling, and `as_of` / `known_at` context when **Sync Selection** is on.
 
 In the embedded SPA, open **Dossier 360** (`g z`, Left Rail, or Command Palette) for the Entity Dossier 360 & Relationship Deep-Dive Studio. The Object View header shows marking, provenance, NATO best grade, degree, and reliability posture, with AI-only / single-source callouts when applicable. Property assertions flag conflicting values, the relationship matrix pivots to a neighbor's 360° dossier, and evidence / cross-case / ACH / watchlist / V17 merge panels honour the global TLP ceiling plus `as_of` / `known_at` (`GET …/entities/{entity_id}/dossier-360`). Copy `[[entity:<id>]]` or download a JSON/Markdown brief. **Find Paths** opens the Pathfinding Studio with the focused entity as source. **Compare** opens the Entity Comparison Studio with the focused entity seeded. The studio is read-only.
 
@@ -864,6 +868,7 @@ bastion [OPTIONS] [COMMAND]
 | `view save\|list\|run\|delete` | Persist and run named OQL views (stricter marking ceiling wins on run) |
 | `schema show\|set\|clear\|validate` | Per-case ontology schema (object/link types) and conformance validation (`--strict-exit`, `--max-marking`, `--as-of`) |
 | `board create\|list\|show\|add-node\|move-node\|connect\|export\|delete` | Persistent investigation boards / link charts (`--json`, `--tlp`, `--max-tlp`). Export `--format json\|svg`. Above-ceiling titles and notes are redacted on the backend |
+| `tradecraft add-assumption\|set-status\|add-indicator\|evaluate\|list` | Key Assumptions Check and Indicators & Warnings (`--json`, `--tlp`, `--max-tlp`). Evaluation is passive over collected records and never writes assumption status. `--rule-json` accepts only typed local matchers |
 | `search <name> <query> [--kind entity\|source\|finding\|note\|event] [--limit N] [--cursor …]` | Case-wide FTS5 search (JSON with `--json`) |
 | `resolve suggest\|propose\|merge\|merges\|unmerge\|unresolve\|reject` | Suggestions include structured evidence; `propose` is pending; `merge [--dry-run]` / `reject` are analyst actions; `merges` lists the immutable ledger; `unmerge` safely reverses one ledger row |
 | `serve [--bind 127.0.0.1:8743]` | Localhost ontology HTTP API + embedded UI at `/` |
@@ -1062,7 +1067,7 @@ Inside a text field, letters insert text. They are not treated as commands until
 
 ### Embedded UI keyboard chords
 
-In the Bastion SPA (`bastion ui`), the Left Rail groups every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. Type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
+In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with **Workflows** and six task hubs. Switch to **All Tools (47)** to group every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. In All Tools mode, type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
 
 | Chord | Destination |
 | --- | --- |
@@ -1116,7 +1121,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail groups every studio into six co
 | `g \` | Toggle split / open the recommended layout preset |
 | `?` | Toggle keyboard shortcuts reference |
 | `Esc` | Close shortcuts modal, or clear pending `g` chord |
-| `⌘K` / `Ctrl+K` | Command palette (search all 47 studios by label, domain, view id, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
+| `⌘K` / `Ctrl+K` | Command palette (search guided workflows and all 47 studios by label, domain, view id, intent, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
 
 ## Troubleshooting
 

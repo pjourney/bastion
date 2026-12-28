@@ -350,6 +350,33 @@ describe("CommandPalette studio launch", () => {
     expect(screen.getByTestId("palette-footer")).toHaveTextContent("↵ open");
     expect(screen.getByTestId("palette-footer")).toHaveTextContent("⇧↵ split view");
     expect(screen.getByTestId("palette-footer")).toHaveTextContent("esc close");
+    expect(screen.getByTestId("palette-workflows-heading")).toHaveTextContent("Guided Workflows");
+    expect(screen.getByTestId("palette-workflow-triage-new-target")).toBeInTheDocument();
+    expect(screen.getByTestId("palette-when-workspace")).toHaveTextContent("Use when");
+  });
+
+  it("surfaces matching workflows above studios for intent queries and shows when-to-use hints", async () => {
+    const user = userEvent.setup();
+    const onStartWorkflow = vi.fn();
+    render(
+      <CommandPalette
+        open
+        onClose={() => undefined}
+        cases={PALETTE_CASES}
+        onNavigate={() => undefined}
+        onSelectCase={() => undefined}
+        searchAll={async () => ({ hits: [] })}
+        onSelectGlobalHit={() => undefined}
+        onStartWorkflow={onStartWorkflow}
+      />,
+    );
+    await user.type(screen.getByTestId("palette-input"), "merge");
+    expect(screen.getByTestId("palette-workflows-heading")).toBeInTheDocument();
+    expect(screen.getByTestId("palette-workflow-resolve-duplicate-identities")).toBeInTheDocument();
+    expect(screen.getByTestId("palette-studio-resolution")).toBeInTheDocument();
+    expect(screen.getByTestId("palette-when-resolution")).toHaveTextContent("Use when");
+    await user.click(screen.getByTestId("palette-workflow-resolve-duplicate-identities"));
+    expect(onStartWorkflow).toHaveBeenCalledWith("resolve-duplicate-identities");
   });
 
   it("filters visible studios by domain name and chord text", async () => {

@@ -21,6 +21,16 @@ import { CommandPalette, resolveGlobalHitNavigation } from "./components/Command
 import { globalSearchOpenTarget } from "./features/globalSearch";
 import { EntityInspector } from "./components/EntityInspector";
 import { LeftRail } from "./components/LeftRail";
+import {
+  WorkflowLauncher,
+  WorkflowStepperBar,
+  createWorkflowSession,
+  currentWorkflowStep,
+  goToWorkflowStep,
+  nextWorkflowStep,
+  previousWorkflowStep,
+  type WorkflowSession,
+} from "./features/workflows";
 import { ShortcutHelpModal } from "./components/ShortcutHelpModal";
 import { TokenGate } from "./components/TokenGate";
 import { TopBar } from "./components/TopBar";
@@ -157,6 +167,8 @@ export default function App() {
   const closePalette = useCallback(() => {
     setPaletteOpen(false);
   }, []);
+  const [workflowLauncherOpen, setWorkflowLauncherOpen] = useState(false);
+  const [workflowSession, setWorkflowSession] = useState<WorkflowSession | null>(null);
   const [explorer, setExplorer] = useState<ObjectExplorerView | null>(null);
   const [neighborhood, setNeighborhood] = useState<SearchAroundView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -225,6 +237,61 @@ export default function App() {
   const setView = useCallback((next: AppView) => {
     setSplit((current) => navigateFocusedPane(current, next));
   }, []);
+
+  const openWorkflowStep = useCallback((session: WorkflowSession) => {
+    const step = currentWorkflowStep(session);
+    if (!step) {
+      return;
+    }
+    setSplit((current) => navigateFocusedPane(current, step.studioId));
+  }, []);
+
+  const startWorkflow = useCallback(
+    (workflowId: string) => {
+      const session = createWorkflowSession(workflowId);
+      if (!session) {
+        return;
+      }
+      setWorkflowSession(session);
+      setWorkflowLauncherOpen(false);
+      openWorkflowStep(session);
+    },
+    [openWorkflowStep],
+  );
+
+  const selectWorkflowStep = useCallback(
+    (stepIndex: number) => {
+      if (!workflowSession) {
+        return;
+      }
+      const next = goToWorkflowStep(workflowSession, stepIndex);
+      setWorkflowSession(next);
+      openWorkflowStep(next);
+    },
+    [openWorkflowStep, workflowSession],
+  );
+
+  const advanceWorkflow = useCallback(() => {
+    if (!workflowSession) {
+      return;
+    }
+    const next = nextWorkflowStep(workflowSession);
+    if (!next) {
+      setWorkflowSession(null);
+      return;
+    }
+    setWorkflowSession(next);
+    openWorkflowStep(next);
+  }, [openWorkflowStep, workflowSession]);
+
+  const retreatWorkflow = useCallback(() => {
+    if (!workflowSession) {
+      return;
+    }
+    const next = previousWorkflowStep(workflowSession);
+    setWorkflowSession(next);
+    openWorkflowStep(next);
+  }, [openWorkflowStep, workflowSession]);
 
   const setSelectedEntityId = useCallback((entityId: string | null) => {
     setSplit((current) => selectEntityInPane(current, current.activePane, entityId));
@@ -843,6 +910,8 @@ export default function App() {
         secondaryActive={split.splitEnabled ? split.secondaryView : null}
         onSelect={setView}
         pendingProposalCount={pendingProposals}
+        onOpenWorkflows={() => setWorkflowLauncherOpen(true)}
+        workflowActive={workflowSession !== null || workflowLauncherOpen}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
@@ -884,6 +953,15 @@ export default function App() {
             setView("dossier360");
           }}
         />
+        {workflowSession ? (
+          <WorkflowStepperBar
+            session={workflowSession}
+            onBack={retreatWorkflow}
+            onNext={advanceWorkflow}
+            onExit={() => setWorkflowSession(null)}
+            onSelectStep={selectWorkflowStep}
+          />
+        ) : null}
         <div className="flex min-h-0 flex-1">
           <main className="flex min-w-0 flex-1 flex-col" style={{ background: "transparent" }}>
             <WorkbenchSplitLayout
@@ -991,6 +1069,13 @@ export default function App() {
         graphActions={graphPaletteActions}
         governanceActions={governancePaletteActions}
         workbenchActions={workbenchPaletteActions}
+        onStartWorkflow={startWorkflow}
+      />
+
+      <WorkflowLauncher
+        open={workflowLauncherOpen}
+        onClose={() => setWorkflowLauncherOpen(false)}
+        onStartWorkflow={startWorkflow}
       />
 
       <AuthoringModals

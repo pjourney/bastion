@@ -83,6 +83,16 @@ pub enum AuditKind {
     BoardConnectorCreated,
     /// Offline PCAP IOC promotion with EXT provenance.
     PcapPromote,
+    /// Key assumption created.
+    AssumptionCreated,
+    /// Key assumption updated (including explicit analyst status changes).
+    AssumptionUpdated,
+    /// Key assumption deleted.
+    AssumptionDeleted,
+    /// Warning indicator created.
+    IndicatorCreated,
+    /// Warning indicator deleted.
+    IndicatorDeleted,
 }
 
 impl AuditKind {
@@ -138,6 +148,11 @@ impl AuditKind {
             AuditKind::BoardNodeMoved => "board_node_moved",
             AuditKind::BoardConnectorCreated => "board_connector_created",
             AuditKind::PcapPromote => "pcap_promote",
+            AuditKind::AssumptionCreated => "assumption_created",
+            AuditKind::AssumptionUpdated => "assumption_updated",
+            AuditKind::AssumptionDeleted => "assumption_deleted",
+            AuditKind::IndicatorCreated => "indicator_created",
+            AuditKind::IndicatorDeleted => "indicator_deleted",
         }
     }
 
@@ -213,6 +228,13 @@ impl AuditKind {
                 Ok(AuditKind::BoardConnectorCreated)
             }
             "pcap_promote" | "pcap" | "packet_forensics" => Ok(AuditKind::PcapPromote),
+            "assumption_created" | "assumption_create" => Ok(AuditKind::AssumptionCreated),
+            "assumption_updated" | "assumption_update" | "assumption_status" => {
+                Ok(AuditKind::AssumptionUpdated)
+            }
+            "assumption_deleted" | "assumption_delete" => Ok(AuditKind::AssumptionDeleted),
+            "indicator_created" | "indicator_create" => Ok(AuditKind::IndicatorCreated),
+            "indicator_deleted" | "indicator_delete" => Ok(AuditKind::IndicatorDeleted),
             other => Err(format!("unknown audit kind {other:?}")),
         }
     }
@@ -269,6 +291,11 @@ impl AuditKind {
             AuditKind::BoardNodeMoved => "board node moved",
             AuditKind::BoardConnectorCreated => "board connector created",
             AuditKind::PcapPromote => "pcap promote",
+            AuditKind::AssumptionCreated => "assumption created",
+            AuditKind::AssumptionUpdated => "assumption updated",
+            AuditKind::AssumptionDeleted => "assumption deleted",
+            AuditKind::IndicatorCreated => "indicator created",
+            AuditKind::IndicatorDeleted => "indicator deleted",
         }
     }
 }
