@@ -8,6 +8,7 @@ import type {
   RedactionDiffStatus,
   RedactionDiffView,
 } from "../../api/types";
+import { PALETTE } from "../../styles/palette";
 
 export const REDACTION_DIFF_TLP_OPTIONS: readonly Marking[] = [
   "tlp:clear",
@@ -165,13 +166,13 @@ export function formatReleaseRatio(ratio: number): string {
 export function statusTone(status: RedactionDiffStatus): string {
   switch (status) {
     case "kept":
-      return "#238551";
+      return PALETTE.success;
     case "withheld":
-      return "#cd4246";
+      return PALETTE.danger;
     case "pruned":
-      return "#c87619";
+      return PALETTE.warning;
     case "scrubbed":
-      return "#2d72d2";
+      return PALETTE.accent;
   }
 }
 

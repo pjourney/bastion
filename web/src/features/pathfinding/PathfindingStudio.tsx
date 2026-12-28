@@ -363,7 +363,7 @@ export function PathfindingStudio({
                       y1={from.y}
                       x2={to.x}
                       y2={to.y}
-                      stroke={edge.aiDependent ? "#d97706" : "var(--border-strong)"}
+                      stroke={edge.aiDependent ? "#c48b3b" : "var(--border-strong)"}
                       strokeWidth={edge.aiDependent ? 2 : 1.5}
                       strokeDasharray={edge.aiDependent ? "5 4" : undefined}
                     />
@@ -373,7 +373,7 @@ export function PathfindingStudio({
                         y={badge.y}
                         textAnchor="middle"
                         fontSize="10"
-                        fill={edge.aiDependent ? "#d97706" : "var(--text-muted)"}
+                        fill={edge.aiDependent ? "#c48b3b" : "var(--text-muted)"}
                       >
                         {edge.provenanceBadge}
                       </text>
@@ -398,7 +398,7 @@ export function PathfindingStudio({
                       cy={position.y}
                       r={16}
                       fill={node.mandatory ? "rgba(217,119,6,0.25)" : "var(--bg-2)"}
-                      stroke={node.mandatory ? "#d97706" : "var(--accent)"}
+                      stroke={node.mandatory ? "#c48b3b" : "var(--accent)"}
                     />
                     <text x={position.x} y={position.y + 32} textAnchor="middle" fontSize="10" fill="var(--text)">
                       {node.label}

@@ -1,3 +1,5 @@
+import { PALETTE } from "../styles/palette";
+
 type Props = {
   grade: string | null | undefined;
 };
@@ -13,10 +15,10 @@ export function AdmiraltyBadge({ grade }: Props) {
   const info = normalized.charAt(1);
   const tone =
     source <= "B" && info <= "2"
-      ? { fg: "#3d9b6a", bg: "rgba(35, 133, 81, 0.16)", border: "rgba(35, 133, 81, 0.45)" }
+      ? { fg: PALETTE.success, bg: PALETTE.successSoft, border: PALETTE.successBorder }
       : source <= "C" && info <= "3"
-        ? { fg: "#d4923c", bg: "rgba(200, 118, 25, 0.16)", border: "rgba(200, 118, 25, 0.45)" }
-        : { fg: "#cd4246", bg: "rgba(205, 66, 70, 0.14)", border: "rgba(205, 66, 70, 0.4)" };
+        ? { fg: PALETTE.warning, bg: PALETTE.warningSoft, border: PALETTE.warningBorder }
+        : { fg: PALETTE.danger, bg: PALETTE.dangerSoft, border: PALETTE.dangerBorder };
   return (
     <span
       className="mono inline-flex items-center rounded-[2px] px-1.5 py-[1px] text-[10px] font-semibold tracking-wide"

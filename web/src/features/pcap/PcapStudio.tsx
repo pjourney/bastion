@@ -254,7 +254,7 @@ export function PcapStudio({ client, caseId, caseMarking = "tlp:clear" }: Props)
           data-testid="pcap-filter-badge"
           className="rounded-[3px] px-2 py-1 text-[11px]"
           style={{
-            background: filterState.valid ? "rgba(35,133,81,0.16)" : "rgba(205,66,70,0.16)",
+            background: filterState.valid ? "rgba(61,153,112,0.12)" : "rgba(201,84,84,0.12)",
             color: filterState.valid ? "var(--ok)" : "var(--danger)",
           }}
         >

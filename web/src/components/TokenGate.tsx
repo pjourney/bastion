@@ -69,7 +69,7 @@ export function TokenGate({ bind, onSubmit }: Props) {
           type="submit"
           className="mt-4 w-full rounded-[3px] border px-3 py-2 text-[12px] font-medium"
           style={{
-            borderColor: "rgba(45,114,210,0.45)",
+            borderColor: "rgba(78,128,189,0.40)",
             background: "var(--accent-soft)",
             color: "var(--text)",
           }}

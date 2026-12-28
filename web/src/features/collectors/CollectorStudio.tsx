@@ -186,7 +186,7 @@ export function CollectorStudio({
             className="rounded-[3px] px-2.5 py-1 text-[11px]"
             style={{
               background: ui.tab === tab.id ? "var(--accent)" : "transparent",
-              color: ui.tab === tab.id ? "#f4f8ff" : "var(--text-muted)",
+              color: ui.tab === tab.id ? "#f4f7fb" : "var(--text-muted)",
             }}
             onClick={() => patch({ tab: tab.id })}
             data-testid={`collector-tab-${tab.id}`}
@@ -197,7 +197,7 @@ export function CollectorStudio({
       </div>
 
       {error ? (
-        <div className="px-4 py-2 text-[12px]" style={{ color: "var(--danger, #d36b6b)" }}>
+        <div className="px-4 py-2 text-[12px]" style={{ color: "var(--danger, #c95454)" }}>
           {error}
         </div>
       ) : null}
@@ -369,8 +369,8 @@ function CatalogTab({
                     <span
                       className="rounded-[2px] px-1.5 py-[1px] text-[10px] font-semibold"
                       style={{
-                        background: row.admitted ? "rgba(35,133,81,0.16)" : "rgba(180,60,60,0.16)",
-                        color: row.admitted ? "#3d9b6a" : "#d36b6b",
+                        background: row.admitted ? "rgba(61,153,112,0.12)" : "rgba(180,60,60,0.16)",
+                        color: row.admitted ? "#3d9970" : "#c95454",
                       }}
                     >
                       {row.admitted ? "PASSIVE" : "REFUSED"}
@@ -380,7 +380,7 @@ function CatalogTab({
                     {row.id} · {row.description}
                   </div>
                   {row.refusal_reason ? (
-                    <div className="text-[11px]" style={{ color: "#d36b6b" }}>
+                    <div className="text-[11px]" style={{ color: "#c95454" }}>
                       {row.refusal_reason}
                     </div>
                   ) : null}
@@ -461,8 +461,8 @@ function PolicyTab({ view }: { view: CollectorStudioView | null }) {
           <span
             className="rounded-[2px] px-1.5 py-[1px] text-[10px] font-semibold"
             style={{
-              background: row.ok ? "rgba(35,133,81,0.16)" : "rgba(180,60,60,0.16)",
-              color: row.ok ? "#3d9b6a" : "#d36b6b",
+              background: row.ok ? "rgba(61,153,112,0.12)" : "rgba(180,60,60,0.16)",
+              color: row.ok ? "#3d9970" : "#c95454",
             }}
           >
             {row.ok ? "LOCKED" : "OPEN"}
@@ -526,7 +526,7 @@ function ValidatorTab({
           <button
             type="button"
             className="rounded-[3px] px-2.5 py-1 text-[11px] font-semibold"
-            style={{ background: "var(--accent)", color: "#f4f8ff" }}
+            style={{ background: "var(--accent)", color: "#f4f7fb" }}
             onClick={onValidate}
             disabled={busy}
             data-testid="collector-validate"
@@ -565,7 +565,7 @@ function ValidatorTab({
               </div>
             ) : null}
             {report.refusal_reasons.map((reason) => (
-              <div key={reason} style={{ color: "#d36b6b" }}>
+              <div key={reason} style={{ color: "#c95454" }}>
                 {reason}
               </div>
             ))}

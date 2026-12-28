@@ -215,8 +215,8 @@ export function StixInteropStudio({
           <div
             className="mb-3 rounded-[3px] border px-3 py-2 text-[12px]"
             style={{
-              borderColor: "rgba(205, 66, 70, 0.45)",
-              color: "#cd4246",
+              borderColor: "rgba(201, 84, 84, 0.28)",
+              color: "#c95454",
             }}
             data-testid="stix-error"
           >
@@ -501,7 +501,7 @@ export function StixInteropStudio({
                 className="rounded-[3px] px-2.5 py-1.5 text-[11px] font-medium"
                 style={{
                   background: commitEnabled ? "var(--accent)" : "var(--bg-1)",
-                  color: commitEnabled ? "#f4f8ff" : "var(--text-faint)",
+                  color: commitEnabled ? "#f4f7fb" : "var(--text-faint)",
                 }}
                 onClick={() => {
                   void onCommit();
@@ -551,8 +551,8 @@ export function StixInteropStudio({
                   <div
                     className="mt-3 rounded-[3px] border px-3 py-2 text-[12px]"
                     style={{
-                      borderColor: "rgba(200, 150, 40, 0.4)",
-                      background: "rgba(200, 150, 40, 0.08)",
+                      borderColor: "rgba(196, 139, 59, 0.26)",
+                      background: "rgba(196, 139, 59, 0.09)",
                     }}
                     data-testid="stix-duplicate-warnings"
                   >

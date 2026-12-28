@@ -28,14 +28,15 @@ export function PaneHeader({
       className="flex min-w-0 items-center gap-1.5 border-b px-2 py-1"
       style={{
         borderColor: "var(--border)",
-        background: active ? "var(--accent-soft)" : "var(--bg-1)",
+        background: active ? "var(--accent-selection)" : "var(--bg-1)",
+        boxShadow: active ? "inset 0 -2px 0 var(--accent)" : "none",
       }}
       data-testid={`pane-header-${pane}`}
     >
       <button
         type="button"
         className="shrink-0 whitespace-nowrap text-[10px] uppercase tracking-wider"
-        style={{ color: active ? "var(--accent)" : "var(--text-faint)" }}
+        style={{ color: active ? "var(--text)" : "var(--text-faint)" }}
         onClick={onFocus}
         data-testid={`pane-active-${pane}`}
         title={pane === "primary" ? "Primary pane" : "Secondary pane"}

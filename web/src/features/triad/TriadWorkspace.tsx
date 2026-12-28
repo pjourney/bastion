@@ -72,10 +72,10 @@ import {
 } from "./triadState";
 
 const MARKER_COLORS: Record<ProvenanceBadgeCode, string> = {
-  COL: "#5b91e0",
-  EXT: "#4db6ac",
-  ANL: "#d4923c",
-  AI: "#8f79e3",
+  COL: "#3d9970",
+  EXT: "#4e80bd",
+  ANL: "#c48b3b",
+  AI: "#8a72c4",
 };
 
 const LAYOUT_LABELS: Record<TriadLayout, string> = {
@@ -735,7 +735,7 @@ function CompactGraphPane({
               <circle
                 r={selected ? 9 : 7}
                 fill={kindColor(kindOf(entity))}
-                stroke={selected ? "#e2e8f0" : "#0b0f14"}
+                stroke={selected ? "#e8ecf2" : "#0c0e12"}
                 strokeWidth={selected ? 2 : 1}
               />
               <title>{entityDisplay(entity)}</title>
@@ -786,13 +786,13 @@ function CompactMapPane({
         aria-label="Synchronized triad map"
         data-testid="triad-map-svg"
       >
-        <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#0b0f14" />
+        <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#0c0e12" />
         {WORLD_LAND_POLYGONS.map((ring, index) => (
           <path
             key={`land-${index}`}
             d={polygonToSvgPath(ring)}
-            fill="#161d26"
-            stroke="#242f3d"
+            fill="#161a22"
+            stroke="#2a3140"
             strokeWidth={0.6}
           />
         ))}
@@ -809,7 +809,7 @@ function CompactMapPane({
                 { lon: arc.to_lon, lat: arc.to_lat },
               )}
               fill="none"
-              stroke={incident ? "#5b91e0" : "#314053"}
+              stroke={incident ? "#4e80bd" : "#3a4356"}
               strokeWidth={incident ? 1.6 : 1}
               opacity={incident ? 1 : 0.35}
               style={{ cursor: "pointer" }}
@@ -841,7 +841,7 @@ function CompactMapPane({
               <circle
                 r={selected ? 5.5 : 4}
                 fill={MARKER_COLORS[badge]}
-                stroke={selected ? "#e2e8f0" : "#0b0f14"}
+                stroke={selected ? "#e8ecf2" : "#0c0e12"}
                 strokeWidth={selected ? 1.5 : 0.8}
               />
             </g>

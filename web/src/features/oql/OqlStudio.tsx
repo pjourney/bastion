@@ -306,7 +306,7 @@ export function OqlStudio({
             <button
               type="button"
               className="rounded-[3px] px-2 py-1.5 text-[10px] font-medium"
-              style={{ background: "var(--accent)", color: "#f4f8ff" }}
+              style={{ background: "var(--accent)", color: "#f4f7fb" }}
               onClick={() => void onSaveView()}
               disabled={!canSaveView({ name: viewName, query, busy })}
               data-testid="oql-save-view"
@@ -462,7 +462,7 @@ export function OqlStudio({
             <button
               type="button"
               className="rounded-[3px] px-3 py-1.5 text-[11px] font-medium"
-              style={{ background: "var(--accent)", color: "#f4f8ff" }}
+              style={{ background: "var(--accent)", color: "#f4f7fb" }}
               onClick={() => void runQuery(query)}
               disabled={busy}
               data-testid="oql-run"
@@ -536,9 +536,9 @@ export function OqlStudio({
             <div
               className="mt-2 rounded-[3px] border px-2 py-1.5 text-[11px]"
               style={{
-                borderColor: "rgba(205, 66, 70, 0.45)",
+                borderColor: "rgba(201, 84, 84, 0.28)",
                 color: "var(--danger)",
-                background: "rgba(205, 66, 70, 0.08)",
+                background: "rgba(201, 84, 84, 0.10)",
               }}
               data-testid="oql-error"
             >

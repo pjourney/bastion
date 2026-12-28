@@ -247,7 +247,7 @@ export function SnapshotDeltaStudio({
         className="flex flex-wrap items-center gap-3 border-b px-4 py-2"
         style={{
           borderColor: "var(--border)",
-          background: "rgba(35, 133, 81, 0.08)",
+          background: "rgba(61, 153, 112, 0.10)",
         }}
         data-testid="snapshot-telemetry"
         role="status"
@@ -299,9 +299,9 @@ export function SnapshotDeltaStudio({
         <span
           className="rounded-[2px] border px-1.5 py-[1px] text-[9px] font-semibold tracking-wide"
           style={{
-            borderColor: "rgba(35, 133, 81, 0.45)",
+            borderColor: "rgba(61, 153, 112, 0.28)",
             color: "var(--col)",
-            background: "rgba(35, 133, 81, 0.12)",
+            background: "rgba(61, 153, 112, 0.12)",
           }}
           data-testid="passive-only-badge"
         >
@@ -441,9 +441,9 @@ export function SnapshotDeltaStudio({
                         <span
                           className="rounded-[2px] border px-1 py-[1px] text-[9px] font-semibold tracking-wide"
                           style={{
-                            borderColor: "rgba(35, 133, 81, 0.45)",
+                            borderColor: "rgba(61, 153, 112, 0.28)",
                             color: "var(--col)",
-                            background: "rgba(35, 133, 81, 0.12)",
+                            background: "rgba(61, 153, 112, 0.12)",
                           }}
                         >
                           PASSIVE

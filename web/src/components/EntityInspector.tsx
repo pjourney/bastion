@@ -384,8 +384,8 @@ export function EntityInspector({
                             className="mono rounded-[2px] border px-1.5 py-[1px] text-[9px] font-semibold uppercase"
                             style={{
                               color: "var(--warn)",
-                              borderColor: "rgba(200, 118, 25, 0.55)",
-                              background: "rgba(200, 118, 25, 0.16)",
+                              borderColor: "rgba(196, 139, 59, 0.26)",
+                              background: "rgba(196, 139, 59, 0.09)",
                             }}
                             data-testid={`conflict-badge-${group.key}`}
                           >

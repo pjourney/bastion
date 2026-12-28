@@ -152,8 +152,8 @@ export function AuditStudio({ client, caseId, caseMarking = "tlp:clear" }: Props
   const bannerTone = !chainReady
     ? { background: "var(--bg-2)", color: "var(--text-muted)" }
     : verified
-      ? { background: "rgba(61, 155, 106, 0.16)", color: "#3d9b6a" }
-      : { background: "rgba(196, 72, 72, 0.16)", color: "var(--danger)" };
+      ? { background: "rgba(61, 153, 112, 0.12)", color: "#3d9970" }
+      : { background: "rgba(201, 84, 84, 0.12)", color: "var(--danger)" };
 
   return (
     <div className="flex h-full flex-col animate-fade-rise" data-testid="audit-studio">
@@ -412,7 +412,7 @@ export function AuditStudio({ client, caseId, caseMarking = "tlp:clear" }: Props
                       </span>
                     )}
                   </td>
-                  <td className="px-2 py-2" style={{ color: event.chain_ok ? "#3d9b6a" : "var(--danger)" }}>
+                  <td className="px-2 py-2" style={{ color: event.chain_ok ? "#3d9970" : "var(--danger)" }}>
                     {event.chain_ok ? "ok" : "break"}
                   </td>
                 </tr>

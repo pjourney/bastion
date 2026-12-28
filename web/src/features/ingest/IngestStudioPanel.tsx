@@ -265,8 +265,8 @@ export function IngestStudioPanel({
             className="mono min-h-[220px] w-full rounded-[3px] border px-3 py-2 text-[12px] leading-5"
             style={{
               borderColor: "var(--border)",
-              background: "#0b0f14",
-              color: "#d7dee8",
+              background: "var(--bg-inset)",
+              color: "var(--text)",
             }}
             value={state.payload}
             onChange={(event) =>
@@ -283,7 +283,7 @@ export function IngestStudioPanel({
             className="rounded-[3px] px-3 py-1.5 text-[12px] font-semibold"
             style={{
               background: "var(--accent)",
-              color: "#0b0f14",
+              color: "var(--on-accent)",
               opacity: state.busy ? 0.6 : 1,
             }}
             disabled={state.busy}
@@ -312,9 +312,9 @@ export function IngestStudioPanel({
           <div
             className="mt-3 rounded-[3px] border px-3 py-2 text-[12px]"
             style={{
-              borderColor: "rgba(190, 55, 55, 0.45)",
-              background: "rgba(190, 55, 55, 0.12)",
-              color: "#e05b5b",
+              borderColor: "rgba(201, 84, 84, 0.28)",
+              background: "rgba(201, 84, 84, 0.12)",
+              color: "#c95454",
             }}
             data-testid="ingest-error"
           >
@@ -326,8 +326,8 @@ export function IngestStudioPanel({
           <div
             className="mt-3 rounded-[3px] border px-3 py-3"
             style={{
-              borderColor: "rgba(60, 160, 110, 0.4)",
-              background: "rgba(60, 160, 110, 0.1)",
+              borderColor: "rgba(61, 153, 112, 0.28)",
+              background: "rgba(61, 153, 112, 0.12)",
             }}
             data-testid="ingest-commit-banner"
           >
@@ -392,9 +392,9 @@ export function IngestStudioPanel({
               <ul
                 className="mt-3 space-y-1 rounded-[3px] border px-3 py-2 text-[12px]"
                 style={{
-                  borderColor: "rgba(190, 55, 55, 0.4)",
-                  background: "rgba(190, 55, 55, 0.08)",
-                  color: "#e05b5b",
+                  borderColor: "rgba(201, 84, 84, 0.28)",
+                  background: "rgba(201, 84, 84, 0.10)",
+                  color: "#c95454",
                 }}
                 data-testid="ingest-row-errors"
               >
@@ -411,9 +411,9 @@ export function IngestStudioPanel({
               <ul
                 className="mt-3 space-y-1 rounded-[3px] border px-3 py-2 text-[12px]"
                 style={{
-                  borderColor: "rgba(200, 150, 40, 0.4)",
-                  background: "rgba(200, 150, 40, 0.08)",
-                  color: "#c9a03a",
+                  borderColor: "rgba(196, 139, 59, 0.26)",
+                  background: "rgba(196, 139, 59, 0.09)",
+                  color: "#c48b3b",
                 }}
                 data-testid="ingest-schema-warnings"
               >

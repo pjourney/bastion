@@ -290,7 +290,7 @@ export function PlaybookStudio({
         className="border-b px-4 py-2 text-[11px]"
         style={{
           borderColor: "var(--border)",
-          background: "rgba(35, 133, 81, 0.08)",
+          background: "rgba(61, 153, 112, 0.10)",
           color: "var(--text-muted)",
         }}
         data-testid="playbook-passive-banner"
@@ -307,7 +307,7 @@ export function PlaybookStudio({
           style={{
             borderColor: "var(--danger)",
             color: "var(--danger)",
-            background: "rgba(200, 72, 72, 0.08)",
+            background: "rgba(201, 84, 84, 0.10)",
           }}
           data-testid="playbook-error"
           role="alert"
@@ -550,7 +550,7 @@ export function PlaybookStudio({
                     className="rounded-[3px] px-3 py-1 text-[11px] font-medium"
                     style={{
                       background: "var(--accent)",
-                      color: "#f4f8ff",
+                      color: "#f4f7fb",
                     }}
                     disabled={planBusy}
                     onClick={() => void runDryPlan()}
@@ -619,7 +619,7 @@ export function PlaybookStudio({
                       <span
                         className="rounded-[2px] border px-1.5 py-[1px] text-[9px] font-semibold tracking-wide"
                         style={{
-                          borderColor: "rgba(35, 133, 81, 0.45)",
+                          borderColor: "rgba(61, 153, 112, 0.28)",
                           color: "var(--col)",
                         }}
                         data-testid="plan-zero-writeback"
@@ -718,7 +718,7 @@ export function PlaybookStudio({
                         className="rounded-[3px] px-3 py-1 text-[11px] font-medium"
                         style={{
                           background: executeReady ? "var(--col)" : "var(--bg-2)",
-                          color: executeReady ? "#f4f8ff" : "var(--text-faint)",
+                          color: executeReady ? "#f4f7fb" : "var(--text-faint)",
                         }}
                         disabled={!executeReady || runBusy}
                         onClick={() => setConfirmExecute(true)}
@@ -870,7 +870,7 @@ export function PlaybookStudio({
       {confirmExecute ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: "rgba(8, 12, 18, 0.72)" }}
+          style={{ background: "rgba(12, 14, 18, 0.72)" }}
           role="dialog"
           aria-modal="true"
           data-testid="playbook-execute-dialog"
@@ -897,7 +897,7 @@ export function PlaybookStudio({
               <button
                 type="button"
                 className="rounded-[3px] px-3 py-1.5 text-[11px] font-medium"
-                style={{ background: "var(--col)", color: "#f4f8ff" }}
+                style={{ background: "var(--col)", color: "#f4f7fb" }}
                 disabled={runBusy}
                 onClick={() => void executePassiveRun()}
                 data-testid="playbook-execute-confirm"
@@ -921,9 +921,9 @@ function PassiveOnlyBadge() {
     <span
       className="shrink-0 rounded-[2px] border px-1 py-[1px] text-[8px] font-semibold tracking-wide"
       style={{
-        borderColor: "rgba(35, 133, 81, 0.45)",
+        borderColor: "rgba(61, 153, 112, 0.28)",
         color: "var(--col)",
-        background: "rgba(35, 133, 81, 0.12)",
+        background: "rgba(61, 153, 112, 0.12)",
       }}
     >
       PASSIVE ONLY
@@ -968,9 +968,9 @@ function SafetyPill({
     <span
       className="rounded-[2px] border px-1.5 py-[1px] text-[9px] font-semibold tracking-wide"
       style={{
-        borderColor: refused ? "var(--danger)" : "rgba(35, 133, 81, 0.45)",
+        borderColor: refused ? "var(--danger)" : "rgba(61, 153, 112, 0.28)",
         color: refused ? "var(--danger)" : "var(--col)",
-        background: refused ? "rgba(200, 72, 72, 0.1)" : "rgba(35, 133, 81, 0.12)",
+        background: refused ? "rgba(201, 84, 84, 0.12)" : "rgba(61, 153, 112, 0.12)",
       }}
       title={badge.detail ?? undefined}
       data-testid={testId}

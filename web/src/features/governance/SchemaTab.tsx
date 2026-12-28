@@ -49,9 +49,9 @@ function ViolationRow({
           style={{
             background:
               violation.severity === "error"
-                ? "rgba(190, 55, 55, 0.18)"
-                : "rgba(200, 150, 40, 0.16)",
-            color: violation.severity === "error" ? "#e05b5b" : "#c9a03a",
+                ? "rgba(201, 84, 84, 0.12)"
+                : "rgba(196, 139, 59, 0.09)",
+            color: violation.severity === "error" ? "#c95454" : "#c48b3b",
             border: "1px solid var(--border)",
           }}
         >
@@ -161,7 +161,7 @@ export function SchemaTab({
           <button
             type="button"
             className="rounded-[3px] px-2 py-1 text-[11px] font-medium"
-            style={{ background: "var(--accent)", color: "#f4f8ff" }}
+            style={{ background: "var(--accent)", color: "#f4f7fb" }}
             onClick={() => void reload()}
             disabled={busy}
             data-testid="schema-revalidate"

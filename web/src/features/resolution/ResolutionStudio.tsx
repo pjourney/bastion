@@ -559,7 +559,7 @@ function ComparePane({
         <button
           type="button"
           className="rounded-[3px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-40"
-          style={{ background: "var(--accent)", color: "#f4f8ff" }}
+          style={{ background: "var(--accent)", color: "#f4f7fb" }}
           disabled={busy || !canConfirmMerge(ui.survivorId, ui.rationale, ui.confirmMerge)}
           onClick={onConfirmMerge}
           data-testid="resolution-merge"

@@ -210,8 +210,8 @@ export function SchemaStudioPanel({
             <span
               className="rounded-[2px] px-1.5 py-[1px] text-[10px] uppercase"
               style={{
-                background: "rgba(200, 150, 40, 0.16)",
-                color: "#c9a03a",
+                background: "rgba(196, 139, 59, 0.09)",
+                color: "#c48b3b",
                 border: "1px solid var(--border)",
               }}
               data-testid="schema-unsaved"
@@ -277,7 +277,7 @@ export function SchemaStudioPanel({
           <button
             type="button"
             className="rounded-[3px] px-2 py-1 text-[11px] font-medium"
-            style={{ background: "var(--accent)", color: "#f4f8ff" }}
+            style={{ background: "var(--accent)", color: "#f4f7fb" }}
             onClick={() => void onSave()}
             disabled={busy}
             data-testid="schema-save"
@@ -766,7 +766,7 @@ export function SchemaStudioPanel({
                   <span
                     className="rounded-[2px] px-1.5 py-[1px] text-[10px] uppercase"
                     style={{
-                      background: "rgba(70, 110, 180, 0.18)",
+                      background: "rgba(78, 128, 189, 0.14)",
                       border: "1px solid var(--border)",
                       color: "var(--accent)",
                     }}

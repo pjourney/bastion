@@ -1,6 +1,7 @@
 /** Pure helpers for Data Lineage & Source Reliability Studio. No network or storage. */
 
 import { triggerBlobDownload } from "../../api/client";
+import { PALETTE } from "../../styles/palette";
 import type {
   CorroborationRiskRow,
   LineageCorroborationGrade,
@@ -177,15 +178,15 @@ export function riskRank(grade: string): number {
 export function provenanceColor(provenance: string): string {
   const key = provenance.trim().toLowerCase();
   if (key === "collected" || key === "col") {
-    return "#3d9b6a";
+    return PALETTE.col;
   }
   if (key === "external" || key === "ext") {
-    return "#5b91e0";
+    return PALETTE.ext;
   }
   if (key === "agent" || key === "ai") {
-    return "#8f79e3";
+    return PALETTE.ai;
   }
-  return "#d4923c";
+  return PALETTE.anl;
 }
 
 export function admiraltyHeat(count: number, max: number): string {
@@ -194,7 +195,7 @@ export function admiraltyHeat(count: number, max: number): string {
   }
   const intensity = Math.min(1, count / max);
   const alpha = 0.16 + intensity * 0.55;
-  return `rgba(45, 114, 210, ${alpha.toFixed(3)})`;
+  return `rgba(78, 128, 189, ${alpha.toFixed(3)})`;
 }
 
 export function formatLineageJson(studio: LineageStudioView): string {

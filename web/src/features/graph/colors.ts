@@ -1,60 +1,62 @@
 /** Entity-kind and overlay color tokens for the graph canvas. */
 
+import { PALETTE } from "../../styles/palette";
+
 const KIND_COLORS: Record<string, string> = {
-  domain: "#5b91e0",
-  ip: "#3d9b6a",
-  email: "#d4923c",
-  person: "#c9a0dc",
-  organization: "#8f79e3",
-  url: "#5bc0de",
-  phone: "#e07a5f",
-  username: "#81b29a",
-  certificate: "#f2cc8f",
-  asn: "#e9c46a",
-  hash: "#adb5bd",
-  file: "#90a4ae",
-  host: "#4db6ac",
-  network: "#64b5f6",
+  domain: "#6d93c4",
+  ip: "#4f9a78",
+  email: "#c49a55",
+  person: "#b79bc8",
+  organization: "#8a7bb8",
+  url: "#6aa8b8",
+  phone: "#c48472",
+  username: "#7aa890",
+  certificate: "#d4bc86",
+  asn: "#c9b36a",
+  hash: "#a8b0ba",
+  file: "#8b9aa4",
+  host: "#5aa39a",
+  network: "#6d9ec4",
 };
 
 const COMMUNITY_PALETTE: string[] = [
-  "#5b91e0",
-  "#3d9b6a",
-  "#d4923c",
-  "#8f79e3",
-  "#e07a5f",
-  "#4db6ac",
-  "#c9a0dc",
-  "#e9c46a",
-  "#81b29a",
-  "#f2cc8f",
-  "#64b5f6",
-  "#ef9a9a",
+  "#6d93c4",
+  "#4f9a78",
+  "#c49a55",
+  "#8a7bb8",
+  "#c48472",
+  "#5aa39a",
+  "#b79bc8",
+  "#c9b36a",
+  "#7aa890",
+  "#d4bc86",
+  "#6d9ec4",
+  "#c98a8a",
 ];
 
 export const GRAPH_COLORS = {
-  bridge: "#ff8a65",
-  articulation: "#ff7043",
-  path: "#42a5f5",
-  pathEdge: "#64b5f6",
-  added: "#34d399",
-  removed: "#fb7185",
-  retained: "#64748b",
-  hover: "#e2e8f0",
-  selected: "#93c5fd",
-  edge: "#314053",
-  edgeLabel: "#5f6b7a",
-  arrow: "#8b98a8",
-  suggested: "#7a8fa6",
-  suggestedActive: "#a8c0d8",
+  bridge: "#c48472",
+  articulation: "#c47a62",
+  path: "#4e80bd",
+  pathEdge: "#6d93c4",
+  added: "#3d9970",
+  removed: "#c95454",
+  retained: "#6b7588",
+  hover: PALETTE.text,
+  selected: "#8fb0d4",
+  edge: PALETTE.borderStrong,
+  edgeLabel: PALETTE.textFaint,
+  arrow: PALETTE.textMuted,
+  suggested: "#7d8b9e",
+  suggestedActive: "#a8bdd4",
 } as const;
 
 export function kindColor(kind: string): string {
   const key = kind.trim().toLowerCase();
-  return KIND_COLORS[key] ?? "#8b98a8";
+  return KIND_COLORS[key] ?? PALETTE.textMuted;
 }
 
 export function communityColor(communityId: number): string {
   const index = ((communityId % COMMUNITY_PALETTE.length) + COMMUNITY_PALETTE.length) % COMMUNITY_PALETTE.length;
-  return COMMUNITY_PALETTE[index] ?? "#8b98a8";
+  return COMMUNITY_PALETTE[index] ?? PALETTE.textMuted;
 }

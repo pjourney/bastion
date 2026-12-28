@@ -9,25 +9,42 @@
 }
 
 :root {
-  --bg-0: #0b0f14;
-  --bg-1: #11161d;
-  --bg-2: #161d26;
-  --bg-3: #1b2430;
-  --border: #242f3d;
-  --border-strong: #314053;
-  --text: #d7dee8;
-  --text-muted: #8b98a8;
-  --text-faint: #5f6b7a;
-  --accent: #2d72d2;
-  --accent-soft: rgba(45, 114, 210, 0.16);
-  --col: #238551;
-  --ext: #2d72d2;
-  --anl: #c87619;
-  --ai: #7157d9;
-  --danger: #cd4246;
-  --warn: #c87619;
-  --ok: #238551;
-  --marking: #a66321;
+  --bg-0: #0c0e12;
+  --bg-canvas: #0c0e12;
+  --bg-1: #11141a;
+  --bg-chrome: #11141a;
+  --bg-2: #161a22;
+  --bg-elevated: #161a22;
+  --bg-inset: #0e1116;
+  --bg-3: #1d222c;
+  --bg-hover: #1d222c;
+  --border-subtle: #202530;
+  --border: #2a3140;
+  --border-strong: #3a4356;
+  --text: #e8ecf2;
+  --text-muted: #9ca6b8;
+  --text-faint: #6b7588;
+  --accent: #4e80bd;
+  --accent-hover: #6091cc;
+  --accent-active: #3e6da6;
+  --accent-focus: rgba(78, 128, 189, 0.40);
+  --accent-soft: rgba(78, 128, 189, 0.14);
+  --accent-selection: rgba(78, 128, 189, 0.12);
+  --col: #3d9970;
+  --ext: #4e80bd;
+  --anl: #c48b3b;
+  --ai: #8a72c4;
+  --danger: #c95454;
+  --danger-soft: rgba(201, 84, 84, 0.12);
+  --warn: #c48b3b;
+  --warning: #c48b3b;
+  --warn-soft: rgba(196, 139, 59, 0.09);
+  --warn-border: rgba(196, 139, 59, 0.26);
+  --ok: #3d9970;
+  --ok-soft: rgba(61, 153, 112, 0.12);
+  --ok-border: rgba(61, 153, 112, 0.28);
+  --marking: #c48b3b;
+  --on-accent: #f4f7fb;
   --rail-width: 260px;
   --topbar-height: 44px;
   --inspector-width: 380px;
@@ -54,9 +71,9 @@ body,
 
 body {
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(45, 114, 210, 0.08), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, rgba(35, 133, 81, 0.05), transparent 50%),
-    linear-gradient(180deg, #0d1218 0%, var(--bg-0) 40%, #0a0e13 100%);
+    radial-gradient(1200px 600px at 10% -10%, rgba(78, 128, 189, 0.05), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(61, 153, 112, 0.03), transparent 50%),
+    linear-gradient(180deg, #10131a 0%, var(--bg-0) 40%, #0a0c10 100%);
 }
 
 button,
@@ -72,7 +89,7 @@ button {
 }
 
 ::selection {
-  background: rgba(45, 114, 210, 0.35);
+  background: rgba(78, 128, 189, 0.32);
 }
 
 .mono {
@@ -137,7 +154,7 @@ button {
   width: 100%;
   border-radius: 3px;
   border: 1px solid var(--border);
-  background: var(--bg-2);
+  background: var(--bg-inset);
   color: var(--text);
   padding: 0.4rem 0.55rem;
   font-size: 12px;
@@ -145,5 +162,11 @@ button {
 }
 
 .field:focus {
-  border-color: var(--border-strong);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-focus);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 1px;
 }
