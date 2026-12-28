@@ -28,7 +28,7 @@ function casesFixture(): InvestigationSummary[] {
     {
       investigation: {
         id: CASE_ID,
-        name: "Gotham Showcase",
+        name: "Bastion Showcase",
         description: "fixture",
         tags: [],
         marking: "tlp:amber",
@@ -57,7 +57,7 @@ function studioFixture(): CaseStudioView {
       chains: [
         {
           investigation_id: CASE_ID,
-          name: "Gotham Showcase",
+          name: "Bastion Showcase",
           status: "valid",
           entry_count: 4,
         },
@@ -80,7 +80,7 @@ function studioFixture(): CaseStudioView {
     cases: [
       {
         investigation_id: CASE_ID,
-        name: "Gotham Showcase",
+        name: "Bastion Showcase",
         description: "fixture",
         marking: "tlp:amber",
         created_at: "2026-01-01T00:00:00Z",
@@ -205,7 +205,7 @@ describe("CaseArchiveStudio", () => {
       expect(screen.getByTestId("cases-kpi-strip")).toHaveTextContent("Cases");
     });
     expect(screen.getByTestId("cases-doctor")).toHaveTextContent("FTS5 ok");
-    expect(screen.getByTestId("cases-table")).toHaveTextContent("Gotham Showcase");
+    expect(screen.getByTestId("cases-table")).toHaveTextContent("Bastion Showcase");
     await user.click(screen.getByTestId(`cases-activate-${CASE_ID}`));
     expect(onActivateCase).toHaveBeenCalledWith(CASE_ID);
   });

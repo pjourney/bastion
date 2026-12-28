@@ -2,16 +2,16 @@
   "format": "os-int-investigation",
   "format_version": 5,
   "exported_at": "2024-09-20T18:00:00.000+00:00",
-  "audit_chain_head": "8bee65f5ea36a7e8343e564be570488c9382a132a91657358965064ef6d34e7e",
+  "audit_chain_head": "b8302cc442327fc669e317a152ab6b814bfefd3fcfbc99e6d8a2b55c702380dd",
   "audit_entry_count": 3,
   "data": {
     "investigation": {
       "id": "a1b2c3d4-e5f6-4abc-8000-000000000001",
-      "name": "Gotham Showcase",
-      "description": "Full-spectrum synthetic fixture for the embedded Gotham UI: geo arcs, multi-hop link prediction, ACH, snapshots, watches, and a pending HITL proposal. Documentation-range only.",
+      "name": "Bastion Showcase",
+      "description": "Full-spectrum synthetic fixture for the embedded Bastion UI: geo arcs, multi-hop link prediction, ACH, snapshots, watches, and a pending HITL proposal. Documentation-range only.",
       "tags": [
         "showcase",
-        "gotham",
+        "bastion",
         "fixture"
       ],
       "marking": "tlp:green",
@@ -26,7 +26,7 @@
         "title": "northbridge.example",
         "kind": "domain",
         "target": "northbridge.example",
-        "description": "RFC 2606 documentation domain for the Gotham showcase.",
+        "description": "RFC 2606 documentation domain for the Bastion showcase.",
         "notes": "Import then open bastion ui — every workbench should populate immediately.",
         "entity_id": "a1b2c3d4-e5f6-4abc-8000-00000000001f",
         "created_at": "2024-09-10T08:00:00Z",
@@ -1010,11 +1010,11 @@
         "actor": "showcase",
         "machine": "fixture",
         "occurred_at": "2024-09-10T08:00:00Z",
-        "summary": "Created Gotham Showcase",
+        "summary": "Created Bastion Showcase",
         "details": [],
         "target_ids": [],
         "prev_hash": "GENESIS",
-        "hash": "a7efcafd70c79b43f449bc0dbf86c5972dd7f81dd8c3f460d3106e24b5fd2a65"
+        "hash": "0dc93e36fda1973ffff709b5b8ca772849f0a681ae768e464c72c5e182ed2206"
       },
       {
         "id": "a1b2c3d4-e5f6-4abc-8000-0000000000ab",
@@ -1030,8 +1030,8 @@
           "a1b2c3d4-e5f6-4abc-8000-000000000064",
           "a1b2c3d4-e5f6-4abc-8000-000000000065"
         ],
-        "prev_hash": "a7efcafd70c79b43f449bc0dbf86c5972dd7f81dd8c3f460d3106e24b5fd2a65",
-        "hash": "d0f31e8bffab39a2d86ca0ec30567c95bb853727104435f27de207f4581488ef"
+        "prev_hash": "0dc93e36fda1973ffff709b5b8ca772849f0a681ae768e464c72c5e182ed2206",
+        "hash": "38355a47bd72e8c9b9ad5947c8b03a79245ad2979ebec305f63b88e40477cc3c"
       },
       {
         "id": "a1b2c3d4-e5f6-4abc-8000-0000000000ac",
@@ -1046,8 +1046,8 @@
         "target_ids": [
           "a1b2c3d4-e5f6-4abc-8000-000000000078"
         ],
-        "prev_hash": "d0f31e8bffab39a2d86ca0ec30567c95bb853727104435f27de207f4581488ef",
-        "hash": "8bee65f5ea36a7e8343e564be570488c9382a132a91657358965064ef6d34e7e"
+        "prev_hash": "38355a47bd72e8c9b9ad5947c8b03a79245ad2979ebec305f63b88e40477cc3c",
+        "hash": "b8302cc442327fc669e317a152ab6b814bfefd3fcfbc99e6d8a2b55c702380dd"
       }
     ],
     "members": [],

@@ -170,7 +170,7 @@ fn community_plugin_templates_parse() {
 fn install_and_release_docs_cover_one_liners() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let install = std::fs::read_to_string(root.join("scripts/install.sh")).expect("install.sh");
-    assert!(install.contains("pjourney/osint-rat"));
+    assert!(install.contains("pjourney/bastion"));
     assert!(install.contains("x86_64-unknown-linux-gnu"));
     assert!(install.contains("aarch64-apple-darwin"));
     assert!(install.contains("sha256sum --strict -c"));
@@ -238,7 +238,7 @@ fn install_and_release_docs_cover_one_liners() {
     assert!(docs_install.contains("/v0.2.1/scripts/install.sh"));
     assert!(!docs_install.contains("/main/scripts/install.sh"));
     assert!(docs_install.contains("Draft releases are not latest"));
-    assert!(docs_install.contains("cargo binstall --git https://github.com/pjourney/osint-rat"));
+    assert!(docs_install.contains("cargo binstall --git https://github.com/pjourney/bastion"));
     let deferred = std::fs::read_to_string(root.join("docs/deferred.md")).expect("deferred");
     assert!(deferred.contains("RUSTSEC-2024-0449"));
     assert!(deferred.contains("unsafe-libyaml"));
@@ -246,7 +246,7 @@ fn install_and_release_docs_cover_one_liners() {
 
 fn interpolate_binstall_pkg_url(template: &str, target: &str) -> String {
     template
-        .replace("{ repo }", "https://github.com/pjourney/osint-rat")
+        .replace("{ repo }", "https://github.com/pjourney/bastion")
         .replace("{ version }", "0.2.1")
         .replace("{ name }", "os-int")
         .replace("{ target }", target)
@@ -290,4 +290,55 @@ fn assert_actions_pinned(workflow: &str) {
             "GitHub Action pin is not hex: {action}"
         );
     }
+}
+
+#[test]
+fn repository_omits_retired_brand_strings() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let needles = retired_brand_needles();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(directory) = stack.pop() {
+        for entry in std::fs::read_dir(&directory).expect("read directory") {
+            let path = entry.expect("directory entry").path();
+            let name = path
+                .file_name()
+                .and_then(|value| value.to_str())
+                .unwrap_or_default();
+            if path.is_dir() {
+                if matches!(name, ".git" | "target" | "node_modules" | "dist") {
+                    continue;
+                }
+                stack.push(path);
+                continue;
+            }
+            assert!(
+                !contains_retired_brand(name, &needles),
+                "retired brand string in filename {}",
+                path.display()
+            );
+            let Ok(text) = std::fs::read_to_string(&path) else {
+                continue;
+            };
+            assert!(
+                !contains_retired_brand(&text, &needles),
+                "retired brand string in {}",
+                path.display()
+            );
+        }
+    }
+}
+
+fn retired_brand_needles() -> [String; 5] {
+    [
+        ["pal", "antir"].concat(),
+        ["goth", "am"].concat(),
+        ["osint", "-", "rat"].concat(),
+        ["os", "-", "int", "-", "rat"].concat(),
+        ["osint", "_", "rat"].concat(),
+    ]
+}
+
+fn contains_retired_brand(haystack: &str, needles: &[String; 5]) -> bool {
+    let lowered = haystack.to_ascii_lowercase();
+    needles.iter().any(|needle| lowered.contains(needle))
 }

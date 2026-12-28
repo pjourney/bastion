@@ -8,7 +8,7 @@
 //! # Where to read next
 //!
 //! * The user guide, examples, FAQ, and table map live in `docs/`.
-//! * [`docs/ARCHITECTURE.md`](https://github.com/pjourney/osint-rat/blob/main/docs/ARCHITECTURE.md)
+//! * [`docs/ARCHITECTURE.md`](https://github.com/pjourney/bastion/blob/main/docs/ARCHITECTURE.md)
 //!   records the layering and the decisions behind it.
 //!
 //! # Modules
@@ -27,13 +27,13 @@
 //! | [`tui`] | Event loop and rendering. Drawing is a function of [`app::App`]. |
 //! | [`cli`] | Clap commands. No subcommand launches the workbench. |
 //! | [`api`] | Localhost ontology HTTP API (`bastion serve` / `bastion ui`). Read + Action propose. |
-//! | [`ui`] | Embedded Gotham-grade web UI assets served with the API. |
+//! | [`ui`] | Embedded web UI assets served with the API. |
 //! | [`query`] | Scriptable list/get/search-around/resolve helpers for CLI and API. |
 //! | [`report`] | Markdown and JSON reports. |
 //! | [`export`] | STIX 2.1, GraphML, CSV graph, and offline HTML dossier serializers. |
 //! | [`exchange`] | Versioned import and export. |
 //! | [`demo`] | Bundled Example Corp investigation archive. |
-//! | [`gotham_showcase`] | Full-spectrum Gotham UI showcase archive. |
+//! | [`bastion_showcase`] | Full-spectrum Bastion UI showcase archive. |
 //! | [`ingest`] | STIX, MISP, CSV/JSON, and Evidence Batch file ingest. |
 //! | [`geo`] | Local geo lookups (JSON or MMDB). No network. Missing files degrade. |
 //! | [`playbook`] | YAML playbooks and watch-set automations. Collectors still return batches. |
@@ -46,6 +46,7 @@
 pub mod agent;
 pub mod api;
 pub mod app;
+pub mod bastion_showcase;
 pub mod cli;
 pub mod collectors;
 pub mod config;
@@ -56,7 +57,6 @@ pub mod exec;
 pub mod export;
 pub mod files;
 pub mod geo;
-pub mod gotham_showcase;
 pub mod ingest;
 pub mod jobs;
 pub mod logging;

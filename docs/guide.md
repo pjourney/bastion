@@ -276,7 +276,7 @@ Beyond Search Around, Bastion can answer path and structure questions on the sam
 - **Bridges & articulations** — `bastion graph bridges CASE [--as-of …]` (palette **Graph bridges**). Iterative Tarjan; parallel edges between the same pair are never bridges. API accepts optional `max_marking`.
 - **Centrality** — `bastion graph centrality CASE [--top N] [--directed] [--as-of …] [--known-at …] [--max-marking MARKING] [--json]`. PageRank (default undirected co-linkage), Brandes betweenness, and k-core; deterministic UUID tie-breaking. In the workbench, press `i` (or palette **Graph intelligence**) for the same metrics plus communities, bridges, pattern-of-life cadence, and co-occurrence leads. Sub-panes: `u` centrality, `w` pattern-of-life, `d` co-occurrence; `[` / `]` cycle. Enter focuses Graph on a highlighted entity. Co-occurrence rows are labelled **ANL** analytical leads and never auto-link.
 - **Communities** — `bastion graph communities CASE [--min-size N] [--as-of …] [--known-at …] [--max-marking MARKING] [--json]`. Deterministic Label Propagation with Newman–Girvan modularity and conductance.
-- **Graph Structural Analytics Studio (embedded UI)** — Intel → **Network Analytics** (`web/src/features/analytics/`) is the Gotham structural workbench over the same pure engines: Key Players (sortable PageRank / betweenness / degree / k-core leaderboard), Paths & Bridges (A→B shortest path + bridge/articulation highlight), and Communities & Motifs (cluster cards + triangle/star/shared-pivot/cycle detector). Every panel honors a TLP ceiling (`max_marking`) and deep-links via **Inspect** / **Highlight in Graph** / **Open in Graph**.
+- **Graph Structural Analytics Studio (embedded UI)** — Intel → **Network Analytics** (`web/src/features/analytics/`) is the structural workbench over the same pure engines: Key Players (sortable PageRank / betweenness / degree / k-core leaderboard), Paths & Bridges (A→B shortest path + bridge/articulation highlight), and Communities & Motifs (cluster cards + triangle/star/shared-pivot/cycle detector). Every panel honors a TLP ceiling (`max_marking`) and deep-links via **Inspect** / **Highlight in Graph** / **Open in Graph**.
 - **Pattern-of-life** — `bastion graph pattern-of-life CASE [--entity E-n|value] [--tz-offset MINUTES] [--bucket-secs SECS] [--z-threshold Z] [--as-of …] [--max-marking …] [--json]`. Hour-of-day / day-of-week heatmaps (optional timezone offset), Shannon cadence entropy, quiet gaps, and burst buckets (z-score; tiny 1-event cases never false-alarm). Analytical only — never writes the store. The embedded UI Intel rail hosts the same engines in the **Pattern-of-Life Visual Studio** (7×24 cadence heatmap, burst strip, entity focus / timezone / bucket / z-threshold controls).
 - **Temporal co-occurrence** — `bastion graph co-occurrence CASE [--window-secs SECS] [--min-count N] [--limit N] [--as-of …] [--max-marking …] [--json]`. Two-pointer sweep over dated observations; Jaccard per pair; ranked leads. This is an `ANL`-level inspection — **never** an automatic link or identity merge (distinct from `bastion cooccur`, which lists shared Event/source/window pairs). The Intel PoL Studio embeds the co-occurrence explorer (window / min-count controls, strength bars, Inspect / Open in Graph) beside the cadence heatmap.
 - **Bi-temporal diff** — `bastion graph diff CASE --from RFC3339 --to RFC3339 [--known-at RFC3339] [--json]`. Lists relationships/assertions added or removed between two valid-time snapshots, plus property keys whose active values changed.
@@ -285,7 +285,7 @@ Beyond Search Around, Bastion can answer path and structure questions on the sam
 - **Ego-network diff** — `bastion graph ego-diff CASE ENTITY --from RFC3339 --to RFC3339 [--depth 2] [--as-of-axis valid_time|transaction_time] [--known-at …] [--max-marking …] [--json]`. Depth-hop neighborhood delta (entities / relationships / property assertion value sets). Rejects `from > to` and out-of-range depth (1..=6).
 - **Time-bounded links** — `bastion graph link CASE FROM KIND TO [--valid-from RFC3339] [--valid-to RFC3339]` and `bastion graph set-validity CASE R-n [--valid-from …] [--valid-to …]`. Open ends are unbounded; inverted ranges are refused.
 - **Pinned analytical lenses (embedded UI)** — On Graph Workbench and Triad, **Lenses** pins the current layout, search/kind/provenance filters, TLP ceiling, temporal as-of / diff stamps, and selection into a Saved View whose description carries a typed `os-int:graph-lens-v1:` JSON envelope (query stays a valid OQL placeholder). **Apply Lens** restores the snapshot; **Delete** uses the existing views API. Session-only Triad lenses remain available beside pinned ones.
-- **Presentation export (embedded UI)** — **Export** renders a deterministic dark Gotham SVG (TLP banners, lens caption, EntityKind colors, COL/EXT/ANL/AI badges, legend), optional PNG via canvas, visible-subgraph GraphML, or copy-SVG. Strict XML escaping; no external font/image/script URLs.
+- **Presentation export (embedded UI)** — **Export** renders a deterministic dark workbench SVG (TLP banners, lens caption, EntityKind colors, COL/EXT/ANL/AI badges, legend), optional PNG via canvas, visible-subgraph GraphML, or copy-SVG. Strict XML escaping; no external font/image/script URLs.
 - **Graph Canvas 2.0 (embedded UI)** — Graph Workbench Search Around toolbar (seed, 1–3 hops, kind/provenance/predicate filters, live TLP ceiling, bi-temporal `as_of` + `valid`/`recorded` axis), deterministic Force / Radial / Hierarchy / Community layouts, click-to-pin, Fit / Fit-to-Selection, structural overlays (community colors, centrality sizing, bridge/articulation halos, shortest-path highlight), synchronized mini-map, and an inspector drawer with provenance, Admiralty, TLP, Object Explorer / Search Around / Bi-Temporal / Timeline jumps, and a confirm-gated **Add Analyst Link** (`ANL` via `POST …/relationships` — never silent AI writeback). Overlay payload: `GET /v1/investigations/{id}/graph/workbench`. JSON/CSV export of the visible subgraph is local-only.
 
 `--as-of` filters edges (and assertions) by their valid-time window; optional `--known-at` is the transaction-time ceiling (`created_at` / `asserted_at`). Path / common / components / bridges / centrality / communities / motifs / cycles / ego-diff / predict apply `--max-marking` (HTTP `max_marking`) before analysis so above-ceiling records never appear. All of the above accept `--json` where listed. The HTTP API mirrors graph intel under `/v1/investigations/{id}/graph/…` (including `/graph/predict`, `/graph/motifs`, `/graph/cycles`, `/graph/ego-diff`) and pattern-of-life / co-occurrence under `/v1/investigations/{id}/analytics/…`.
@@ -300,7 +300,7 @@ Re-running passive collectors (DNS, CT, RDAP, HTTP headers, …) over time surfa
 
 Output lists appeared / disappeared / changed entities, relationships, and property assertions with provenance preserved (`COL` / `EXT` / `ANL` / `AI`). Absorbed (merged-away) entities are skipped. `--max-marking` redacts **before** diffing so above-ceiling records never appear in counts or items. `--json` and `--markdown` select machine-readable forms. Do not mix `--from`/`--to` with `--base-source`/`--head-source`. The HTTP API mirrors this under `GET /v1/investigations/{id}/diff`, with a Snapshots ledger at `GET …/snapshots` and pair diff at `GET …/snapshots/diff` (alias `…/snapshots/delta`; `from`/`to` or `base_id`/`head_id`).
 
-**Snapshot Delta-Diffing Studio (embedded UI)** — Rail **Snapshot Δ** (`g s`) opens the Gotham Snapshot Delta-Diffing Visual Studio: executive telemetry (snapshot / collector / target counts + `+Added` / `−Removed` / `~Changed`), a filterable timeline rail with Base A / Compare B selection and one-click **Latest vs Previous**, a visual delta explorer with provenance pills plus **Inspect** / **Open in Graph** deep links, and an optional TLP ceiling. Read-only over stored passive collector runs — never probes, never executes a shell, never writebacks.
+**Snapshot Delta-Diffing Studio (embedded UI)** — Rail **Snapshot Δ** (`g s`) opens the Snapshot Delta-Diffing Visual Studio: executive telemetry (snapshot / collector / target counts + `+Added` / `−Removed` / `~Changed`), a filterable timeline rail with Base A / Compare B selection and one-click **Latest vs Previous**, a visual delta explorer with provenance pills plus **Inspect** / **Open in Graph** deep links, and an optional TLP ceiling. Read-only over stored passive collector runs — never probes, never executes a shell, never writebacks.
 
 **Passive Playbook & Collection Orchestration Studio (embedded UI)** — Rail **Playbooks** opens the catalog of bundled passive playbooks, a step pipeline blueprint (collector / expected `COL`/`EXT` provenance / safety), a dry-run planner with entity target selection under the active TLP ceiling, and collection run history with **Inspect** / **Open in Graph** deep links. Dry-run plans never write SQLite or call the network; live collection stays on `bastion playbook run` / the TUI job runner. Active tools are refused.
 
@@ -448,7 +448,7 @@ In the terminal workbench, press `o` (or palette **OQL query**) to open the inte
 
 ### Per-case ontology schemas
 
-Optional, versioned object/link type definitions for one investigation (Gotham/Foundry style). Declare required properties, typed property values (`string`, `integer`, `float`, `boolean`, `timestamp`, `uri`, `enum`), link endpoint constraints, self-loop policy, and outgoing cardinality. Modes are `advisory` (default) and `strict_links` (also flags undeclared relationship kinds). Validation is an explicit audit: it never silently drops collected facts. Compose `--as-of` / `--known-at` and `--max-marking` the same way as OQL so above-ceiling ids/values never appear in the report.
+Optional, versioned object/link type definitions for one investigation. Declare required properties, typed property values (`string`, `integer`, `float`, `boolean`, `timestamp`, `uri`, `enum`), link endpoint constraints, self-loop policy, and outgoing cardinality. Modes are `advisory` (default) and `strict_links` (also flags undeclared relationship kinds). Validation is an explicit audit: it never silently drops collected facts. Compose `--as-of` / `--known-at` and `--max-marking` the same way as OQL so above-ceiling ids/values never appear in the report.
 
 ```bash
 bastion schema set "Example Corp" --file schema.json
@@ -764,18 +764,18 @@ The directory contains `investigation.osint.json` (format `os-int-investigation`
 
 `bastion serve` binds **`127.0.0.1:8743`** by default and requires a Bearer token for `/v1/…` routes. A non-loopback bind is refused unless you pass `--allow-non-loopback`. It serves Object View JSON, the embedded web UI at `/`, and accepts Action **proposals** only. Details: [api.md](api.md). Scale limits: [scale.md](scale.md).
 
-`bastion ui` launches the same stack on **`127.0.0.1:8787`** with the Gotham-grade SPA selected for interactive use (`--case` pre-selects an investigation; `--no-open` skips the browser).
+`bastion ui` launches the same stack on **`127.0.0.1:8787`** with the Bastion SPA selected for interactive use (`--case` pre-selects an investigation; `--no-open` skips the browser).
 
-For a case that lights **every** Gotham workbench (geo arcs, link prediction, ACH, snapshots, watches, pending proposals), import the additive showcase fixture (the Example Corp demo stays unchanged):
+For a case that lights **every** Bastion workbench (geo arcs, link prediction, ACH, snapshots, watches, pending proposals), import the additive showcase fixture (the Example Corp demo stays unchanged):
 
 ```bash
-bastion import examples/gotham-showcase
+bastion import examples/bastion-showcase
 bastion doctor
-bastion graph predict "Gotham Showcase"
-bastion ui --case "Gotham Showcase"
+bastion graph predict "Bastion Showcase"
+bastion ui --case "Bastion Showcase"
 ```
 
-Walkthrough and rebuild notes: [`examples/gotham-showcase/README.md`](../examples/gotham-showcase/README.md).
+Walkthrough and rebuild notes: [`examples/bastion-showcase/README.md`](../examples/bastion-showcase/README.md).
 
 ```bash
 bastion get "Example Corp" E-1
@@ -914,7 +914,7 @@ history_turns = 4
 # working_directory = "investigation"
 
 [network]
-# user_agent defaults to: os-int/<version> (+https://github.com/pjourney/osint-rat)
+# user_agent defaults to: os-int/<version> (+https://github.com/pjourney/bastion)
 request_timeout_seconds = 20
 connect_timeout_seconds = 10
 max_body_bytes = 5242880
@@ -1052,7 +1052,7 @@ Inside a text field, letters insert text. They are not treated as commands until
 
 ### Embedded UI keyboard chords
 
-In the Gotham SPA (`bastion ui`), the Left Rail groups every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. Type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
+In the Bastion SPA (`bastion ui`), the Left Rail groups every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. Type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
 
 | Chord | Destination |
 | --- | --- |

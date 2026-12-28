@@ -1,4 +1,4 @@
-/** Pure Object Explorer helpers for the Gotham Entity Inspector. */
+/** Pure Object Explorer helpers for the Entity Inspector. */
 
 import type {
   CorroborationClaim,

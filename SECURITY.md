@@ -4,7 +4,7 @@
 
 Please report security issues privately:
 
-1. Open a [GitHub Security Advisory](https://github.com/pjourney/osint-rat/security/advisories/new) on this repository, or contact the maintainers directly.
+1. Open a [GitHub Security Advisory](https://github.com/pjourney/bastion/security/advisories/new) on this repository, or contact the maintainers directly.
 2. Include what you were doing, the Bastion version (`bastion --version`), and the smallest steps that show the problem.
 3. Redact investigation data, tokens, and cookies. A synthetic fixture is enough.
 

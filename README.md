@@ -1,10 +1,10 @@
 # Bastion
 
-**Bastion — Local-First OSINT Ontology Workbench.** A single-binary Rust investigation platform with an embedded React/TypeScript Gotham-grade web workbench (`bastion ui`), a terminal workbench (`bastion`), and a scriptable CLI (`bastion`; `os-int` remains the compatibility alias).
+**Bastion — Local-First OSINT Ontology Workbench.** A single-binary Rust investigation platform with an embedded React/TypeScript web workbench (`bastion ui`), a terminal workbench (`bastion`), and a scriptable CLI (`bastion`; `os-int` remains the compatibility alias).
 
 Fuse public records into objects and links, keep provenance on every assertion, and keep humans in control of every write—including AI proposals. Collectors are plugins. The graph and the resolution engine are the product.
 
-Formerly `os-int` / `osint-rat`. The library crate stays `os_int`. The SQLite file stays `os-int.sqlite3`. Archives stay `os-int-investigation` Format 5.
+The `os-int` binary remains a compatibility alias. The library crate stays `os_int`. The SQLite file stays `os-int.sqlite3`. Archives stay `os-int-investigation` Format 5.
 
 ## Core pillars
 

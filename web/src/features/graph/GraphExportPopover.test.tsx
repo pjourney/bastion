@@ -34,7 +34,7 @@ describe("GraphExportPopover", () => {
 
     render(
       <GraphExportPopover
-        caseName="Gotham Showcase"
+        caseName="Bastion Showcase"
         caseMarking="tlp:amber"
         lensCaption="As-Of: 2024-01-01"
         nodes={nodes}

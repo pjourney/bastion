@@ -5,7 +5,7 @@
 
 export type LonLatRing = Array<[number, number]>;
 
-/** Dark Gotham landmass fill polygons (equirectangular-ready). */
+/** Dark map landmass fill polygons (equirectangular-ready). */
 export const WORLD_LAND_POLYGONS: LonLatRing[] = [
   // North America
   [

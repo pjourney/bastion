@@ -32,4 +32,4 @@ How CI will run without the public internet.
 
 ## See also
 
-[docs/plugins.md](https://github.com/pjourney/osint-rat/blob/main/docs/plugins.md)
+[docs/plugins.md](https://github.com/pjourney/bastion/blob/main/docs/plugins.md)

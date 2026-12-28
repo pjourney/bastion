@@ -1,4 +1,4 @@
-//! Embedded Gotham-grade web UI served alongside the localhost ontology API.
+//! Embedded web UI served alongside the localhost ontology API.
 //!
 //! Assets come from `web/dist` via `rust-embed`. When the SPA has not been built yet,
 //! [`build.rs`] writes a minimal placeholder so Rust compiles cleanly.

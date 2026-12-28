@@ -23,7 +23,7 @@ Bugfixes on the 0.2.0 Evidence Cockpit. Production QA (#30) and a follow-up bug 
 
 ### Install
 
-Linux aarch64 has no prebuilt archive; install from source. Until crates.io, use `cargo binstall --git https://github.com/pjourney/osint-rat`.
+Linux aarch64 has no prebuilt archive; install from source. Until crates.io, use `cargo binstall --git https://github.com/pjourney/bastion`.
 
 ## 0.2.0 — 2026-10-15
 
@@ -54,7 +54,7 @@ Evidence Cockpit UI. The workbench is now a three-pane analyst cockpit: Rail, Bo
 
 ### Install
 
-Linux aarch64 has no prebuilt archive; install from source. Until crates.io, use `cargo binstall --git https://github.com/pjourney/osint-rat`.
+Linux aarch64 has no prebuilt archive; install from source. Until crates.io, use `cargo binstall --git https://github.com/pjourney/bastion`.
 
 ## 0.1.0 — 2026-10-14
 

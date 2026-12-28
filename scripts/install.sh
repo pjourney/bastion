@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # One-liner installer for tagged os-int releases (Linux and macOS).
 # Pin the script URL and OS_INT_VERSION to the same tag, not main:
-#   OS_INT_VERSION=v0.2.1 curl -fsSL https://raw.githubusercontent.com/pjourney/osint-rat/v0.2.1/scripts/install.sh | bash
+#   OS_INT_VERSION=v0.2.1 curl -fsSL https://raw.githubusercontent.com/pjourney/bastion/v0.2.1/scripts/install.sh | bash
 set -euo pipefail
 
-REPO="${OS_INT_REPO:-pjourney/osint-rat}"
+REPO="${OS_INT_REPO:-pjourney/bastion}"
 INSTALL_DIR="${OS_INT_INSTALL_DIR:-${HOME}/.local/bin}"
 VERSION="${OS_INT_VERSION:-latest}"
 
