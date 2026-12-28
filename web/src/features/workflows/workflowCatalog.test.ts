@@ -21,7 +21,7 @@ const studioIdsAreExhaustive: MissingStudioId extends never ? true : never = tru
 describe("workflow catalog coverage", () => {
   it("treats StudioId as the existing AppView union with no second registry", () => {
     expect(studioIdsAreExhaustive).toBe(true);
-    expect(ALL_STUDIO_IDS).toHaveLength(45);
+    expect(ALL_STUDIO_IDS).toHaveLength(46);
     expect(studioIntentCoverageIsComplete()).toBe(true);
   });
 
@@ -109,7 +109,7 @@ describe("searchIntentsAndWorkflows", () => {
   it("returns every workflow and studio for a blank query", () => {
     const hits = searchIntentsAndWorkflows("   ");
     expect(hits.filter((hit) => hit.kind === "workflow")).toHaveLength(6);
-    expect(hits.filter((hit) => hit.kind === "studio")).toHaveLength(45);
+    expect(hits.filter((hit) => hit.kind === "studio")).toHaveLength(46);
   });
 
   it("ranks the duplicate-identity workflow and resolution studio for merge language", () => {

@@ -461,6 +461,12 @@ export const STUDIO_INTENTS: Record<StudioId, StudioIntent> = {
     keywords: ["tlp", "release", "scrub", "redact", "gate"],
     coreHub: "briefRelease",
   },
+  redactionDiff: {
+    summary: "Preview what a TLP downgrade keeps, withholds, prunes, or scrubs.",
+    whenToUse: "Use when you need to inspect redaction impact before releasing at a lower TLP.",
+    keywords: ["redaction", "tlp", "scrub", "downgrade", "release diff"],
+    coreHub: "briefRelease",
+  },
   blindspotAnalysis: {
     summary: "Coverage gaps, stale collection, and analytical resilience.",
     whenToUse: "Use when you need to find collection gaps before trusting a conclusion.",

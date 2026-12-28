@@ -111,6 +111,12 @@ const ITEMS: NavItem[] = [
     icon: ShieldCheck,
     ready: true,
   },
+  {
+    id: "redactionDiff",
+    label: LEFT_RAIL_STUDIO_LABELS.redactionDiff,
+    icon: Diff,
+    ready: true,
+  },
   { id: "caseCompare", label: LEFT_RAIL_STUDIO_LABELS.caseCompare, icon: Diff, ready: true },
   { id: "achSensitivity", label: LEFT_RAIL_STUDIO_LABELS.achSensitivity, icon: FlaskConical, ready: true },
   { id: "egoNetwork", label: LEFT_RAIL_STUDIO_LABELS.egoNetwork, icon: Orbit, ready: true },
@@ -293,7 +299,7 @@ export function LeftRail({
             data-testid="rail-mode-all"
             onClick={() => setRailMode("all")}
           >
-            All Tools (45)
+            All Tools (46)
           </button>
         </div>
       </div>
@@ -532,7 +538,7 @@ export function LeftRail({
             data-testid="rail-show-all-tools"
             onClick={() => setRailMode("all")}
           >
-            Show all 45 tools →
+            Show all 46 tools →
           </button>
         </div>
       ) : null}

@@ -33,7 +33,7 @@ describe("LeftRail", () => {
     expect(screen.getByText("Mission Control / Workspace")).toBeInTheDocument();
     expect(screen.queryByTestId("nav-graph")).not.toBeInTheDocument();
     expect(screen.queryByTestId("rail-group-command")).not.toBeInTheDocument();
-    expect(screen.getByTestId("rail-show-all-tools")).toHaveTextContent("Show all 45 tools");
+    expect(screen.getByTestId("rail-show-all-tools")).toHaveTextContent("Show all 46 tools");
   });
 
   it("opens the workflow launcher from the Focused rail", async () => {
@@ -75,7 +75,7 @@ describe("LeftRail", () => {
     expect(screen.getByText("Analysis & Reporting")).toBeInTheDocument();
     expect(screen.getByText("Governance & Collection")).toBeInTheDocument();
     expect(screen.getByTestId("rail-group-count-command")).toHaveTextContent("6");
-    expect(screen.getByTestId("rail-group-count-governance")).toHaveTextContent("13");
+    expect(screen.getByTestId("rail-group-count-governance")).toHaveTextContent("14");
     for (const viewId of groupedViewIds()) {
       expect(screen.getByTestId(`nav-${viewId}`)).toBeInTheDocument();
     }

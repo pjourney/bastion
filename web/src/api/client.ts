@@ -111,6 +111,8 @@ import type {
   AssertionConflictStudioView,
   ReleaseReadinessQuery,
   ReleaseReadinessView,
+  RedactionDiffQuery,
+  RedactionDiffView,
   CaseCompareQuery,
   CaseCompareView,
   AchSensitivityQuery,
@@ -1893,6 +1895,34 @@ export class ApiClient {
     const suffix = params.toString();
     return this.getJson<ReleaseReadinessView>(
       `/v1/investigations/${encodeURIComponent(id)}/readiness/studio${suffix ? `?${suffix}` : ""}`,
+      signal,
+    );
+  }
+
+  async getRedactionDiff(
+    id: string,
+    query: RedactionDiffQuery = {},
+    signal?: AbortSignal,
+  ): Promise<RedactionDiffView> {
+    const params = new URLSearchParams();
+    if (query.baseline_tlp) {
+      params.set("baseline_tlp", query.baseline_tlp);
+    }
+    if (query.target_tlp) {
+      params.set("target_tlp", query.target_tlp);
+    }
+    if (query.viewer_max_tlp) {
+      params.set("viewer_max_tlp", query.viewer_max_tlp);
+    }
+    if (query.max_tlp) {
+      params.set("max_tlp", query.max_tlp);
+    }
+    if (query.kinds) {
+      params.set("kinds", query.kinds);
+    }
+    const suffix = params.toString();
+    return this.getJson<RedactionDiffView>(
+      `/v1/cases/${encodeURIComponent(id)}/redaction-diff${suffix ? `?${suffix}` : ""}`,
       signal,
     );
   }

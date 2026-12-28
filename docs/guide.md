@@ -404,7 +404,7 @@ bastion view delete domains --case "Example Corp"
 
 When a saved view has a default marking ceiling and the caller also passes `--max-marking`, the **stricter** (lower) ceiling wins.
 
-In the embedded SPA, the left rail opens in **Focused** mode. **Workflows** launches a goal-first picker. Six task hubs cover daily work: **Overview** (Mission Control / Workspace), **Investigate** (Cross-Case Search + Dossier 360), **Map & Graph** (Triad Workspace), **Analyze** (ACH & Blind Spots), **Collect** (Playbooks & Evidence Vault), and **Brief & Release** (Briefing & Release Gate). A specialist studio opened from `⌘K` or a workflow step appears in an **Active Tool** slot. **All Tools (45)** restores the six-domain catalog and instant filter. Rail mode stays in memory for the session.
+In the embedded SPA, the left rail opens in **Focused** mode. **Workflows** launches a goal-first picker. Six task hubs cover daily work: **Overview** (Mission Control / Workspace), **Investigate** (Cross-Case Search + Dossier 360), **Map & Graph** (Triad Workspace), **Analyze** (ACH & Blind Spots), **Collect** (Playbooks & Evidence Vault), and **Brief & Release** (Briefing & Release Gate). A specialist studio opened from `⌘K` or a workflow step appears in an **Active Tool** slot. **All Tools (46)** restores the six-domain catalog and instant filter. Rail mode stays in memory for the session.
 
 Guided workflows chain existing studios: **Triage a New Target**, **Resolve Duplicate Identities**, **Trace Infrastructure & Links**, **Test Hypotheses & Check Gaps**, **Scrub TLP & Release a Brief**, and **Cross-Case Investigation Sweep**. Starting a workflow docks a stepper above the studio viewport. **Next Step**, **Back**, and numbered step pills switch studios while the active case and selected entity stay in place.
 
@@ -433,6 +433,8 @@ In the embedded SPA, open **Bulk Triage** (`g 7`, Left Rail, or Command Palette)
 In the embedded SPA, open **Relationships** (`g 8`, Left Rail, or Command Palette) for the Relationship & Link Intelligence Matrix Studio. The KPI bar shows total visible links, corroboration rate, AI-only links, reciprocal pairs, and average confidence. Click an Entity-Kind × Entity-Kind heatmap cell to filter the ranked table (`GET …/relationships/studio`). Filter by search text, relationship kind, provenance pills (`COL`/`EXT`/`ANL`/`AI`), minimum confidence, uncorroborated-only, and risk flags. Honour the global TLP ceiling plus `as_of` / `known_at`. Pivot to Inspect, Dossier 360, or Pathfinder. Export the already-redacted rows as JSON or CSV. The studio is read-only.
 
 In the embedded SPA, open **Case Diff** (`g =`, Left Rail, or Command Palette) for the Cross-Case Investigation Diff & Overlap Comparison Studio. Select Case B from other visible investigations, choose match mode (`exact` / `normalized` / `identifier`), and optionally filter by entity kind or search (`GET …/compare-case/{other_id}/studio`). The KPI strip shows left/right/shared/exclusive counts, divergent entities, attribute conflicts, shared evidence, and Jaccard entity/evidence overlap bars plus a per-kind breakdown. The four-tab workbench lists matched pairs with expandable side-by-side attribute diffs, left-only exclusive entities, right-only exclusive entities, and shared evidence with provenance and NATO grades. Honour the global TLP ceiling. Pivot to Dossier 360, Graph Canvas, or Cross-Case Bridge. Export the already-redacted comparison report as JSON, CSV, or Markdown. The studio is read-only.
+
+In the embedded SPA, open **Redaction Diff** (`g ,`, Left Rail, or Command Palette) for the Interactive TLP Redaction & Classification Diff Studio. Choose a baseline TLP and a release target TLP (or a `RED → AMBER` / `AMBER → GREEN` / `RED → CLEAR` preset) to inspect every viewer-visible entity, relationship, assertion, finding, source, and note that will be kept, withheld, pruned, or scrubbed (`GET /v1/cases/{id}/redaction-diff`). The KPI strip reports Kept, Withheld, Pruned, and Release Ratio. Kind and status pills plus search narrow the color-coded table of TLP, provenance, status, and reason codes. **Jump to Release Gate / Export at Target TLP** downloads the existing archive export at the target ceiling and opens Release Gate. Honour the global TLP ceiling: above-ceiling records never appear. The studio is read-only.
 
 In the embedded SPA, open **Release Gate** (`g -`, Left Rail, or Command Palette) for the Case Executive Readiness & Release Gate Studio. The executive banner shows `READY` / `READY WITH WARNINGS` / `BLOCKED`, a 0–100 readiness gauge, a target TLP release-ceiling selector, and a Strict Mode toggle (`GET …/readiness/studio`). The redaction-impact strip reports included vs redacted entities, relationships, evidence, and assertions at the target ceiling. The 8-gate governance matrix filters by `all` / `block` / `warn` / `pass`, expands affected items, and pivots to Audit Chain, Assertions, AI Review, Evidence Vault, Ontology Health, ACH, Lineage, or Custody & Release. Honour the global TLP ceiling plus `as_of` / `known_at`. Export the already-redacted pre-release readiness certificate as JSON, CSV, or Markdown. The studio is read-only.
 
@@ -1060,7 +1062,7 @@ Inside a text field, letters insert text. They are not treated as commands until
 
 ### Embedded UI keyboard chords
 
-In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with **Workflows** and six task hubs. Switch to **All Tools (45)** to group every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. In All Tools mode, type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
+In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with **Workflows** and six task hubs. Switch to **All Tools (46)** to group every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. In All Tools mode, type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
 
 | Chord | Destination |
 | --- | --- |
@@ -1100,6 +1102,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with 
 | `g 9` | Evidence Vault & Forensic Artifact Explorer Studio |
 | `g 0` | Property Assertions & Conflict Resolution Studio |
 | `g -` | Case Executive Readiness & Release Gate Studio |
+| `g ,` | Interactive TLP Redaction & Classification Diff Studio |
 | `g =` | Cross-Case Investigation Diff & Overlap Comparison Studio |
 | `g ]` | Ego-Network & N-Hop Subgraph Extraction Studio |
 | `g ;` | Temporal Anomaly & Activity Burst Detector Studio |
@@ -1112,7 +1115,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with 
 | `g \` | Toggle split / open the recommended layout preset |
 | `?` | Toggle keyboard shortcuts reference |
 | `Esc` | Close shortcuts modal, or clear pending `g` chord |
-| `⌘K` / `Ctrl+K` | Command palette (search all 45 studios by label, domain, view id, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
+| `⌘K` / `Ctrl+K` | Command palette (search guided workflows and all 46 studios by label, domain, view id, intent, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
 
 ## Troubleshooting
 
