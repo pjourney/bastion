@@ -22,7 +22,7 @@ pub const MAX_ARCHIVE_IMPORT_BYTES: usize = 2 * 1024 * 1024;
 pub const STUDIO_ARCHIVE_FORMAT_VERSION: u32 = 5;
 
 /// SQLite schema version this studio reports in doctor diagnostics.
-pub const STUDIO_SCHEMA_VERSION: i64 = 17;
+pub const STUDIO_SCHEMA_VERSION: i64 = 18;
 
 /// Fatal studio error (invalid JSON, oversized payload, unsupported format).
 #[derive(Clone, Debug, PartialEq, Eq)]

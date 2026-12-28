@@ -71,6 +71,16 @@ pub enum AuditKind {
     BulkTriage,
     /// Human-reviewed property assertion conflict resolution.
     AssertionConflictResolved,
+    /// Investigation board created.
+    BoardCreated,
+    /// Investigation board deleted.
+    BoardDeleted,
+    /// Node placed on an investigation board.
+    BoardNodeAdded,
+    /// Node moved on an investigation board.
+    BoardNodeMoved,
+    /// Manual analytical connector added to an investigation board.
+    BoardConnectorCreated,
 }
 
 impl AuditKind {
@@ -120,6 +130,11 @@ impl AuditKind {
             AuditKind::BlueprintApply => "blueprint_apply",
             AuditKind::BulkTriage => "bulk_triage",
             AuditKind::AssertionConflictResolved => "assertion_conflict_resolved",
+            AuditKind::BoardCreated => "board_created",
+            AuditKind::BoardDeleted => "board_deleted",
+            AuditKind::BoardNodeAdded => "board_node_added",
+            AuditKind::BoardNodeMoved => "board_node_moved",
+            AuditKind::BoardConnectorCreated => "board_connector_created",
         }
     }
 
@@ -187,6 +202,13 @@ impl AuditKind {
             "assertion_conflict_resolved" | "assertion_conflict" | "conflict_resolved" => {
                 Ok(AuditKind::AssertionConflictResolved)
             }
+            "board_created" | "board_create" => Ok(AuditKind::BoardCreated),
+            "board_deleted" | "board_delete" => Ok(AuditKind::BoardDeleted),
+            "board_node_added" | "board_node_add" => Ok(AuditKind::BoardNodeAdded),
+            "board_node_moved" | "board_node_move" => Ok(AuditKind::BoardNodeMoved),
+            "board_connector_created" | "board_connect" | "board_connector" => {
+                Ok(AuditKind::BoardConnectorCreated)
+            }
             other => Err(format!("unknown audit kind {other:?}")),
         }
     }
@@ -237,6 +259,11 @@ impl AuditKind {
             AuditKind::BlueprintApply => "blueprint apply",
             AuditKind::BulkTriage => "bulk triage",
             AuditKind::AssertionConflictResolved => "assertion conflict resolved",
+            AuditKind::BoardCreated => "board created",
+            AuditKind::BoardDeleted => "board deleted",
+            AuditKind::BoardNodeAdded => "board node added",
+            AuditKind::BoardNodeMoved => "board node moved",
+            AuditKind::BoardConnectorCreated => "board connector created",
         }
     }
 }

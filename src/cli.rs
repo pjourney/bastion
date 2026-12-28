@@ -12,18 +12,19 @@ use crate::ingest::{
 };
 use crate::jobs::JobContext;
 use crate::model::{
-    AdmiraltyRating, AgentAction, AlertStatus, AuditKind, Confidence, DEFAULT_MAX_CYCLE_LEN,
-    DEFAULT_SEARCH_HOPS, EntityKind, EvidenceKind, EvidenceStance, EvidenceWeight,
-    HypothesisStatus, JobRecord, JobStatus, MAX_CONCURRENT_PLAYBOOK_JOBS, Marking,
-    NewPropertyAssertion, PageKind, Provenance, RefKind, Role, Target, TargetKind, TemporalQuery,
-    Timestamp, WatchCondition, WatchSeverity, Workspace, ach_matrix, analyze_corroboration_as_of,
-    diff_graph_as_of, now, redact_investigation, snapshot_as_of,
+    AdmiraltyRating, AgentAction, AlertStatus, AuditKind, BoardConnectorStyle, BoardNodeKind,
+    BoardViewport, Confidence, DEFAULT_MAX_CYCLE_LEN, DEFAULT_SEARCH_HOPS, EntityKind,
+    EvidenceKind, EvidenceStance, EvidenceWeight, HypothesisStatus, JobRecord, JobStatus,
+    MAX_CONCURRENT_PLAYBOOK_JOBS, Marking, NewPropertyAssertion, PageKind, Provenance, RefKind,
+    Role, Target, TargetKind, TemporalQuery, Timestamp, WatchCondition, WatchSeverity, Workspace,
+    ach_matrix, analyze_corroboration_as_of, diff_graph_as_of, now, parse_board_node_kind_key,
+    redact_investigation, snapshot_as_of,
 };
 use crate::paths::AppPaths;
 use crate::playbook::{
     ExecuteOptions, bind_resolve_plan, bundled_ids, execute, load_playbook, plan_playbook,
 };
-use crate::storage::{ApplyContext, NewPage, Store};
+use crate::storage::{ApplyContext, NewBoard, NewBoardConnector, NewBoardNode, NewPage, Store};
 use crate::tools::ToolRegistry;
 use chrono::{DateTime, SubsecRound, Utc};
 use clap::{ArgGroup, Parser, Subcommand};
@@ -320,6 +321,15 @@ pub enum Command {
     Schema {
         #[command(subcommand)]
         command: SchemaCommand,
+    },
+    /// Persistent investigation boards and link charts.
+    ///
+    /// Boards store analyst layout, sticky notes, group frames, and manual `ANL`
+    /// connectors. Referenced entities, findings, and sources keep their stored
+    /// provenance. `--max-tlp` redacts above-ceiling titles and notes on the backend.
+    Board {
+        #[command(subcommand)]
+        command: BoardCommand,
     },
     /// Cross-case entity pivot: lookup a value or find overlaps across investigations.
     Pivot {
@@ -1261,6 +1271,141 @@ pub enum SchemaCommand {
 }
 
 #[derive(Debug, Subcommand)]
+pub enum BoardCommand {
+    /// Create a board on a case.
+    Create {
+        /// Investigation name, UUID, or unique UUID prefix.
+        #[arg(long = "case")]
+        case: String,
+        /// Board title.
+        #[arg(long)]
+        title: String,
+        /// Optional description.
+        #[arg(long)]
+        description: Option<String>,
+        /// Board TLP (`tlp-green`, `TLP:AMBER`, …). Defaults to unmarked.
+        #[arg(long, alias = "marking")]
+        tlp: Option<String>,
+    },
+    /// List boards on a case.
+    List {
+        /// Investigation name, UUID, or unique UUID prefix.
+        #[arg(long = "case")]
+        case: String,
+        /// Machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Show a hydrated board.
+    Show {
+        /// Board UUID.
+        board_id: String,
+        /// Strip nodes above this TLP ceiling (`tlp-green`, `TLP:AMBER`, …).
+        #[arg(long = "max-tlp", alias = "max-marking")]
+        max_tlp: Option<String>,
+        /// Machine-readable JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Place an entity, finding, source, note, or group on a board.
+    AddNode {
+        /// Board UUID.
+        board_id: String,
+        /// `entity`, `finding`, `source`, `note`, or `group`.
+        #[arg(long)]
+        kind: String,
+        /// Entity UUID, `E-n`, or exact value.
+        #[arg(long)]
+        entity: Option<String>,
+        /// Finding UUID or `F-n`.
+        #[arg(long)]
+        finding: Option<String>,
+        /// Source UUID or `S-n`.
+        #[arg(long)]
+        source: Option<String>,
+        /// Sticky-note title or group label.
+        #[arg(long)]
+        title: Option<String>,
+        /// Sticky-note body.
+        #[arg(long)]
+        body: Option<String>,
+        /// Group-frame width.
+        #[arg(long)]
+        width: Option<f64>,
+        /// Group-frame height.
+        #[arg(long)]
+        height: Option<f64>,
+        /// Group-frame colour (`#RRGGBB`).
+        #[arg(long)]
+        color: Option<String>,
+        /// Canvas x coordinate.
+        #[arg(long)]
+        x: f64,
+        /// Canvas y coordinate.
+        #[arg(long)]
+        y: f64,
+        /// Pin the node so layouts leave it in place.
+        #[arg(long)]
+        pinned: bool,
+        /// Existing group-frame node UUID on the same board.
+        #[arg(long)]
+        group: Option<String>,
+    },
+    /// Move a node to a new canvas position.
+    MoveNode {
+        /// Board UUID.
+        board_id: String,
+        /// Node UUID.
+        node_id: String,
+        /// Canvas x coordinate.
+        #[arg(long)]
+        x: f64,
+        /// Canvas y coordinate.
+        #[arg(long)]
+        y: f64,
+    },
+    /// Draw a manual analytical connector between two nodes.
+    Connect {
+        /// Board UUID.
+        board_id: String,
+        /// Source node UUID.
+        #[arg(long = "from")]
+        from: String,
+        /// Target node UUID.
+        #[arg(long = "to")]
+        to: String,
+        /// Connector label.
+        #[arg(long)]
+        label: String,
+        /// `solid`, `dashed`, `contradicts`, or `supports`.
+        #[arg(long, default_value = "solid")]
+        style: String,
+        /// Optional confidence `0..=100`.
+        #[arg(long)]
+        confidence: Option<u8>,
+    },
+    /// Export a board as JSON or SVG.
+    Export {
+        /// Board UUID.
+        board_id: String,
+        /// `json` or `svg`.
+        #[arg(long)]
+        format: String,
+        /// Strip nodes above this TLP ceiling.
+        #[arg(long = "max-tlp", alias = "max-marking")]
+        max_tlp: Option<String>,
+        /// Write to this path. Defaults to stdout.
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
+    /// Delete a board and its nodes / connectors.
+    Delete {
+        /// Board UUID.
+        board_id: String,
+    },
+}
+
+#[derive(Debug, Subcommand)]
 pub enum PivotCommand {
     /// Find every visible occurrence of a value across investigations.
     Lookup {
@@ -1641,6 +1786,7 @@ pub async fn run_with(mut cli: Cli) -> Result<()> {
         ),
         Some(Command::View { ref command }) => view_command(&cli, command),
         Some(Command::Schema { ref command }) => schema_command(&cli, command),
+        Some(Command::Board { ref command }) => board_command(&cli, command),
         Some(Command::Pivot { ref command }) => pivot_command(&cli, command),
         Some(Command::Diff {
             ref investigation,
@@ -4647,6 +4793,371 @@ fn view_delete_command(cli: &Cli, name: &str, case: Option<&str>) -> Result<()> 
         return print_json(&view);
     }
     println!("deleted view {}", view.name);
+    Ok(())
+}
+
+fn board_command(cli: &Cli, command: &BoardCommand) -> Result<()> {
+    match command {
+        BoardCommand::Create {
+            case,
+            title,
+            description,
+            tlp,
+        } => board_create_command(cli, case, title, description.as_deref(), tlp.as_deref()),
+        BoardCommand::List { case, json } => board_list_command(cli, case, *json || cli.json),
+        BoardCommand::Show {
+            board_id,
+            max_tlp,
+            json,
+        } => board_show_command(cli, board_id, max_tlp.as_deref(), *json || cli.json),
+        BoardCommand::AddNode {
+            board_id,
+            kind,
+            entity,
+            finding,
+            source,
+            title,
+            body,
+            width,
+            height,
+            color,
+            x,
+            y,
+            pinned,
+            group,
+        } => board_add_node_command(
+            cli,
+            board_id,
+            kind,
+            entity.as_deref(),
+            finding.as_deref(),
+            source.as_deref(),
+            title.as_deref(),
+            body.as_deref(),
+            *width,
+            *height,
+            color.as_deref(),
+            *x,
+            *y,
+            *pinned,
+            group.as_deref(),
+        ),
+        BoardCommand::MoveNode {
+            board_id,
+            node_id,
+            x,
+            y,
+        } => board_move_node_command(cli, board_id, node_id, *x, *y),
+        BoardCommand::Connect {
+            board_id,
+            from,
+            to,
+            label,
+            style,
+            confidence,
+        } => board_connect_command(cli, board_id, from, to, label, style, *confidence),
+        BoardCommand::Export {
+            board_id,
+            format,
+            max_tlp,
+            output,
+        } => board_export_command(cli, board_id, format, max_tlp.as_deref(), output.as_deref()),
+        BoardCommand::Delete { board_id } => board_delete_command(cli, board_id),
+    }
+}
+
+fn parse_board_uuid(value: &str, label: &str) -> Result<Uuid> {
+    Uuid::parse_str(value.trim()).map_err(|_| user_err(format!("{label} must be a UUID")))
+}
+
+fn parse_board_tlp(value: Option<&str>) -> Result<Marking> {
+    match value {
+        None => Ok(Marking::Unmarked),
+        Some(raw) => Marking::parse(raw).map_err(user_err),
+    }
+}
+
+fn resolve_board_entity(workspace: &Workspace, reference: &str) -> Result<Uuid> {
+    if let Ok(parsed) = reference.parse::<crate::model::ShortRef>()
+        && parsed.kind == RefKind::Entity
+        && let Some(id) = workspace.resolve_ref(parsed)
+    {
+        return Ok(id);
+    }
+    if let Ok(id) = Uuid::parse_str(reference)
+        && workspace.entity(id).is_some()
+    {
+        return Ok(id);
+    }
+    let matches: Vec<Uuid> = workspace
+        .data
+        .entities
+        .iter()
+        .filter(|entity| entity.value.eq_ignore_ascii_case(reference.trim()))
+        .map(|entity| entity.id)
+        .collect();
+    match matches.as_slice() {
+        [id] => Ok(*id),
+        [] => Err(user_err(format!(
+            "unknown entity {reference:?}; use E-n, a UUID, or an exact value"
+        ))),
+        _ => Err(user_err(format!(
+            "entity value {reference:?} matches several records; use E-n or a UUID"
+        ))),
+    }
+}
+
+fn board_create_command(
+    cli: &Cli,
+    case: &str,
+    title: &str,
+    description: Option<&str>,
+    tlp: Option<&str>,
+) -> Result<()> {
+    let mut runtime = Runtime::load(cli)?;
+    let investigation = runtime.store.require_investigation(case)?;
+    let board = runtime.store.create_board(NewBoard {
+        investigation_id: investigation.id,
+        title: title.to_string(),
+        description: description.unwrap_or("").to_string(),
+        marking: parse_board_tlp(tlp)?,
+        viewport: BoardViewport::default(),
+    })?;
+    if cli.json {
+        return print_json(&board);
+    }
+    println!("Created board {} ({})", board.title, board.id);
+    Ok(())
+}
+
+fn board_list_command(cli: &Cli, case: &str, json: bool) -> Result<()> {
+    let runtime = Runtime::load(cli)?;
+    let investigation = runtime.store.require_investigation(case)?;
+    let boards = runtime.store.list_boards(investigation.id)?;
+    if json {
+        return print_json(&boards);
+    }
+    if boards.is_empty() {
+        println!("No boards on {}.", investigation.name);
+        return Ok(());
+    }
+    for board in boards {
+        println!(
+            "{}  {}  {}  nodes-ready",
+            board.id, board.marking, board.title
+        );
+    }
+    Ok(())
+}
+
+fn board_show_command(cli: &Cli, board_id: &str, max_tlp: Option<&str>, json: bool) -> Result<()> {
+    let runtime = Runtime::load(cli)?;
+    let board_id = parse_board_uuid(board_id, "board id")?;
+    let ceiling = parse_max_marking(max_tlp)?;
+    let snapshot = runtime.store.board_snapshot(board_id, ceiling)?;
+    if json {
+        return print_json(&snapshot);
+    }
+    println!(
+        "{}  {}  {}",
+        snapshot.board.id, snapshot.board.marking, snapshot.board.title
+    );
+    if !snapshot.board.description.is_empty() {
+        println!("{}", snapshot.board.description);
+    }
+    println!(
+        "nodes={}  connectors={}  redacted={}",
+        snapshot.nodes.len(),
+        snapshot.connectors.len(),
+        snapshot.redacted_node_count
+    );
+    for row in &snapshot.nodes {
+        println!(
+            "  {}  {}  ({}, {})  {}  {}",
+            row.node.id,
+            row.node.kind.type_key(),
+            row.node.x,
+            row.node.y,
+            row.node.provenance.badge(),
+            row.title
+        );
+    }
+    for row in &snapshot.connectors {
+        println!(
+            "  {}  {} -> {}  {}  {}",
+            row.connector.id,
+            row.connector.from_node_id,
+            row.connector.to_node_id,
+            row.connector.style,
+            row.connector.label
+        );
+    }
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn board_add_node_command(
+    cli: &Cli,
+    board_id: &str,
+    kind: &str,
+    entity: Option<&str>,
+    finding: Option<&str>,
+    source: Option<&str>,
+    title: Option<&str>,
+    body: Option<&str>,
+    width: Option<f64>,
+    height: Option<f64>,
+    color: Option<&str>,
+    x: f64,
+    y: f64,
+    pinned: bool,
+    group: Option<&str>,
+) -> Result<()> {
+    let mut runtime = Runtime::load(cli)?;
+    let board_id = parse_board_uuid(board_id, "board id")?;
+    let board = runtime.store.require_board(board_id)?;
+    let data = runtime.store.load_investigation(board.investigation_id)?;
+    let workspace = Workspace::new(data);
+    let kind_key = parse_board_node_kind_key(kind).map_err(user_err)?;
+    let node_kind = match kind_key {
+        "entity" => {
+            let reference = entity.ok_or_else(|| user_err("pass --entity for an entity node"))?;
+            BoardNodeKind::Entity {
+                entity_id: resolve_board_entity(&workspace, reference)?,
+            }
+        }
+        "finding" => {
+            let reference = finding.ok_or_else(|| user_err("pass --finding for a finding node"))?;
+            BoardNodeKind::Finding {
+                finding_id: resolve_kind_ref(&workspace, reference, RefKind::Finding)?,
+            }
+        }
+        "source" => {
+            let reference = source.ok_or_else(|| user_err("pass --source for a source node"))?;
+            BoardNodeKind::Source {
+                source_id: resolve_kind_ref(&workspace, reference, RefKind::Source)?,
+            }
+        }
+        "sticky_note" => BoardNodeKind::StickyNote {
+            title: title.unwrap_or("").to_string(),
+            body: body.unwrap_or("").to_string(),
+        },
+        "group_frame" => BoardNodeKind::GroupFrame {
+            label: title.unwrap_or("").to_string(),
+            width: width.unwrap_or(240.0),
+            height: height.unwrap_or(160.0),
+            color: color.unwrap_or("").to_string(),
+        },
+        other => {
+            return Err(user_err(format!("unknown node kind {other:?}")));
+        }
+    };
+    let group_id = match group {
+        Some(raw) => Some(parse_board_uuid(raw, "group id")?),
+        None => None,
+    };
+    let node = runtime.store.add_board_node(NewBoardNode {
+        board_id,
+        kind: node_kind,
+        x,
+        y,
+        pinned,
+        group_id,
+    })?;
+    if cli.json {
+        return print_json(&node);
+    }
+    println!("Added {} node {}", node.kind.type_key(), node.id);
+    Ok(())
+}
+
+fn board_move_node_command(cli: &Cli, board_id: &str, node_id: &str, x: f64, y: f64) -> Result<()> {
+    let mut runtime = Runtime::load(cli)?;
+    let board_id = parse_board_uuid(board_id, "board id")?;
+    let node_id = parse_board_uuid(node_id, "node id")?;
+    let node = runtime.store.move_board_node(board_id, node_id, x, y)?;
+    if cli.json {
+        return print_json(&node);
+    }
+    println!("Moved node {} to ({}, {})", node.id, node.x, node.y);
+    Ok(())
+}
+
+fn board_connect_command(
+    cli: &Cli,
+    board_id: &str,
+    from: &str,
+    to: &str,
+    label: &str,
+    style: &str,
+    confidence: Option<u8>,
+) -> Result<()> {
+    let mut runtime = Runtime::load(cli)?;
+    let board_id = parse_board_uuid(board_id, "board id")?;
+    let from_node_id = parse_board_uuid(from, "--from")?;
+    let to_node_id = parse_board_uuid(to, "--to")?;
+    let style = BoardConnectorStyle::parse(style).map_err(user_err)?;
+    let connector = runtime.store.connect_board_nodes(NewBoardConnector {
+        board_id,
+        from_node_id,
+        to_node_id,
+        label: label.to_string(),
+        style,
+        confidence,
+    })?;
+    if cli.json {
+        return print_json(&connector);
+    }
+    println!(
+        "Connected {} -> {} ({})",
+        connector.from_node_id, connector.to_node_id, connector.id
+    );
+    Ok(())
+}
+
+fn board_export_command(
+    cli: &Cli,
+    board_id: &str,
+    format: &str,
+    max_tlp: Option<&str>,
+    output: Option<&std::path::Path>,
+) -> Result<()> {
+    let runtime = Runtime::load(cli)?;
+    let board_id = parse_board_uuid(board_id, "board id")?;
+    let ceiling = parse_max_marking(max_tlp)?;
+    let snapshot = runtime.store.board_snapshot(board_id, ceiling)?;
+    let payload = match format.trim().to_ascii_lowercase().as_str() {
+        "json" => snapshot.to_json().map_err(user_err)?,
+        "svg" => snapshot.to_svg(),
+        other => {
+            return Err(user_err(format!(
+                "unknown board export format {other:?}; use json or svg"
+            )));
+        }
+    };
+    match output {
+        Some(path) => {
+            std::fs::write(path, payload.as_bytes())
+                .wrap_err_with(|| format!("could not write {}", path.display()))?;
+            if !cli.json {
+                println!("Wrote {}", path.display());
+            }
+        }
+        None => print!("{payload}"),
+    }
+    Ok(())
+}
+
+fn board_delete_command(cli: &Cli, board_id: &str) -> Result<()> {
+    let mut runtime = Runtime::load(cli)?;
+    let board_id = parse_board_uuid(board_id, "board id")?;
+    if !runtime.store.delete_board(board_id)? {
+        return Err(user_err(format!("board {board_id} does not exist")));
+    }
+    if cli.json {
+        return print_json(&serde_json::json!({ "deleted": board_id }));
+    }
+    println!("Deleted board {board_id}");
     Ok(())
 }
 
@@ -7697,6 +8208,45 @@ mod tests {
             }) => assert!(allow_non_loopback),
             other => panic!("expected serve {other:?}"),
         }
+    }
+
+    #[test]
+    fn parses_board_create_and_export() {
+        let create = Cli::try_parse_from([
+            "bastion",
+            "board",
+            "create",
+            "--case",
+            "Case",
+            "--title",
+            "Chart",
+            "--tlp",
+            "tlp:green",
+        ])
+        .expect("board create");
+        assert!(matches!(
+            create.command,
+            Some(Command::Board {
+                command: BoardCommand::Create { .. }
+            })
+        ));
+        let export = Cli::try_parse_from([
+            "bastion",
+            "board",
+            "export",
+            "11111111-1111-4111-8111-111111111111",
+            "--format",
+            "svg",
+            "--max-tlp",
+            "tlp:amber",
+        ])
+        .expect("board export");
+        assert!(matches!(
+            export.command,
+            Some(Command::Board {
+                command: BoardCommand::Export { .. }
+            })
+        ));
     }
 
     #[test]

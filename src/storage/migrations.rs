@@ -80,6 +80,11 @@ pub const MIGRATIONS: &[(i64, &str, &str)] = &[
         "immutable entity merge ledger for transactional safe unmerge",
         V17,
     ),
+    (
+        18,
+        "persistent investigation boards, nodes, and analytical connectors",
+        V18,
+    ),
 ];
 
 const V1: &str = r#"
@@ -949,6 +954,53 @@ CREATE INDEX entity_merges_kept ON entity_merges (investigation_id, kept_entity_
 CREATE INDEX entity_merges_absorbed ON entity_merges (investigation_id, absorbed_entity_id);
 "#;
 
+/// Persistent investigation boards / link charts. Local workbench tables (not archived).
+/// Forward-only: do not edit.
+const V18: &str = r#"
+CREATE TABLE investigation_boards (
+    id TEXT PRIMARY KEY,
+    investigation_id TEXT NOT NULL REFERENCES investigations (id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    marking TEXT NOT NULL DEFAULT 'unmarked',
+    viewport_x REAL NOT NULL DEFAULT 0,
+    viewport_y REAL NOT NULL DEFAULT 0,
+    viewport_zoom REAL NOT NULL DEFAULT 1 CHECK (viewport_zoom > 0),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX investigation_boards_case ON investigation_boards (investigation_id);
+CREATE TABLE board_nodes (
+    id TEXT PRIMARY KEY,
+    board_id TEXT NOT NULL REFERENCES investigation_boards (id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    ref_id TEXT,
+    title TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL DEFAULT '',
+    width REAL,
+    height REAL,
+    color TEXT,
+    x REAL NOT NULL,
+    y REAL NOT NULL,
+    pinned INTEGER NOT NULL DEFAULT 0,
+    group_id TEXT,
+    provenance TEXT NOT NULL
+);
+CREATE INDEX board_nodes_board ON board_nodes (board_id);
+CREATE TABLE board_connectors (
+    id TEXT PRIMARY KEY,
+    board_id TEXT NOT NULL REFERENCES investigation_boards (id) ON DELETE CASCADE,
+    from_node_id TEXT NOT NULL REFERENCES board_nodes (id) ON DELETE CASCADE,
+    to_node_id TEXT NOT NULL REFERENCES board_nodes (id) ON DELETE CASCADE,
+    label TEXT NOT NULL DEFAULT '',
+    style TEXT NOT NULL,
+    provenance TEXT NOT NULL,
+    confidence INTEGER CHECK (confidence IS NULL OR (confidence >= 0 AND confidence <= 100)),
+    CHECK (from_node_id != to_node_id)
+);
+CREATE INDEX board_connectors_board ON board_connectors (board_id);
+"#;
+
 /// Applies all pending migrations inside individual transactions. Returns the number applied.
 pub fn migrate(connection: &mut Connection) -> rusqlite::Result<usize> {
     connection.execute_batch(
@@ -1135,7 +1187,7 @@ mod tests {
             .expect("v1 finding");
         assert_eq!(current_version(&connection).expect("v1 version"), 1);
         let applied = migrate(&mut connection).expect("applies later versions");
-        assert_eq!(applied, 16);
+        assert_eq!(applied, 17);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -1183,7 +1235,7 @@ mod tests {
         assert_eq!(count, 1);
         let down: i64 = connection
             .query_row(
-                "SELECT COUNT(*) FROM schema_migrations WHERE version > 17",
+                "SELECT COUNT(*) FROM schema_migrations WHERE version > 18",
                 [],
                 |row| row.get(0),
             )
@@ -1243,7 +1295,7 @@ mod tests {
             .expect("entity");
         assert_eq!(current_version(&connection).expect("v2 version"), 2);
         let applied = migrate(&mut connection).expect("applies v3+");
-        assert_eq!(applied, 15);
+        assert_eq!(applied, 16);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -1308,7 +1360,7 @@ mod tests {
             .expect("entity");
         assert_eq!(current_version(&connection).expect("v3 version"), 3);
         let applied = migrate(&mut connection).expect("applies v4+");
-        assert_eq!(applied, 14);
+        assert_eq!(applied, 15);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -1324,7 +1376,7 @@ mod tests {
         assert_eq!(entity_value, "example.com");
         let down: i64 = connection
             .query_row(
-                "SELECT COUNT(*) FROM schema_migrations WHERE version > 17",
+                "SELECT COUNT(*) FROM schema_migrations WHERE version > 18",
                 [],
                 |row| row.get(0),
             )
@@ -1370,7 +1422,7 @@ mod tests {
             .expect("entity");
         assert_eq!(current_version(&connection).expect("v4 version"), 4);
         let applied = migrate(&mut connection).expect("applies v5+");
-        assert_eq!(applied, 13);
+        assert_eq!(applied, 14);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -1390,7 +1442,7 @@ mod tests {
         assert_eq!(count, 0);
         let down: i64 = connection
             .query_row(
-                "SELECT COUNT(*) FROM schema_migrations WHERE version > 17",
+                "SELECT COUNT(*) FROM schema_migrations WHERE version > 18",
                 [],
                 |row| row.get(0),
             )
@@ -1430,7 +1482,7 @@ mod tests {
             .expect("investigation");
         assert_eq!(current_version(&connection).expect("v5 version"), 5);
         let applied = migrate(&mut connection).expect("applies v6+");
-        assert_eq!(applied, 12);
+        assert_eq!(applied, 13);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -1498,7 +1550,7 @@ mod tests {
             .expect("entity");
         assert_eq!(current_version(&connection).expect("v6 version"), 6);
         let applied = migrate(&mut connection).expect("applies v7+");
-        assert_eq!(applied, 11);
+        assert_eq!(applied, 12);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -1606,7 +1658,7 @@ mod tests {
             .expect("event");
         assert_eq!(current_version(&connection).expect("v7 version"), 7);
         let applied = migrate(&mut connection).expect("applies v8+");
-        assert_eq!(applied, 10);
+        assert_eq!(applied, 11);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -1688,7 +1740,7 @@ mod tests {
             .expect("entity source");
         assert_eq!(current_version(&connection).expect("v8 version"), 8);
         let applied = migrate(&mut connection).expect("applies v9+");
-        assert_eq!(applied, 9);
+        assert_eq!(applied, 10);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -1771,7 +1823,7 @@ mod tests {
             )
             .expect("audit 2");
         let applied = migrate(&mut connection).expect("applies v10+");
-        assert_eq!(applied, 8);
+        assert_eq!(applied, 9);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -1868,7 +1920,7 @@ mod tests {
         }
         assert_eq!(current_version(&connection).expect("v10"), 10);
         let applied = migrate(&mut connection).expect("applies later versions");
-        assert_eq!(applied, 7);
+        assert_eq!(applied, 8);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -1941,7 +1993,7 @@ mod tests {
         }
         assert_eq!(current_version(&connection).expect("v11"), 11);
         let applied = migrate(&mut connection).expect("applies v12+");
-        assert_eq!(applied, 6);
+        assert_eq!(applied, 7);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -2004,7 +2056,7 @@ mod tests {
         }
         assert_eq!(current_version(&connection).expect("v12"), 12);
         let applied = migrate(&mut connection).expect("applies v13+");
-        assert_eq!(applied, 5);
+        assert_eq!(applied, 6);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -2054,7 +2106,7 @@ mod tests {
         }
         assert_eq!(current_version(&connection).expect("v13"), 13);
         let applied = migrate(&mut connection).expect("applies v14+");
-        assert_eq!(applied, 4);
+        assert_eq!(applied, 5);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -2129,7 +2181,7 @@ mod tests {
         }
         assert_eq!(current_version(&connection).expect("v14"), 14);
         let applied = migrate(&mut connection).expect("applies v15");
-        assert_eq!(applied, 3);
+        assert_eq!(applied, 4);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -2195,7 +2247,7 @@ mod tests {
         }
         assert_eq!(current_version(&connection).expect("v15"), 15);
         let applied = migrate(&mut connection).expect("applies v16");
-        assert_eq!(applied, 2);
+        assert_eq!(applied, 3);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -2314,7 +2366,7 @@ mod tests {
             .expect("seed entity");
         assert_eq!(current_version(&connection).expect("v16"), 16);
         let applied = migrate(&mut connection).expect("applies v17");
-        assert_eq!(applied, 1);
+        assert_eq!(applied, 2);
         assert_eq!(
             current_version(&connection).expect("latest"),
             latest_version()
@@ -2371,5 +2423,127 @@ mod tests {
             .query_row("SELECT COUNT(*) FROM entities", [], |row| row.get(0))
             .expect("entities");
         assert_eq!(preserved, 1, "V16→V17 must preserve existing entity rows");
+    }
+
+    #[test]
+    fn v18_adds_investigation_boards_from_existing_v17() {
+        let mut connection = Connection::open_in_memory().expect("in-memory db");
+        connection
+            .execute_batch(
+                "CREATE TABLE schema_migrations (
+                    version INTEGER PRIMARY KEY,
+                    description TEXT NOT NULL,
+                    applied_at TEXT NOT NULL
+                );",
+            )
+            .expect("migrations table");
+        for (version, description, sql) in &MIGRATIONS[..17] {
+            connection.execute_batch(sql).expect("migration sql");
+            if *version == 10 {
+                connection
+                    .execute_batch(V10_AUDIT_TRIGGERS)
+                    .expect("v10 triggers");
+            }
+            connection
+                .execute(
+                    "INSERT INTO schema_migrations (version, description, applied_at) VALUES (?1, ?2, ?3)",
+                    params![version, description, now().to_rfc3339()],
+                )
+                .expect("record");
+        }
+        let stamp = now().to_rfc3339();
+        connection
+            .execute(
+                "INSERT INTO investigations (id, name, description, tags, marking, created_at, updated_at)
+                 VALUES ('11111111-1111-4111-8111-111111111111', 'V18 Case', '', '[]', 'unmarked', ?1, ?1)",
+                params![stamp],
+            )
+            .expect("seed investigation");
+        connection
+            .execute(
+                "INSERT INTO entities (
+                    id, investigation_id, seq, kind, value, label, notes, provenance, fields, created_at, updated_at
+                 ) VALUES (
+                    '22222222-2222-4222-8222-222222222222',
+                    '11111111-1111-4111-8111-111111111111',
+                    1, 'domain', 'example.com', '', '', 'collected', '[]', ?1, ?1
+                 )",
+                params![stamp],
+            )
+            .expect("seed entity");
+        assert_eq!(current_version(&connection).expect("v17"), 17);
+        let applied = migrate(&mut connection).expect("applies v18");
+        assert_eq!(applied, 1);
+        assert_eq!(
+            current_version(&connection).expect("latest"),
+            latest_version()
+        );
+        assert_eq!(latest_version(), 18);
+        assert_eq!(migrate(&mut connection).expect("idempotent"), 0);
+        for table in ["investigation_boards", "board_nodes", "board_connectors"] {
+            let count: i64 = connection
+                .query_row(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?1",
+                    params![table],
+                    |row| row.get(0),
+                )
+                .expect("table");
+            assert_eq!(count, 1, "{table}");
+        }
+        let boards_sql: String = connection
+            .query_row(
+                "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'investigation_boards'",
+                [],
+                |row| row.get(0),
+            )
+            .expect("boards sql");
+        assert!(
+            boards_sql
+                .to_ascii_uppercase()
+                .contains("REFERENCES INVESTIGATIONS"),
+            "V18 boards must FK to investigations: {boards_sql}"
+        );
+        assert!(
+            boards_sql
+                .to_ascii_uppercase()
+                .contains("ON DELETE CASCADE"),
+            "V18 boards must cascade deletes: {boards_sql}"
+        );
+        for table in ["board_nodes", "board_connectors"] {
+            let sql: String = connection
+                .query_row(
+                    "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?1",
+                    params![table],
+                    |row| row.get(0),
+                )
+                .expect("table sql");
+            assert!(
+                sql.to_ascii_uppercase()
+                    .contains("REFERENCES INVESTIGATION_BOARDS"),
+                "V18 {table} must FK to investigation_boards: {sql}"
+            );
+            assert!(
+                sql.to_ascii_uppercase().contains("ON DELETE CASCADE"),
+                "V18 {table} must cascade deletes: {sql}"
+            );
+        }
+        for (table, index) in [
+            ("investigation_boards", "investigation_boards_case"),
+            ("board_nodes", "board_nodes_board"),
+            ("board_connectors", "board_connectors_board"),
+        ] {
+            let count: i64 = connection
+                .query_row(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name = ?1",
+                    params![index],
+                    |row| row.get(0),
+                )
+                .expect("index");
+            assert_eq!(count, 1, "{table} index {index}");
+        }
+        let preserved: i64 = connection
+            .query_row("SELECT COUNT(*) FROM entities", [], |row| row.get(0))
+            .expect("entities");
+        assert_eq!(preserved, 1, "V17→V18 must preserve existing entity rows");
     }
 }

@@ -10,7 +10,7 @@ The `os-int` binary remains a compatibility alias. The library crate stays `os_i
 
 ### Ontology and provenance
 
-- SQLite schema **V17** (immutable `entity_merges` ledger for transactional unmerge).
+- SQLite schema **V18** (persistent investigation boards / link charts; V17 remains the immutable `entity_merges` ledger).
 - Provenance on every record: `collected`, `external`, `analyst`, `analytical`, `agent`, rendered as **`COL` / `EXT` / `ANL` / `AI`**. Analytical derivations and AI inference are never relabelled as collected fact.
 - NATO Admiralty reliability/credibility grades **`A1`–`F6`** on sources, findings, and assertions.
 - Bi-temporal modelling: valid time (`as_of`) and transaction time (`known_at`).
