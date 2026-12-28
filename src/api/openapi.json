@@ -177,7 +177,7 @@
     "/v1/cases/studio": {
       "get": {
         "summary": "Case Portfolio, Archive Interop & Diagnostics Studio",
-        "description": "System doctor (schema 17, Format 5, FTS5 health, audit-chain integrity, locked safety posture) plus deterministically sorted portfolio rows. Optional max_marking omits above-ceiling cases and redacts counts. Invalid marking → 400. No schema or Format 5 bump.",
+        "description": "System doctor (schema 18, Format 5, FTS5 health, audit-chain integrity, locked safety posture) plus deterministically sorted portfolio rows. Optional max_marking omits above-ceiling cases and redacts counts. Invalid marking → 400. No schema or Format 5 bump.",
         "parameters": [
           { "name": "max_marking", "in": "query", "required": false, "schema": { "type": "string" } }
         ],

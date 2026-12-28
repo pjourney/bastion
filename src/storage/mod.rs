@@ -9,6 +9,7 @@ mod apply;
 mod assertion_conflicts;
 mod assertions;
 mod audit;
+mod board;
 mod bulk_triage;
 mod collaboration;
 mod delta;
@@ -36,6 +37,7 @@ use uuid::Uuid;
 
 pub use apply::{ApplyContext, ApplySummary};
 pub use assertion_conflicts::candidate_from_assertion as candidate_from_assertion_conflict;
+pub use board::{NewBoard, NewBoardConnector, NewBoardNode};
 pub use evidence::{NewFinding, NewSourceRecord};
 pub use hypotheses::LinkHypothesisEvidence;
 pub use pages::NewPage;

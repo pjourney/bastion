@@ -19,6 +19,7 @@ pub mod audit_studio;
 pub mod batch;
 pub mod blindspot_analysis;
 pub mod blueprints;
+pub mod board;
 pub mod bulk_triage;
 pub mod case_archive_studio;
 pub mod case_compare;
@@ -163,6 +164,17 @@ pub use blueprints::{
     canonical_blueprint_slug, curated_blueprints, enforce_blueprint_payload_cap,
     is_passive_builtin_collector, merge_blueprint_schema, plan_blueprint_apply, snapshot_from_data,
     validate_blueprint_apply_request, validate_curated_blueprints,
+};
+pub use board::{
+    BoardConnector, BoardConnectorStyle, BoardEntitySummary, BoardError, BoardFindingSummary,
+    BoardNode, BoardNodeKind, BoardSnapshot, BoardSnapshotConnector, BoardSnapshotNode,
+    BoardSourceSummary, BoardViewport, DEFAULT_BOARD_ZOOM, DEFAULT_GROUP_COLOR, InvestigationBoard,
+    MAX_BOARD_BODY_CHARS, MAX_BOARD_LABEL_CHARS, MAX_CONNECTOR_LABEL_CHARS, REDACTED_BOARD_TEXT,
+    board_snapshot_json_for_leak_check, escape_xml as escape_board_xml, hydrate_board_snapshot,
+    normalize_group_color, parse_board_node_kind_key, provenance_for_node_kind,
+    validate_confidence, validate_connector_endpoints, validate_connector_membership,
+    validate_finite_coord, validate_group_reference, validate_label, validate_node_kind,
+    validate_positive_size, validate_positive_zoom,
 };
 pub use bulk_triage::{
     BulkTriageCounts, BulkTriageError, BulkTriageFieldDiff, BulkTriageItemDiff, BulkTriageMutation,
