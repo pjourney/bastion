@@ -38,6 +38,7 @@ import { AssertionConflictsStudio } from "../assertionConflicts";
 import { ReleaseReadinessStudio } from "../releaseReadiness";
 import { RedactionDiffStudio } from "../redactionDiff";
 import { PcapStudio } from "../pcap";
+import { YaraStudio } from "../yara";
 import { CaseCompareStudio } from "../caseCompare";
 import { GlobalSearchStudio } from "../globalSearch";
 import { AchSensitivityStudio } from "../achSensitivity";
@@ -641,6 +642,9 @@ export function StudioCanvas(props: StudioCanvasProps) {
       )}
       {investigation && view === "pcap" && (
         <PcapStudio client={client} caseId={investigation.id} caseMarking={caseMarking} />
+      )}
+      {investigation && view === "yara" && (
+        <YaraStudio client={client} caseId={investigation.id} caseMarking={caseMarking} />
       )}
       {investigation && view === "achSensitivity" && (
         <AchSensitivityStudio

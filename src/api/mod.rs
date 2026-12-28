@@ -48,45 +48,48 @@ use crate::model::{
     LinkPredictRankBy, MAX_BUCKET_SECS, MAX_CUSTODY_VERIFY_BYTES, MAX_INGEST_PAYLOAD_BYTES,
     MAX_MIN_COMMON_NEIGHBORS, MAX_NOTEBOOK_PAYLOAD_BYTES, MAX_PCAP_BYTES, MAX_PCAP_HTTP_BODY_BYTES,
     MAX_PREDICT_LIMIT, MAX_STIX_BUNDLE_BYTES, MAX_TZ_OFFSET_MINUTES,
-    MAX_VISUAL_QUERY_PAYLOAD_BYTES, MAX_WINDOW_SECS, MIN_PREDICT_LIMIT, MIN_TZ_OFFSET_MINUTES,
-    Marking, MotifsOptions, NotebookDocumentInput, NotebookExportView, NotebookPreviewView,
-    ObjectExplorerView, OntologyHealthView, OntologySchema, OntologySchemaPage,
-    OntologySchemaSaveResult, PathfindingRequest, PathfindingView, PatternOfLifeOptions,
-    PcapAnalysisReport, PcapPromoteSelection, PlaybookCatalog, PlaybookCollectionHistory,
-    PlaybookPlanOptions, PlaybookPlanReport, PlaybookRunReport, Proposal, ProposalStatus,
-    ProposalStudioKind, ProposalStudioOptions, ProposalStudioStatusFilter, Provenance,
-    RedactionDiffRequest, RedactionDiffView, Relationship, RelationshipStudioRequest,
-    RelationshipStudioView, ReleaseExportView, ReleasePreviewView, ReleaseReadinessRequest,
-    ReleaseReadinessView, ResolutionRejection, ResolutionStudioOptions, ResolutionStudioView,
-    SavedView, SchemaConformanceReport, SchemaValidationOptions, SidecarManifestValidationReport,
-    SignatureVerifyView, SnapshotDelta, SnapshotDeltaOptions, StixImportCommitReport,
-    StixImportPreviewReport, StixPreviewOptions, StixPreviewReport, StructuredIngestFormat,
-    StructuredIngestOptions, TemporalAnomalyRequest, TemporalAnomalyView, TemporalAxis,
-    TemporalQuery, TemporalReplayRequest, TemporalReplayView, TimelineOrder, Timestamp,
-    ViewsStudioOptions, ViewsStudioPreview, ViewsStudioView, VisualQueryRequest,
+    MAX_VISUAL_QUERY_PAYLOAD_BYTES, MAX_WINDOW_SECS, MAX_YARA_BYTES, MAX_YARA_HTTP_BODY_BYTES,
+    MIN_PREDICT_LIMIT, MIN_TZ_OFFSET_MINUTES, Marking, MotifsOptions, NotebookDocumentInput,
+    NotebookExportView, NotebookPreviewView, ObjectExplorerView, OntologyHealthView,
+    OntologySchema, OntologySchemaPage, OntologySchemaSaveResult, PathfindingRequest,
+    PathfindingView, PatternOfLifeOptions, PcapAnalysisReport, PcapPromoteSelection,
+    PlaybookCatalog, PlaybookCollectionHistory, PlaybookPlanOptions, PlaybookPlanReport,
+    PlaybookRunReport, Proposal, ProposalStatus, ProposalStudioKind, ProposalStudioOptions,
+    ProposalStudioStatusFilter, Provenance, RedactionDiffRequest, RedactionDiffView, Relationship,
+    RelationshipStudioRequest, RelationshipStudioView, ReleaseExportView, ReleasePreviewView,
+    ReleaseReadinessRequest, ReleaseReadinessView, ResolutionRejection, ResolutionStudioOptions,
+    ResolutionStudioView, SavedView, SchemaConformanceReport, SchemaValidationOptions,
+    SidecarManifestValidationReport, SignatureVerifyView, SnapshotDelta, SnapshotDeltaOptions,
+    StixImportCommitReport, StixImportPreviewReport, StixPreviewOptions, StixPreviewReport,
+    StructuredIngestFormat, StructuredIngestOptions, TemporalAnomalyRequest, TemporalAnomalyView,
+    TemporalAxis, TemporalQuery, TemporalReplayRequest, TemporalReplayView, TimelineOrder,
+    Timestamp, ViewsStudioOptions, ViewsStudioPreview, ViewsStudioView, VisualQueryRequest,
     VisualQueryResultView, WatchCondition, WatchEvaluationReport, WatchRule, WatchSeverity,
     WorkbenchAxis, WorkbenchLayoutsOptions, WorkbenchLayoutsView, WorkbenchRedactionSummary,
-    Workspace, ach_matrix, analyze_corroboration_as_of, analyze_pcap, build_ingest_batch,
-    build_redaction_diff, build_stix_import_batch, build_stix_preview, bundle_payload_text,
-    decode_pcap_base64, enforce_ach_simulate_payload_cap, enforce_assertion_conflict_payload_cap,
-    enforce_blueprint_payload_cap, enforce_bulk_triage_payload_cap, enforce_compare_payload_cap,
-    enforce_notebook_payload_cap, enforce_pathfinding_payload_cap, lock_stix_import_provenance,
-    materialize_geo_studio_as_of, parse_audit_studio_limit, parse_collector_studio_kind,
+    Workspace, YaraBuiltinPack, YaraIoc, YaraPromoteSelection, YaraScanReport, ach_matrix,
+    analyze_corroboration_as_of, analyze_pcap, build_ingest_batch, build_redaction_diff,
+    build_stix_import_batch, build_stix_preview, builtin_pack, bundle_payload_text,
+    decode_pcap_base64, decode_yara_base64, enforce_ach_simulate_payload_cap,
+    enforce_assertion_conflict_payload_cap, enforce_blueprint_payload_cap,
+    enforce_bulk_triage_payload_cap, enforce_compare_payload_cap, enforce_notebook_payload_cap,
+    enforce_pathfinding_payload_cap, lock_stix_import_provenance, materialize_geo_studio_as_of,
+    merge_rule_sources, parse_audit_studio_limit, parse_collector_studio_kind,
     parse_geo_studio_radius_km, parse_ingest_provenance, parse_min_confidence,
     parse_provenance_csv, parse_resolution_studio_entity_kind, parse_resolution_studio_min_score,
     parse_timeline_limit, parse_tracks_csv, parse_views_studio_kind, parse_workbench_hops,
     parse_workbench_kinds, parse_workbench_path_pair, parse_workbench_predicates,
     parse_workbench_provenances, plan_stix_import, plan_structured_ingest,
-    promote_pcap_iocs_to_case, redact_investigation, sample_pcap_bytes, snapshot_as_of,
-    validate_ach_sensitivity_spec, validate_ach_simulate_request,
-    validate_assertion_conflict_resolve_request, validate_assertion_conflict_studio_spec,
-    validate_blindspot_studio_spec, validate_blueprint_apply_request, validate_bulk_triage_request,
-    validate_case_compare_spec, validate_compare_spec, validate_ego_network_spec,
-    validate_evidence_vault_spec, validate_health_studio_spec,
-    validate_identifier_correlation_spec, validate_investigation_schema, validate_pathfinding_spec,
-    validate_redaction_diff_request, validate_relationship_studio_spec,
-    validate_release_readiness_spec, validate_schema_definition, validate_stix21_bundle,
-    validate_temporal_anomaly_spec, validate_temporal_replay_spec, validate_visual_query_spec,
+    promote_pcap_iocs_to_case, promote_yara_iocs_to_case, redact_investigation, sample_pcap_bytes,
+    sample_yara_bytes, scan_yara_bytes, snapshot_as_of, validate_ach_sensitivity_spec,
+    validate_ach_simulate_request, validate_assertion_conflict_resolve_request,
+    validate_assertion_conflict_studio_spec, validate_blindspot_studio_spec,
+    validate_blueprint_apply_request, validate_bulk_triage_request, validate_case_compare_spec,
+    validate_compare_spec, validate_ego_network_spec, validate_evidence_vault_spec,
+    validate_health_studio_spec, validate_identifier_correlation_spec,
+    validate_investigation_schema, validate_pathfinding_spec, validate_redaction_diff_request,
+    validate_relationship_studio_spec, validate_release_readiness_spec, validate_schema_definition,
+    validate_stix21_bundle, validate_temporal_anomaly_spec, validate_temporal_replay_spec,
+    validate_visual_query_spec,
 };
 use crate::query::{
     GraphAsOfView, GraphTemporalDiffView, SearchAroundView, ach_sensitivity_error_is_not_found,
@@ -312,6 +315,23 @@ pub fn router_with_ui_and_config(
         .route(
             "/v1/investigations/{id}/pcap/sample",
             get(pcap_sample_handler),
+        )
+        .route("/v1/yara/builtin-rules", get(yara_builtin_rules_handler))
+        .route(
+            "/v1/cases/{id}/yara/scan",
+            post(yara_scan_handler).layer(DefaultBodyLimit::max(MAX_YARA_HTTP_BODY_BYTES)),
+        )
+        .route(
+            "/v1/cases/{id}/yara/promote",
+            post(yara_promote_handler).layer(DefaultBodyLimit::max(MAX_YARA_HTTP_BODY_BYTES)),
+        )
+        .route(
+            "/v1/investigations/{id}/yara/scan",
+            post(yara_scan_handler).layer(DefaultBodyLimit::max(MAX_YARA_HTTP_BODY_BYTES)),
+        )
+        .route(
+            "/v1/investigations/{id}/yara/promote",
+            post(yara_promote_handler).layer(DefaultBodyLimit::max(MAX_YARA_HTTP_BODY_BYTES)),
         )
         .route(
             "/api/v1/cases/{id}/redaction-diff",
@@ -3395,6 +3415,249 @@ fn looks_like_json(body: &Bytes) -> bool {
         .copied()
         .find(|byte| !byte.is_ascii_whitespace())
         == Some(b'{')
+}
+
+#[derive(Debug, Deserialize)]
+struct YaraScanBody {
+    #[serde(default)]
+    filename: Option<String>,
+    #[serde(default)]
+    payload_base64: Option<String>,
+    #[serde(default)]
+    payload: Option<String>,
+    #[serde(default)]
+    use_sample: Option<bool>,
+    #[serde(default)]
+    rules: Option<String>,
+    #[serde(default)]
+    include_builtin: Option<bool>,
+}
+
+#[derive(Debug, Deserialize)]
+struct YaraPromoteBody {
+    #[serde(default)]
+    filename: Option<String>,
+    #[serde(default)]
+    payload_base64: Option<String>,
+    #[serde(default)]
+    payload: Option<String>,
+    #[serde(default)]
+    use_sample: Option<bool>,
+    #[serde(default)]
+    rules: Option<String>,
+    #[serde(default)]
+    include_builtin: Option<bool>,
+    #[serde(default)]
+    confirm: Option<bool>,
+    #[serde(default)]
+    tlp: Option<String>,
+    #[serde(default)]
+    marking: Option<String>,
+    #[serde(default)]
+    signatures: Vec<String>,
+    #[serde(default)]
+    iocs: Vec<YaraIoc>,
+}
+
+#[derive(Debug, serde::Serialize)]
+struct YaraPromoteReport {
+    created_entities: usize,
+    source_id: uuid::Uuid,
+    provenance: String,
+    sha256: String,
+    filename: String,
+    marking: String,
+    audit_entry_id: uuid::Uuid,
+    audit_hash: String,
+    signatures: Vec<String>,
+    iocs: Vec<YaraIoc>,
+}
+
+async fn yara_builtin_rules_handler(
+    headers: HeaderMap,
+    State(_state): State<ApiState>,
+) -> ApiResult<Json<YaraBuiltinPack>> {
+    authorize(&headers, &_state.token)?;
+    builtin_pack()
+        .map(Json)
+        .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))
+}
+
+async fn yara_scan_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    body: Bytes,
+) -> ApiResult<Json<YaraScanReport>> {
+    authorize(&headers, &state.token)?;
+    {
+        let store = state.store.lock().await;
+        store
+            .require_investigation(&id)
+            .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    }
+    let (bytes, filename, rules) = decode_yara_scan_request(&headers, &body)?;
+    scan_yara_bytes(&bytes, &filename, Some(&rules))
+        .map(Json)
+        .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))
+}
+
+async fn yara_promote_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    body: Result<Json<YaraPromoteBody>, JsonRejection>,
+) -> ApiResult<(StatusCode, Json<YaraPromoteReport>)> {
+    authorize(&headers, &state.token)?;
+    let Json(body) = body.map_err(ApiError::malformed_json)?;
+    if body.confirm != Some(true) {
+        return Err(ApiError::bad_request(color_eyre::eyre::eyre!(
+            "YARA promote requires confirm: true"
+        )));
+    }
+    let bytes = decode_yara_promote_bytes(&body)?;
+    let filename = body
+        .filename
+        .clone()
+        .unwrap_or_else(|| "artifact.bin".to_string());
+    let include_builtin = body.include_builtin.unwrap_or(true);
+    let rules = merge_rule_sources(body.rules.as_deref(), include_builtin);
+    let marking = parse_optional_marking(body.tlp.as_deref().or(body.marking.as_deref()))?;
+    let selection = YaraPromoteSelection {
+        signatures: body.signatures,
+        iocs: body.iocs,
+    };
+    let mut store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    let data = store
+        .load_investigation(investigation.id)
+        .map_err(ApiError::internal)?;
+    let marking = if marking == Marking::Unmarked {
+        investigation.marking
+    } else {
+        marking
+    };
+    let (batch, plan) =
+        promote_yara_iocs_to_case(&data, &bytes, &filename, Some(&rules), &selection, marking)
+            .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))?;
+    let summary = store
+        .apply_batch(
+            ApplyContext {
+                investigation_id: investigation.id,
+                page_id: None,
+                job_id: None,
+            },
+            &batch,
+        )
+        .map_err(map_authoring_store_error)?;
+    let source_id = summary.source_ids.first().copied().ok_or_else(|| {
+        ApiError::internal(color_eyre::eyre::eyre!(
+            "YARA promote apply produced no source"
+        ))
+    })?;
+    let mut details = Fields::new();
+    details.push("provenance", Provenance::External.as_str());
+    details.push("yara_sha256", plan.sha256.as_str());
+    details.push("filename", plan.filename.as_str());
+    details.push("marking", plan.marking.as_str());
+    details.push("entity_count", plan.entity_count.to_string());
+    let audit = store
+        .append_audit(
+            investigation.id,
+            AuditKind::YaraPromote,
+            &format!(
+                "YARA IOC promotion (EXT) from {}: {} entit(y/ies) linked to {}",
+                plan.filename, plan.entity_count, plan.sha256
+            ),
+            details,
+            vec![source_id],
+        )
+        .map_err(map_authoring_store_error)?;
+    Ok((
+        StatusCode::CREATED,
+        Json(YaraPromoteReport {
+            created_entities: summary.new_entities,
+            source_id,
+            provenance: Provenance::External.as_str().to_string(),
+            sha256: plan.sha256,
+            filename: plan.filename,
+            marking: plan.marking,
+            audit_entry_id: audit.id,
+            audit_hash: audit.hash,
+            signatures: plan.signatures,
+            iocs: plan.iocs,
+        }),
+    ))
+}
+
+fn decode_yara_scan_request(
+    headers: &HeaderMap,
+    body: &Bytes,
+) -> ApiResult<(Vec<u8>, String, String)> {
+    if body.len() > MAX_YARA_HTTP_BODY_BYTES {
+        return Err(ApiError::bad_request(color_eyre::eyre::eyre!(
+            "YARA payload exceeds {MAX_YARA_HTTP_BODY_BYTES} bytes"
+        )));
+    }
+    let content_type = headers
+        .get(axum::http::header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("");
+    if content_type.starts_with("application/json") || looks_like_json(body) {
+        let parsed: YaraScanBody = serde_json::from_slice(body).map_err(|error| {
+            ApiError::bad_request(color_eyre::eyre::eyre!("malformed YARA JSON: {error}"))
+        })?;
+        let filename = parsed
+            .filename
+            .unwrap_or_else(|| "artifact.bin".to_string());
+        let include_builtin = parsed.include_builtin.unwrap_or(true);
+        let rules = merge_rule_sources(parsed.rules.as_deref(), include_builtin);
+        if parsed.use_sample == Some(true) {
+            return Ok((sample_yara_bytes(), filename, rules));
+        }
+        let encoded = parsed.payload_base64.or(parsed.payload).ok_or_else(|| {
+            ApiError::bad_request(color_eyre::eyre::eyre!(
+                "YARA scan requires payload_base64, raw bytes, or use_sample"
+            ))
+        })?;
+        let bytes = decode_yara_base64(&encoded)
+            .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))?;
+        if bytes.len() > MAX_YARA_BYTES {
+            return Err(ApiError::bad_request(color_eyre::eyre::eyre!(
+                "artifact exceeds {MAX_YARA_BYTES} bytes"
+            )));
+        }
+        return Ok((bytes, filename, rules));
+    }
+    if body.len() > MAX_YARA_BYTES {
+        return Err(ApiError::bad_request(color_eyre::eyre::eyre!(
+            "artifact exceeds {MAX_YARA_BYTES} bytes"
+        )));
+    }
+    Ok((
+        body.to_vec(),
+        "artifact.bin".to_string(),
+        merge_rule_sources(None, true),
+    ))
+}
+
+fn decode_yara_promote_bytes(body: &YaraPromoteBody) -> ApiResult<Vec<u8>> {
+    if body.use_sample == Some(true) {
+        return Ok(sample_yara_bytes());
+    }
+    let encoded = body
+        .payload_base64
+        .as_deref()
+        .or(body.payload.as_deref())
+        .ok_or_else(|| {
+            ApiError::bad_request(color_eyre::eyre::eyre!(
+                "YARA promote requires payload_base64 or use_sample"
+            ))
+        })?;
+    decode_yara_base64(encoded)
+        .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))
 }
 
 async fn release_readiness_handler(

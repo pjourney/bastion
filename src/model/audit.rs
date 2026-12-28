@@ -83,6 +83,8 @@ pub enum AuditKind {
     BoardConnectorCreated,
     /// Offline PCAP IOC promotion with EXT provenance.
     PcapPromote,
+    /// Offline YARA-style signature / IOC promotion with EXT provenance.
+    YaraPromote,
     /// Key assumption created.
     AssumptionCreated,
     /// Key assumption updated (including explicit analyst status changes).
@@ -148,6 +150,7 @@ impl AuditKind {
             AuditKind::BoardNodeMoved => "board_node_moved",
             AuditKind::BoardConnectorCreated => "board_connector_created",
             AuditKind::PcapPromote => "pcap_promote",
+            AuditKind::YaraPromote => "yara_promote",
             AuditKind::AssumptionCreated => "assumption_created",
             AuditKind::AssumptionUpdated => "assumption_updated",
             AuditKind::AssumptionDeleted => "assumption_deleted",
@@ -228,6 +231,7 @@ impl AuditKind {
                 Ok(AuditKind::BoardConnectorCreated)
             }
             "pcap_promote" | "pcap" | "packet_forensics" => Ok(AuditKind::PcapPromote),
+            "yara_promote" | "yara" | "signature_hunting" => Ok(AuditKind::YaraPromote),
             "assumption_created" | "assumption_create" => Ok(AuditKind::AssumptionCreated),
             "assumption_updated" | "assumption_update" | "assumption_status" => {
                 Ok(AuditKind::AssumptionUpdated)
@@ -291,6 +295,7 @@ impl AuditKind {
             AuditKind::BoardNodeMoved => "board node moved",
             AuditKind::BoardConnectorCreated => "board connector created",
             AuditKind::PcapPromote => "pcap promote",
+            AuditKind::YaraPromote => "yara promote",
             AuditKind::AssumptionCreated => "assumption created",
             AuditKind::AssumptionUpdated => "assumption updated",
             AuditKind::AssumptionDeleted => "assumption deleted",

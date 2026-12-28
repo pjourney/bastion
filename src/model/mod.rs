@@ -95,6 +95,7 @@ pub mod views_studio;
 pub mod watch;
 pub mod workbench;
 pub mod workspace;
+pub mod yara;
 
 pub use ach_sensitivity::{
     AchFragilityVerdict, AchImpactTier, AchLeaveOneOutRow, AchRatingOverride,
@@ -609,3 +610,10 @@ pub use workbench::{
     layouts_json_for_leak_check,
 };
 pub use workspace::{InvestigationData, PageEntityLink, Workspace, WorkspaceDelta};
+pub use yara::{
+    MAX_YARA_BYTES, MAX_YARA_HTTP_BODY_BYTES, MAX_YARA_REGEX_CHARS, MAX_YARA_RULE_SOURCE_BYTES,
+    MAX_YARA_RULES, SAMPLE_YARA_FILENAME, YaraBuiltinPack, YaraError, YaraIoc, YaraMatchedRule,
+    YaraPromotePlan, YaraPromoteSelection, YaraRuleSummary, YaraScanReport, YaraStringHit,
+    builtin_pack, builtin_rules, decode_yara_base64, encode_yara_base64, list_rules,
+    merge_rule_sources, promote_yara_iocs_to_case, sample_yara_bytes, scan_yara_bytes,
+};

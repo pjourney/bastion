@@ -1039,7 +1039,8 @@ export type AppView =
   | "auditChain"
   | "globalSearch"
   | "redactionDiff"
-  | "pcap";
+  | "pcap"
+  | "yara";
 
 export type PortfolioSortKey = "risk" | "entities" | "alerts" | "proposals" | "name";
 
@@ -5280,4 +5281,92 @@ export interface PcapPromoteReport {
   audit_entry_id: string;
   audit_hash: string;
   iocs: PcapIocs;
+}
+
+export interface YaraRuleSummary {
+  name: string;
+  tags: string[];
+  severity: string;
+  meta: Record<string, string>;
+  string_ids: string[];
+}
+
+export interface YaraBuiltinPack {
+  rules_source: string;
+  rule_count: number;
+  rules: YaraRuleSummary[];
+  sample_filename: string;
+  sample_sha256: string;
+  sample_byte_length: number;
+  passive_only: boolean;
+  external_yara_binary: boolean;
+}
+
+export interface YaraStringHit {
+  identifier: string;
+  offset: number;
+  length: number;
+  hex: string;
+  ascii: string;
+}
+
+export interface YaraMatchedRule {
+  name: string;
+  tags: string[];
+  severity: string;
+  meta: Record<string, string>;
+  strings: YaraStringHit[];
+}
+
+export interface YaraIoc {
+  kind: string;
+  value: string;
+  source_rule: string;
+}
+
+export interface YaraScanReport {
+  filename: string;
+  sha256: string;
+  byte_length: number;
+  rule_count: number;
+  matched_rule_count: number;
+  matches: YaraMatchedRule[];
+  iocs: YaraIoc[];
+  warnings: string[];
+  truncated: boolean;
+  passive_only: boolean;
+  live_scan: boolean;
+}
+
+export interface YaraScanRequest {
+  filename?: string;
+  payload_base64?: string;
+  use_sample?: boolean;
+  rules?: string;
+  include_builtin?: boolean;
+}
+
+export interface YaraPromoteRequest {
+  confirm: boolean;
+  filename?: string;
+  payload_base64?: string;
+  use_sample?: boolean;
+  rules?: string;
+  include_builtin?: boolean;
+  tlp?: string;
+  signatures?: string[];
+  iocs?: YaraIoc[];
+}
+
+export interface YaraPromoteReport {
+  created_entities: number;
+  source_id: string;
+  provenance: string;
+  sha256: string;
+  filename: string;
+  marking: string;
+  audit_entry_id: string;
+  audit_hash: string;
+  signatures: string[];
+  iocs: YaraIoc[];
 }
