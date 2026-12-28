@@ -83,6 +83,8 @@ import type {
   SavedViewsResponse,
   ViewsStudioPreview,
   ViewsStudioView,
+  GlobalSearchStudioQuery,
+  GlobalSearchStudioResponse,
   Dossier360View,
   PathfindingSpec,
   PathfindingView,
@@ -2255,6 +2257,36 @@ export class ApiClient {
       params.set("limit", String(options.limit));
     }
     return this.getJson<GlobalSearchPage>(`/v1/search?${params}`, options.signal);
+  }
+
+  async searchGlobalStudio(
+    query: GlobalSearchStudioQuery,
+    signal?: AbortSignal,
+  ): Promise<GlobalSearchStudioResponse> {
+    const params = new URLSearchParams();
+    params.set("q", query.q ?? "");
+    if (query.case_ids) {
+      params.set("case_ids", query.case_ids);
+    }
+    if (query.kinds) {
+      params.set("kinds", query.kinds);
+    }
+    if (query.provenance) {
+      params.set("provenance", query.provenance);
+    }
+    if (query.max_tlp) {
+      params.set("max_tlp", query.max_tlp);
+    }
+    if (query.min_confidence) {
+      params.set("min_confidence", query.min_confidence);
+    }
+    if (query.min_admiralty) {
+      params.set("min_admiralty", query.min_admiralty);
+    }
+    if (query.limit !== undefined) {
+      params.set("limit", String(query.limit));
+    }
+    return this.getJson<GlobalSearchStudioResponse>(`/v1/search/global?${params}`, signal);
   }
 
   async operationsOverview(

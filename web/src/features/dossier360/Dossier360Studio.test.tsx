@@ -171,4 +171,33 @@ describe("Dossier360Studio", () => {
     expect(screen.getByTestId("dossier360-cross-ent-9")).toHaveTextContent("Other");
     expect(getDossier360).toHaveBeenCalled();
   });
+
+  it("does not request a stale entity from the previous case after a case switch", async () => {
+    const getDossier360 = vi.fn().mockResolvedValue(studioFixture());
+    render(
+      <Dossier360Studio
+        client={{ getDossier360 } as unknown as ApiClient}
+        caseId="case-1"
+        entities={[{ ...entityFixture(), id: "stale-ent", investigation_id: "case-2" }]}
+        selectedEntityId="ent-1"
+        onSelectEntity={vi.fn()}
+        onOpenInGraph={vi.fn()}
+        onOpenLineage={vi.fn()}
+        onFindPaths={vi.fn()}
+        onOpenCompare={vi.fn()}
+      />,
+    );
+    await waitFor(() => {
+      expect(getDossier360).toHaveBeenCalledWith(
+        "case-1",
+        "ent-1",
+        expect.anything(),
+      );
+    });
+    expect(getDossier360).not.toHaveBeenCalledWith(
+      "case-1",
+      "stale-ent",
+      expect.anything(),
+    );
+  });
 });

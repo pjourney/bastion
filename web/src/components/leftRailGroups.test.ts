@@ -54,6 +54,7 @@ const ALL_APP_VIEWS = [
   "blindspotAnalysis",
   "blueprints",
   "auditChain",
+  "globalSearch",
 ] as const satisfies readonly AppView[];
 
 type ListedAppView = (typeof ALL_APP_VIEWS)[number];
@@ -63,7 +64,7 @@ const listedAppViewsAreExhaustive: MissingListedAppView extends never ? true : n
 describe("leftRailGroups coverage", () => {
   it("lists every AppView in the independent catalog", () => {
     expect(listedAppViewsAreExhaustive).toBe(true);
-    expect(ALL_APP_VIEWS).toHaveLength(44);
+    expect(ALL_APP_VIEWS).toHaveLength(45);
   });
 
   it("covers every AppView exactly once with no duplicates or missing studios", () => {
@@ -88,6 +89,7 @@ describe("leftRailGroups coverage", () => {
 
   it("places each studio in the expected domain", () => {
     expect(groupIdForView("workspace")).toBe("command");
+    expect(groupIdForView("globalSearch")).toBe("command");
     expect(groupIdForView("identifierCorrelation")).toBe("ontology");
     expect(groupIdForView("egoNetwork")).toBe("graph");
     expect(groupIdForView("temporalAnomalies")).toBe("temporal");
@@ -122,7 +124,7 @@ describe("leftRailGroups filter matching", () => {
   it("treats blank queries as a full match", () => {
     expect(studioMatchesFilter("   ", "Workspace", "Command")).toBe(true);
     expect(filterLeftRailGroups("")).toHaveLength(6);
-    expect(filterLeftRailGroups("   ").flatMap((group) => group.viewIds)).toHaveLength(44);
+    expect(filterLeftRailGroups("   ").flatMap((group) => group.viewIds)).toHaveLength(45);
   });
 
   it("filters studios by label and keeps matching groups", () => {

@@ -27,7 +27,7 @@ describe("LeftRail", () => {
     expect(screen.getByText("Temporal & Detection")).toBeInTheDocument();
     expect(screen.getByText("Analysis & Reporting")).toBeInTheDocument();
     expect(screen.getByText("Governance & Collection")).toBeInTheDocument();
-    expect(screen.getByTestId("rail-group-count-command")).toHaveTextContent("5");
+    expect(screen.getByTestId("rail-group-count-command")).toHaveTextContent("6");
     expect(screen.getByTestId("rail-group-count-governance")).toHaveTextContent("13");
     for (const viewId of groupedViewIds()) {
       expect(screen.getByTestId(`nav-${viewId}`)).toBeInTheDocument();

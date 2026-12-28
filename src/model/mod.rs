@@ -41,6 +41,7 @@ pub mod finding;
 pub mod fts;
 pub mod geo;
 pub mod geo_studio;
+pub mod global_search;
 pub mod graph;
 pub mod graph_intel;
 pub mod graph_workbench;
@@ -295,6 +296,15 @@ pub use geo_studio::{
     GeoStudioRollup, GeoStudioView, MAX_GEO_STUDIO_RADIUS_KM, MIN_GEO_STUDIO_RADIUS_KM,
     build_geo_studio, materialize_geo_studio_as_of, parse_geo_studio_radius_km,
     validate_geo_studio_radius_km,
+};
+pub use global_search::{
+    DEFAULT_GLOBAL_SEARCH_STUDIO_LIMIT, GLOBAL_SEARCH_SNIPPET_CHARS, GlobalSearchCaseInput,
+    GlobalSearchError, GlobalSearchHit as GlobalSearchStudioHit, GlobalSearchKind,
+    GlobalSearchQuery as GlobalSearchStudioQuery, GlobalSearchQueryView, GlobalSearchRequest,
+    GlobalSearchResponse, MAX_GLOBAL_SEARCH_QUERY_LEN, MAX_GLOBAL_SEARCH_STUDIO_LIMIT,
+    MIN_GLOBAL_SEARCH_STUDIO_LIMIT, fts_rank_boost, global_search_json_for_leak_check,
+    run_global_search, run_global_search_with_ranks, validate_global_search_query,
+    visible_case_for_search,
 };
 pub use graph::{
     DEFAULT_EDGE_CAP, DEFAULT_GRAPH_HOPS, DEFAULT_NODE_CAP, DEFAULT_SEARCH_HOPS, FacetAxis,

@@ -102,7 +102,7 @@ use crate::query::{
     dossier_preview_view, effective_view_marking, ego_diff_view, ego_network_error_is_not_found,
     ego_network_studio_view, entity_merge_view, entity_merge_views, evaluate_watches_view,
     evidence_vault_error_is_not_found, evidence_vault_view, geo_studio_view, geo_view,
-    graph_as_of_view, graph_temporal_diff_view, graph_workbench_view,
+    global_search_studio_view, graph_as_of_view, graph_temporal_diff_view, graph_workbench_view,
     health_studio_error_is_not_found, health_studio_view,
     identifier_correlation_error_is_not_found, identifier_correlation_studio_view,
     lineage_studio_error_is_not_found, lineage_studio_view, link_predict_error_is_not_found,
@@ -283,6 +283,8 @@ pub fn router_with_ui_and_config(
         .route("/v1/pivot/overlaps", get(pivot_overlaps_handler))
         .route("/v1/pivot/matrix", get(pivot_matrix_handler))
         .route("/v1/search", get(global_search_handler))
+        .route("/v1/search/global", get(global_search_studio_handler))
+        .route("/api/v1/search/global", get(global_search_studio_handler))
         .route("/v1/operations/overview", get(operations_overview_handler))
         .route("/v1/portfolio/matrix", get(portfolio_matrix_handler))
         .route("/v1/cases/studio", get(cases_studio_handler))
@@ -1447,6 +1449,18 @@ struct GlobalSearchQuery {
 }
 
 #[derive(Debug, Deserialize)]
+struct GlobalSearchStudioParams {
+    q: Option<String>,
+    case_ids: Option<String>,
+    kinds: Option<String>,
+    provenance: Option<String>,
+    max_tlp: Option<String>,
+    min_confidence: Option<String>,
+    min_admiralty: Option<String>,
+    limit: Option<u32>,
+}
+
+#[derive(Debug, Deserialize)]
 struct OperationsOverviewQuery {
     ceiling: Option<String>,
     recent_limit: Option<usize>,
@@ -1635,6 +1649,42 @@ async fn global_search_handler(
             }
         })?;
     Ok(Json(serde_json::json!(page)))
+}
+
+async fn global_search_studio_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Query(query): Query<GlobalSearchStudioParams>,
+) -> ApiResult<Json<crate::model::GlobalSearchResponse>> {
+    authorize(&headers, &state.token)?;
+    let store = state.store.lock().await;
+    let request = crate::model::GlobalSearchRequest {
+        query: query.q.unwrap_or_default(),
+        case_ids: query.case_ids,
+        kinds: query.kinds,
+        provenance: query.provenance,
+        max_tlp: query.max_tlp,
+        min_confidence: query.min_confidence,
+        min_admiralty: query.min_admiralty,
+        limit: query.limit,
+    };
+    let response = global_search_studio_view(&store, request).map_err(|error| {
+        let message = error.to_string();
+        if message.contains("unknown search kind")
+            || message.contains("unknown provenance")
+            || message.contains("invalid max_tlp")
+            || message.contains("invalid case id")
+            || message.contains("limit must be")
+            || message.contains("query must be")
+            || message.contains("unknown min_confidence")
+            || message.contains("invalid min_admiralty")
+        {
+            ApiError::bad_request(error)
+        } else {
+            ApiError::internal(error)
+        }
+    })?;
+    Ok(Json(response))
 }
 
 async fn search_handler(

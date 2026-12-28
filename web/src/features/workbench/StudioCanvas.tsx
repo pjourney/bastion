@@ -12,6 +12,7 @@ import type {
   Marking,
   Relationship,
   Source,
+  GlobalSearchStudioHit,
 } from "../../api/types";
 import { AchCorroborationStudio } from "../ach";
 import type { AuthoringKind, RelationshipPrefill } from "../authoring";
@@ -34,6 +35,7 @@ import { EvidenceVaultStudio } from "../evidenceVault";
 import { AssertionConflictsStudio } from "../assertionConflicts";
 import { ReleaseReadinessStudio } from "../releaseReadiness";
 import { CaseCompareStudio } from "../caseCompare";
+import { GlobalSearchStudio } from "../globalSearch";
 import { AchSensitivityStudio } from "../achSensitivity";
 import { EgoNetworkStudio } from "../egoNetwork";
 import { TemporalAnomaliesStudio } from "../temporalAnomalies";
@@ -127,6 +129,7 @@ export type StudioCanvasProps = {
   compareSeedToken: number;
   compareEntityIds: string[];
   onPersistCompareEntityIds: (entityIds: string[]) => void;
+  onOpenSearchHit: (hit: GlobalSearchStudioHit) => void;
 };
 
 export function StudioCanvas(props: StudioCanvasProps) {
@@ -155,7 +158,7 @@ export function StudioCanvas(props: StudioCanvasProps) {
           {loadError}
         </div>
       )}
-      {!investigation && view !== "mission" && view !== "cases" && view !== "collectors" && view !== "portfolio" && view !== "blueprints" && (
+      {!investigation && view !== "mission" && view !== "cases" && view !== "collectors" && view !== "portfolio" && view !== "blueprints" && view !== "globalSearch" && (
         <div
           className="flex h-full flex-col items-center justify-center gap-3 text-[12px]"
           style={{ color: "var(--text-muted)" }}
@@ -174,6 +177,14 @@ export function StudioCanvas(props: StudioCanvasProps) {
       )}
       {view === "mission" && (
         <MissionControlView client={client} onOpenCase={props.onOpenMissionCase} />
+      )}
+      {view === "globalSearch" && (
+        <GlobalSearchStudio
+          client={client}
+          cases={cases}
+          caseMarking={caseMarking}
+          onOpenHit={props.onOpenSearchHit}
+        />
       )}
       {view === "portfolio" && (
         <PortfolioStudio

@@ -18,6 +18,7 @@ import type {
 } from "./api/types";
 import type { PaletteItem } from "./components/CommandPalette";
 import { CommandPalette, resolveGlobalHitNavigation } from "./components/CommandPalette";
+import { globalSearchOpenTarget } from "./features/globalSearch";
 import { EntityInspector } from "./components/EntityInspector";
 import { LeftRail } from "./components/LeftRail";
 import { ShortcutHelpModal } from "./components/ShortcutHelpModal";
@@ -684,6 +685,17 @@ export default function App() {
         compareSeedToken={compareSeedToken}
         compareEntityIds={compareEntityIds}
         onPersistCompareEntityIds={persistCompareEntityIds}
+        onOpenSearchHit={(hit) => {
+          const next = globalSearchOpenTarget(hit);
+          const target = cases.find((item) => item.investigation.id === next.caseId);
+          if (target) {
+            setMaxMarking(ceilingFromCase(target.investigation.marking));
+          }
+          setActiveCaseId(next.caseId);
+          setSplit((current) =>
+            selectEntityInPane(setPrimaryView(current, next.view), "primary", next.selectedEntityId),
+          );
+        }}
         egoDiffRequest={egoDiffRequest}
         searchAroundRequest={searchAroundRequest}
         oqlHighlightRequest={oqlHighlightRequest}
@@ -965,6 +977,10 @@ export default function App() {
         searchAll={onPaletteSearchAll}
         onSelectGlobalHit={(hit) => {
           const next = resolveGlobalHitNavigation(hit);
+          const target = cases.find((item) => item.investigation.id === next.caseId);
+          if (target) {
+            setMaxMarking(ceilingFromCase(target.investigation.marking));
+          }
           setActiveCaseId(next.caseId);
           setSplit((current) =>
             selectEntityInPane(setPrimaryView(current, next.view), "primary", next.selectedEntityId),

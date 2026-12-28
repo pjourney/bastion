@@ -16,6 +16,7 @@ import {
   patchDossier360State,
   dossierSelectorOptions,
   reliabilityWarning,
+  dossierEntitiesMatchCase,
   resolveDossierEntityId,
   uniqueCollectors,
   uniqueNatoGrades,
@@ -86,7 +87,10 @@ export function Dossier360Studio({
     [entities, studio],
   );
   const requestIds = useMemo(() => entities.map((entity) => entity.id), [entities]);
-  const focusId = resolveDossierEntityId(selectedEntityId, ui.selectedEntityId, requestIds);
+  const bundleReady = dossierEntitiesMatchCase(entities, caseId);
+  const focusId = bundleReady
+    ? resolveDossierEntityId(selectedEntityId, ui.selectedEntityId, requestIds)
+    : selectedEntityId;
 
   const patch = useCallback((partial: Partial<Dossier360UiState>) => {
     setUi((current) => patchDossier360State(current, partial));

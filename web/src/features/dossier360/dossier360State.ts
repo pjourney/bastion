@@ -69,6 +69,14 @@ export function resolveDossierEntityId(
   return visibleIds[0] ?? selectedEntityId ?? uiEntityId;
 }
 
+/** True when every loaded entity belongs to `caseId`, or the list is still empty. */
+export function dossierEntitiesMatchCase(
+  entities: readonly { investigation_id: string }[],
+  caseId: string,
+): boolean {
+  return entities.every((entity) => entity.investigation_id === caseId);
+}
+
 export type Dossier360SelectorOption = {
   id: string;
   label: string;

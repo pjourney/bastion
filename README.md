@@ -19,13 +19,13 @@ The `os-int` binary remains a compatibility alias. The library crate stays `os_i
 - **Ed25519** release signing and offline custody verification (`bastion release`).
 - TLP marking-ceiling enforcement from **`TLP:CLEAR`** through **`TLP:RED`** (plus `unmarked` and `TLP:AMBER+STRICT`). Queries, studios, and exports honour `--max-marking` / `?max_marking=`.
 
-### 44-studio embedded web workbench (`bastion ui`)
+### 45-studio embedded web workbench (`bastion ui`)
 
-`bastion ui` serves the SPA and the localhost ontology API on loopback (`127.0.0.1:8787` by default). The left rail groups all **44** studios into six collapsible domains (`web/src/components/leftRailGroups.ts`):
+`bastion ui` serves the SPA and the localhost ontology API on loopback (`127.0.0.1:8787` by default). The left rail groups all **45** studios into six collapsible domains (`web/src/components/leftRailGroups.ts`):
 
 | Domain | Studios |
 | --- | --- |
-| **Command** | Workspace, Mission Control, Portfolio, Cases & Archives, Saved Views |
+| **Command** | Workspace, Mission Control, Portfolio, Cross-Case Search, Cases & Archives, Saved Views |
 | **Ontology & Identity** | Ontology, Triad, Dossier 360, Dossier, Compare, Identifiers, Resolution, Bulk Triage, Assertions |
 | **Graph & Spatial** | Graph, Geo Map, Pathfinder, Ego Net, Relationships, Intel |
 | **Temporal & Detection** | Timeline, Replay, Anomalies, Snapshot Δ |
