@@ -1,4 +1,5 @@
 import type { AppView } from "../api/types";
+import type { CoreHubId } from "../features/workflows/workflowCatalog";
 
 export const LEFT_RAIL_GROUP_IDS = [
   "command",
@@ -230,6 +231,67 @@ export function filterLeftRailGroups(query: string): FilteredLeftRailGroup[] {
       },
     ];
   });
+}
+
+export type CoreHubDef = {
+  id: CoreHubId;
+  label: string;
+  subtitle: string;
+  primaryStudioId: AppView;
+  memberStudioIds: readonly AppView[];
+};
+
+export const CORE_HUBS: readonly CoreHubDef[] = [
+  {
+    id: "overview",
+    label: "Overview",
+    subtitle: "Mission Control / Workspace",
+    primaryStudioId: "workspace",
+    memberStudioIds: ["workspace", "mission"],
+  },
+  {
+    id: "investigate",
+    label: "Investigate",
+    subtitle: "Cross-Case Search + Dossier 360",
+    primaryStudioId: "globalSearch",
+    memberStudioIds: ["globalSearch", "dossier360"],
+  },
+  {
+    id: "mapGraph",
+    label: "Map & Graph",
+    subtitle: "Triad Workspace — Graph, Map & Timeline",
+    primaryStudioId: "triad",
+    memberStudioIds: ["triad"],
+  },
+  {
+    id: "analyze",
+    label: "Analyze",
+    subtitle: "ACH & Blind Spots",
+    primaryStudioId: "ach",
+    memberStudioIds: ["ach", "blindspotAnalysis"],
+  },
+  {
+    id: "collect",
+    label: "Collect",
+    subtitle: "Playbooks & Evidence Vault",
+    primaryStudioId: "playbooks",
+    memberStudioIds: ["playbooks", "evidenceVault"],
+  },
+  {
+    id: "briefRelease",
+    label: "Brief & Release",
+    subtitle: "Briefing & Release Gate",
+    primaryStudioId: "briefing",
+    memberStudioIds: ["briefing", "releaseReadiness"],
+  },
+];
+
+export function coreHubForStudio(view: AppView): CoreHubDef | null {
+  return CORE_HUBS.find((hub) => hub.memberStudioIds.includes(view)) ?? null;
+}
+
+export function isCoreHubStudio(view: AppView): boolean {
+  return coreHubForStudio(view) !== null;
 }
 
 export function leftRailCoverageIsComplete(): boolean {

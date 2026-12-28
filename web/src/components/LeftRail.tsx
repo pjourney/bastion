@@ -30,6 +30,7 @@ import {
   Link2,
   ListChecks,
   ListTree,
+  Map as MapIcon,
   Network,
   Newspaper,
   NotebookPen,
@@ -47,14 +48,19 @@ import {
   Split,
   Timer,
   Waypoints,
+  Workflow,
   X,
 } from "lucide-react";
 import type { AppView } from "../api/types";
 import { BastionMark } from "./BastionMark";
 import {
+  CORE_HUBS,
   LEFT_RAIL_STUDIO_LABELS,
+  coreHubForStudio,
   filterLeftRailGroups,
   groupIdForView,
+  isCoreHubStudio,
+  type CoreHubDef,
   type LeftRailGroupId,
 } from "./leftRailGroups";
 
@@ -64,6 +70,8 @@ type NavItem = {
   icon: typeof Boxes;
   ready: boolean;
 };
+
+type RailMode = "focused" | "all";
 
 const ITEMS: NavItem[] = [
   { id: "workspace", label: LEFT_RAIL_STUDIO_LABELS.workspace, icon: Boxes, ready: true },
@@ -146,11 +154,22 @@ const ITEMS: NavItem[] = [
 
 const ITEM_BY_ID: ReadonlyMap<AppView, NavItem> = new Map(ITEMS.map((item) => [item.id, item]));
 
+const HUB_ICONS: Record<CoreHubDef["id"], typeof Boxes> = {
+  overview: Boxes,
+  investigate: ScanSearch,
+  mapGraph: MapIcon,
+  analyze: Scale,
+  collect: ListTree,
+  briefRelease: Newspaper,
+};
+
 type Props = {
   active: AppView;
   secondaryActive?: AppView | null;
   onSelect: (view: AppView) => void;
   pendingProposalCount?: number;
+  onOpenWorkflows?: () => void;
+  workflowActive?: boolean;
 };
 
 function toggleCollapsedGroup(
@@ -166,12 +185,31 @@ function toggleCollapsedGroup(
   return next;
 }
 
+function navButtonStyle(isActive: boolean, isSecondary: boolean): {
+  background: string;
+  color: string;
+  boxShadow: string;
+} {
+  return {
+    background: isActive ? "var(--accent-soft)" : isSecondary ? "rgba(45, 114, 210, 0.08)" : "transparent",
+    color: isActive || isSecondary ? "var(--text)" : "var(--text-muted)",
+    boxShadow: isActive
+      ? "inset 2px 0 0 var(--accent)"
+      : isSecondary
+        ? "inset 2px 0 0 var(--border-strong)"
+        : "none",
+  };
+}
+
 export function LeftRail({
   active,
   secondaryActive = null,
   onSelect,
   pendingProposalCount = 0,
+  onOpenWorkflows,
+  workflowActive = false,
 }: Props) {
+  const [railMode, setRailMode] = useState<RailMode>("focused");
   const [filterQuery, setFilterQuery] = useState("");
   const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<LeftRailGroupId>>(
     () => new Set(),
@@ -179,6 +217,9 @@ export function LeftRail({
   const [seenActive, setSeenActive] = useState(active);
   const isFiltering = filterQuery.trim().length > 0;
   const visibleGroups = useMemo(() => filterLeftRailGroups(filterQuery), [filterQuery]);
+  const activeHub = coreHubForStudio(active);
+  const showActiveTool = railMode === "focused" && !isCoreHubStudio(active);
+  const activeItem = ITEM_BY_ID.get(active);
 
   if (active !== seenActive) {
     setSeenActive(active);
@@ -228,46 +269,167 @@ export function LeftRail({
         </div>
       </div>
       <div className="border-b px-2 py-2" style={{ borderColor: "var(--border)" }}>
-        <label className="relative block">
-          <span className="sr-only">Filter studios</span>
-          <Search
-            size={12}
-            strokeWidth={1.75}
-            className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2"
-            style={{ color: "var(--text-faint)" }}
-          />
-          <input
-            type="text"
-            value={filterQuery}
-            onChange={(event) => setFilterQuery(event.target.value)}
-            onKeyDown={onFilterKeyDown}
-            placeholder="Filter studios…"
-            autoComplete="off"
-            spellCheck={false}
-            className="w-full rounded-[3px] border py-1 pl-6 pr-6 text-[11px] outline-none"
+        <div
+          className="grid grid-cols-2 gap-1 rounded-[3px] p-0.5"
+          style={{ background: "var(--bg-2)" }}
+          role="group"
+          aria-label="Rail mode"
+        >
+          <button
+            type="button"
+            className="rounded-[2px] px-1.5 py-1 text-[10px] font-semibold"
             style={{
-              background: "var(--bg-2)",
-              borderColor: "var(--border)",
-              color: "var(--text)",
+              background: railMode === "focused" ? "var(--accent-soft)" : "transparent",
+              color: railMode === "focused" ? "var(--text)" : "var(--text-muted)",
             }}
-            data-testid="rail-filter"
-          />
-          {filterQuery.length > 0 && (
+            aria-pressed={railMode === "focused"}
+            data-testid="rail-mode-focused"
+            onClick={() => setRailMode("focused")}
+          >
+            Focused
+          </button>
+          <button
+            type="button"
+            className="rounded-[2px] px-1.5 py-1 text-[10px] font-semibold"
+            style={{
+              background: railMode === "all" ? "var(--accent-soft)" : "transparent",
+              color: railMode === "all" ? "var(--text)" : "var(--text-muted)",
+            }}
+            aria-pressed={railMode === "all"}
+            data-testid="rail-mode-all"
+            onClick={() => setRailMode("all")}
+          >
+            All Tools (46)
+          </button>
+        </div>
+      </div>
+      {railMode === "all" ? (
+        <div className="border-b px-2 py-2" style={{ borderColor: "var(--border)" }}>
+          <label className="relative block">
+            <span className="sr-only">Filter studios</span>
+            <Search
+              size={12}
+              strokeWidth={1.75}
+              className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2"
+              style={{ color: "var(--text-faint)" }}
+            />
+            <input
+              type="text"
+              value={filterQuery}
+              onChange={(event) => setFilterQuery(event.target.value)}
+              onKeyDown={onFilterKeyDown}
+              placeholder="Filter studios…"
+              autoComplete="off"
+              spellCheck={false}
+              className="w-full rounded-[3px] border py-1 pl-6 pr-6 text-[11px] outline-none"
+              style={{
+                background: "var(--bg-2)",
+                borderColor: "var(--border)",
+                color: "var(--text)",
+              }}
+              data-testid="rail-filter"
+            />
+            {filterQuery.length > 0 && (
+              <button
+                type="button"
+                onClick={clearFilter}
+                className="absolute right-1 top-1/2 flex h-4 w-4 -translate-y-1/2 items-center justify-center rounded-[2px]"
+                style={{ color: "var(--text-muted)" }}
+                aria-label="Clear studio filter"
+                data-testid="rail-filter-clear"
+              >
+                <X size={11} strokeWidth={2} />
+              </button>
+            )}
+          </label>
+        </div>
+      ) : null}
+      <div className="scroll-thin flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2">
+        {railMode === "focused" ? (
+          <>
             <button
               type="button"
-              onClick={clearFilter}
-              className="absolute right-1 top-1/2 flex h-4 w-4 -translate-y-1/2 items-center justify-center rounded-[2px]"
-              style={{ color: "var(--text-muted)" }}
-              aria-label="Clear studio filter"
-              data-testid="rail-filter-clear"
+              onClick={() => onOpenWorkflows?.()}
+              className="flex w-full items-center gap-2 rounded-[3px] px-2 py-2 text-left"
+              style={{
+                background: workflowActive ? "var(--accent-soft)" : "var(--bg-2)",
+                color: "var(--text)",
+                boxShadow: workflowActive ? "inset 2px 0 0 var(--accent)" : "none",
+              }}
+              data-testid="rail-workflows"
             >
-              <X size={11} strokeWidth={2} />
+              <Workflow size={14} strokeWidth={1.75} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[12px] font-semibold">Workflows</span>
+                <span className="block truncate text-[10px]" style={{ color: "var(--text-faint)" }}>
+                  Guided multi-step investigations
+                </span>
+              </span>
             </button>
-          )}
-        </label>
-      </div>
-      <div className="scroll-thin flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2">
-        {visibleGroups.length === 0 ? (
+            <div className="px-1 pt-1 text-[10px] font-semibold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+              Task hubs
+            </div>
+            <ul className="flex flex-col gap-0.5">
+              {CORE_HUBS.map((hub) => {
+                const Icon = HUB_ICONS[hub.id];
+                const isActive = activeHub?.id === hub.id;
+                const isSecondary =
+                  secondaryActive !== null && hub.memberStudioIds.includes(secondaryActive) && !isActive;
+                return (
+                  <li key={hub.id}>
+                    <button
+                      type="button"
+                      onClick={() => onSelect(hub.primaryStudioId)}
+                      className="flex w-full items-start gap-2 rounded-[3px] px-2 py-1.5 text-left transition-colors"
+                      style={navButtonStyle(isActive, isSecondary)}
+                      title={hub.subtitle}
+                      data-testid={`rail-hub-${hub.id}`}
+                      aria-current={isActive ? "page" : undefined}
+                    >
+                      <Icon size={14} strokeWidth={1.75} className="mt-0.5 shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[12px]">{hub.label}</span>
+                        <span className="block truncate text-[10px]" style={{ color: "var(--text-faint)" }}>
+                          {hub.subtitle}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {showActiveTool && activeItem ? (
+              <div className="mt-2" data-testid="rail-active-tool">
+                <div
+                  className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-wide"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  Active Tool
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onSelect(activeItem.id)}
+                  className="flex w-full items-center gap-2 rounded-[3px] px-2 py-1.5 text-left"
+                  style={navButtonStyle(true, false)}
+                  data-testid={`nav-${activeItem.id}`}
+                  aria-current="page"
+                >
+                  <activeItem.icon size={14} strokeWidth={1.75} />
+                  <span className="flex-1 truncate text-[12px]">{activeItem.label}</span>
+                  {activeItem.id === "proposals" && pendingProposalCount > 0 && (
+                    <span
+                      className="rounded-[2px] px-1.5 py-0.5 text-[9px] mono"
+                      style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
+                      data-testid="rail-proposal-badge"
+                    >
+                      {pendingProposalCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+            ) : null}
+          </>
+        ) : visibleGroups.length === 0 ? (
           <div
             className="px-2 py-3 text-[11px]"
             style={{ color: "var(--text-faint)" }}
@@ -333,19 +495,7 @@ export function LeftRail({
                             type="button"
                             onClick={() => onSelect(item.id)}
                             className="flex w-full items-center gap-2 rounded-[3px] px-2 py-1.5 text-left transition-colors"
-                            style={{
-                              background: isActive
-                                ? "var(--accent-soft)"
-                                : isSecondary
-                                  ? "rgba(45, 114, 210, 0.08)"
-                                  : "transparent",
-                              color: isActive || isSecondary ? "var(--text)" : "var(--text-muted)",
-                              boxShadow: isActive
-                                ? "inset 2px 0 0 var(--accent)"
-                                : isSecondary
-                                  ? "inset 2px 0 0 var(--border-strong)"
-                                  : "none",
-                            }}
+                            style={navButtonStyle(isActive, isSecondary)}
                             data-testid={`nav-${item.id}`}
                             aria-current={isActive ? "page" : undefined}
                           >
@@ -379,6 +529,19 @@ export function LeftRail({
           })
         )}
       </div>
+      {railMode === "focused" ? (
+        <div className="border-t p-2" style={{ borderColor: "var(--border)" }}>
+          <button
+            type="button"
+            className="w-full rounded-[3px] px-2 py-1.5 text-left text-[11px]"
+            style={{ color: "var(--text-muted)" }}
+            data-testid="rail-show-all-tools"
+            onClick={() => setRailMode("all")}
+          >
+            Show all 46 tools →
+          </button>
+        </div>
+      ) : null}
     </nav>
   );
 }
