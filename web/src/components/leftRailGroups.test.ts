@@ -60,6 +60,7 @@ const ALL_APP_VIEWS = [
   "globalSearch",
   "redactionDiff",
   "pcap",
+  "board",
 ] as const satisfies readonly AppView[];
 
 type ListedAppView = (typeof ALL_APP_VIEWS)[number];
@@ -69,7 +70,7 @@ const listedAppViewsAreExhaustive: MissingListedAppView extends never ? true : n
 describe("leftRailGroups coverage", () => {
   it("lists every AppView in the independent catalog", () => {
     expect(listedAppViewsAreExhaustive).toBe(true);
-    expect(ALL_APP_VIEWS).toHaveLength(47);
+    expect(ALL_APP_VIEWS).toHaveLength(48);
   });
 
   it("covers every AppView exactly once with no duplicates or missing studios", () => {
@@ -131,7 +132,7 @@ describe("leftRailGroups filter matching", () => {
   it("treats blank queries as a full match", () => {
     expect(studioMatchesFilter("   ", "Workspace", "Command")).toBe(true);
     expect(filterLeftRailGroups("")).toHaveLength(6);
-    expect(filterLeftRailGroups("   ").flatMap((group) => group.viewIds)).toHaveLength(47);
+    expect(filterLeftRailGroups("   ").flatMap((group) => group.viewIds)).toHaveLength(48);
   });
 
   it("filters studios by label and keeps matching groups", () => {
@@ -185,6 +186,7 @@ describe("focused core hubs", () => {
     expect(coreHubForStudio("mission")?.id).toBe("overview");
     expect(coreHubForStudio("dossier360")?.id).toBe("investigate");
     expect(coreHubForStudio("triad")?.id).toBe("mapGraph");
+    expect(coreHubForStudio("board")?.id).toBe("mapGraph");
     expect(isCoreHubStudio("graph")).toBe(false);
     expect(isCoreHubStudio("resolution")).toBe(false);
     expect(coreHubForStudio("graph")).toBeNull();

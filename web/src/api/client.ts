@@ -117,6 +117,10 @@ import type {
   PcapAnalyzeRequest,
   PcapPromoteRequest,
   PcapPromoteReport,
+  BoardSnapshot,
+  CreateBoardRequest,
+  InvestigationBoard,
+  PutBoardRequest,
   CaseCompareQuery,
   CaseCompareView,
   AchSensitivityQuery,
@@ -1960,6 +1964,65 @@ export class ApiClient {
       `/v1/cases/${encodeURIComponent(id)}/pcap/promote`,
       "POST",
       body,
+      signal,
+    );
+  }
+
+  async listBoards(id: string, signal?: AbortSignal): Promise<InvestigationBoard[]> {
+    return this.getJson<InvestigationBoard[]>(
+      `/v1/cases/${encodeURIComponent(id)}/boards`,
+      signal,
+    );
+  }
+
+  async createBoard(
+    id: string,
+    body: CreateBoardRequest,
+    signal?: AbortSignal,
+  ): Promise<InvestigationBoard> {
+    return this.sendJson<InvestigationBoard>(
+      `/v1/cases/${encodeURIComponent(id)}/boards`,
+      "POST",
+      body,
+      signal,
+    );
+  }
+
+  async getBoard(id: string, boardId: string, signal?: AbortSignal): Promise<BoardSnapshot> {
+    return this.getJson<BoardSnapshot>(
+      `/v1/cases/${encodeURIComponent(id)}/boards/${encodeURIComponent(boardId)}`,
+      signal,
+    );
+  }
+
+  async putBoard(
+    id: string,
+    boardId: string,
+    body: PutBoardRequest,
+    signal?: AbortSignal,
+  ): Promise<BoardSnapshot> {
+    return this.sendJson<BoardSnapshot>(
+      `/v1/cases/${encodeURIComponent(id)}/boards/${encodeURIComponent(boardId)}`,
+      "PUT",
+      body,
+      signal,
+    );
+  }
+
+  async deleteBoard(id: string, boardId: string, signal?: AbortSignal): Promise<void> {
+    await this.sendJson<void>(
+      `/v1/cases/${encodeURIComponent(id)}/boards/${encodeURIComponent(boardId)}`,
+      "DELETE",
+      undefined,
+      signal,
+    );
+  }
+
+  async seedBoard(id: string, boardId: string, signal?: AbortSignal): Promise<BoardSnapshot> {
+    return this.sendJson<BoardSnapshot>(
+      `/v1/cases/${encodeURIComponent(id)}/boards/${encodeURIComponent(boardId)}/seed`,
+      "POST",
+      {},
       signal,
     );
   }
