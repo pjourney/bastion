@@ -47,11 +47,12 @@ use crate::model::{
     IngestEntityStatus, IngestPreviewReport, IntelligenceDossierView, InvestigationData,
     LineageStudioOptions, LineageStudioView, LinkPredictOptions, LinkPredictRankBy,
     MAX_BUCKET_SECS, MAX_CUSTODY_VERIFY_BYTES, MAX_INGEST_PAYLOAD_BYTES, MAX_MIN_COMMON_NEIGHBORS,
-    MAX_NOTEBOOK_PAYLOAD_BYTES, MAX_PREDICT_LIMIT, MAX_STIX_BUNDLE_BYTES, MAX_TZ_OFFSET_MINUTES,
-    MAX_VISUAL_QUERY_PAYLOAD_BYTES, MAX_WINDOW_SECS, MIN_PREDICT_LIMIT, MIN_TZ_OFFSET_MINUTES,
-    Marking, MotifsOptions, NotebookDocumentInput, NotebookExportView, NotebookPreviewView,
-    ObjectExplorerView, OntologyHealthView, OntologySchema, OntologySchemaPage,
-    OntologySchemaSaveResult, PathfindingRequest, PathfindingView, PatternOfLifeOptions,
+    MAX_NOTEBOOK_PAYLOAD_BYTES, MAX_PCAP_BYTES, MAX_PCAP_HTTP_BODY_BYTES, MAX_PREDICT_LIMIT,
+    MAX_STIX_BUNDLE_BYTES, MAX_TZ_OFFSET_MINUTES, MAX_VISUAL_QUERY_PAYLOAD_BYTES, MAX_WINDOW_SECS,
+    MIN_PREDICT_LIMIT, MIN_TZ_OFFSET_MINUTES, Marking, MotifsOptions, NotebookDocumentInput,
+    NotebookExportView, NotebookPreviewView, ObjectExplorerView, OntologyHealthView,
+    OntologySchema, OntologySchemaPage, OntologySchemaSaveResult, PathfindingRequest,
+    PathfindingView, PatternOfLifeOptions, PcapAnalysisReport, PcapPromoteSelection,
     PlaybookCatalog, PlaybookCollectionHistory, PlaybookPlanOptions, PlaybookPlanReport,
     PlaybookRunReport, Proposal, ProposalStatus, ProposalStudioKind, ProposalStudioOptions,
     ProposalStudioStatusFilter, Provenance, RedactionDiffRequest, RedactionDiffView, Relationship,
@@ -65,9 +66,10 @@ use crate::model::{
     Timestamp, ViewsStudioOptions, ViewsStudioPreview, ViewsStudioView, VisualQueryRequest,
     VisualQueryResultView, WatchCondition, WatchEvaluationReport, WatchRule, WatchSeverity,
     WorkbenchAxis, WorkbenchLayoutsOptions, WorkbenchLayoutsView, WorkbenchRedactionSummary,
-    Workspace, ach_matrix, analyze_binary, analyze_corroboration_as_of, build_ingest_batch,
-    build_redaction_diff, build_stix_import_batch, build_stix_preview, bundle_payload_text,
-    decode_binary_base64, enforce_ach_simulate_payload_cap, enforce_assertion_conflict_payload_cap,
+    Workspace, ach_matrix, analyze_binary, analyze_corroboration_as_of, analyze_pcap,
+    build_ingest_batch, build_redaction_diff, build_stix_import_batch, build_stix_preview,
+    bundle_payload_text, decode_binary_base64, decode_pcap_base64,
+    enforce_ach_simulate_payload_cap, enforce_assertion_conflict_payload_cap,
     enforce_blueprint_payload_cap, enforce_bulk_triage_payload_cap, enforce_compare_payload_cap,
     enforce_notebook_payload_cap, enforce_pathfinding_payload_cap, lock_stix_import_provenance,
     materialize_geo_studio_as_of, parse_audit_studio_limit, parse_collector_studio_kind,
@@ -75,8 +77,9 @@ use crate::model::{
     parse_provenance_csv, parse_resolution_studio_entity_kind, parse_resolution_studio_min_score,
     parse_timeline_limit, parse_tracks_csv, parse_views_studio_kind, parse_workbench_hops,
     parse_workbench_kinds, parse_workbench_path_pair, parse_workbench_predicates,
-    parse_workbench_provenances, plan_stix_import, plan_structured_ingest, redact_investigation,
-    sample_binary_filename, sample_elf64_bytes, snapshot_as_of, validate_ach_sensitivity_spec,
+    parse_workbench_provenances, plan_stix_import, plan_structured_ingest,
+    promote_pcap_iocs_to_case, redact_investigation, sample_binary_filename, sample_elf64_bytes,
+    sample_pcap_bytes, snapshot_as_of, validate_ach_sensitivity_spec,
     validate_ach_simulate_request, validate_assertion_conflict_resolve_request,
     validate_assertion_conflict_studio_spec, validate_blindspot_studio_spec,
     validate_blueprint_apply_request, validate_bulk_triage_request, validate_case_compare_spec,
@@ -125,9 +128,9 @@ use crate::query::{
 use crate::storage::{ApplyContext, LinkHypothesisEvidence, NewFinding, SearchPage, Store};
 
 const OPENAPI_JSON: &str = include_str!("openapi.json");
-/// Global JSON body cap. Sized so a 16 MiB binary can arrive as base64.
-/// Custody verify still enforces its own 2 MiB payload check.
-const API_MAX_BODY_BYTES: usize = 24 * 1024 * 1024;
+/// Global JSON body cap. Covers Packet Forensics (48 MiB) and a 16 MiB binary
+/// encoded as base64. Custody verify still enforces its own 2 MiB payload check.
+const API_MAX_BODY_BYTES: usize = 48 * 1024 * 1024;
 
 #[derive(Clone)]
 struct ApiState {
@@ -307,6 +310,27 @@ pub fn router_with_ui_and_config(
         .route(
             "/v1/investigations/{id}/binary/promote",
             post(binary_promote_handler),
+        )
+        .route(
+            "/v1/cases/{id}/pcap/analyze",
+            post(pcap_analyze_handler).layer(DefaultBodyLimit::max(MAX_PCAP_HTTP_BODY_BYTES)),
+        )
+        .route(
+            "/v1/cases/{id}/pcap/promote",
+            post(pcap_promote_handler).layer(DefaultBodyLimit::max(MAX_PCAP_HTTP_BODY_BYTES)),
+        )
+        .route("/v1/cases/{id}/pcap/sample", get(pcap_sample_handler))
+        .route(
+            "/v1/investigations/{id}/pcap/analyze",
+            post(pcap_analyze_handler).layer(DefaultBodyLimit::max(MAX_PCAP_HTTP_BODY_BYTES)),
+        )
+        .route(
+            "/v1/investigations/{id}/pcap/promote",
+            post(pcap_promote_handler).layer(DefaultBodyLimit::max(MAX_PCAP_HTTP_BODY_BYTES)),
+        )
+        .route(
+            "/v1/investigations/{id}/pcap/sample",
+            get(pcap_sample_handler),
         )
         .route(
             "/api/v1/cases/{id}/redaction-diff",
@@ -3141,6 +3165,255 @@ async fn redaction_diff_handler(
         }
         Err(error) => Err(ApiError::bad_request(color_eyre::eyre::eyre!(error))),
     }
+}
+
+#[derive(Debug, Deserialize)]
+struct PcapAnalyzeBody {
+    #[serde(default)]
+    filename: Option<String>,
+    #[serde(default)]
+    payload_base64: Option<String>,
+    #[serde(default)]
+    payload: Option<String>,
+    #[serde(default)]
+    filter: Option<String>,
+    #[serde(default)]
+    use_sample: Option<bool>,
+}
+
+#[derive(Debug, Deserialize)]
+struct PcapPromoteBody {
+    #[serde(default)]
+    filename: Option<String>,
+    #[serde(default)]
+    payload_base64: Option<String>,
+    #[serde(default)]
+    payload: Option<String>,
+    #[serde(default)]
+    use_sample: Option<bool>,
+    #[serde(default)]
+    confirm: Option<bool>,
+    #[serde(default)]
+    tlp: Option<String>,
+    #[serde(default)]
+    marking: Option<String>,
+    #[serde(default)]
+    ips: Vec<String>,
+    #[serde(default)]
+    domains: Vec<String>,
+    #[serde(default)]
+    tls_snis: Vec<String>,
+    #[serde(default)]
+    ja3_hashes: Vec<String>,
+    #[serde(default)]
+    http_hosts: Vec<String>,
+}
+
+#[derive(Debug, serde::Serialize)]
+struct PcapPromoteReport {
+    created_entities: usize,
+    source_id: uuid::Uuid,
+    provenance: String,
+    sha256: String,
+    filename: String,
+    marking: String,
+    audit_entry_id: uuid::Uuid,
+    audit_hash: String,
+    iocs: crate::model::PcapIocs,
+}
+
+async fn pcap_analyze_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    body: Bytes,
+) -> ApiResult<Json<PcapAnalysisReport>> {
+    authorize(&headers, &state.token)?;
+    {
+        let store = state.store.lock().await;
+        store
+            .require_investigation(&id)
+            .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    }
+    let (bytes, filename, filter) = decode_pcap_request(&headers, &body)?;
+    analyze_pcap(&bytes, &filename, filter.as_deref())
+        .map(Json)
+        .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))
+}
+
+async fn pcap_sample_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+) -> ApiResult<Json<PcapAnalysisReport>> {
+    authorize(&headers, &state.token)?;
+    {
+        let store = state.store.lock().await;
+        store
+            .require_investigation(&id)
+            .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    }
+    analyze_pcap(&sample_pcap_bytes(), "bastion-sample.pcap", None)
+        .map(Json)
+        .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))
+}
+
+async fn pcap_promote_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    body: Result<Json<PcapPromoteBody>, JsonRejection>,
+) -> ApiResult<(StatusCode, Json<PcapPromoteReport>)> {
+    authorize(&headers, &state.token)?;
+    let Json(body) = body.map_err(ApiError::malformed_json)?;
+    if body.confirm != Some(true) {
+        return Err(ApiError::bad_request(color_eyre::eyre::eyre!(
+            "PCAP promote requires confirm: true"
+        )));
+    }
+    let bytes = decode_pcap_promote_bytes(&body)?;
+    let filename = body
+        .filename
+        .clone()
+        .unwrap_or_else(|| "capture.pcap".to_string());
+    let marking = parse_optional_marking(body.tlp.as_deref().or(body.marking.as_deref()))?;
+    let selection = PcapPromoteSelection {
+        ips: body.ips,
+        domains: body.domains,
+        tls_snis: body.tls_snis,
+        ja3_hashes: body.ja3_hashes,
+        http_hosts: body.http_hosts,
+    };
+    let mut store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    let data = store
+        .load_investigation(investigation.id)
+        .map_err(ApiError::internal)?;
+    let marking = if marking == Marking::Unmarked {
+        investigation.marking
+    } else {
+        marking
+    };
+    let (batch, plan) = promote_pcap_iocs_to_case(&data, &bytes, &filename, &selection, marking)
+        .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))?;
+    let summary = store
+        .apply_batch(
+            ApplyContext {
+                investigation_id: investigation.id,
+                page_id: None,
+                job_id: None,
+            },
+            &batch,
+        )
+        .map_err(map_authoring_store_error)?;
+    let source_id = summary.source_ids.first().copied().ok_or_else(|| {
+        ApiError::internal(color_eyre::eyre::eyre!(
+            "PCAP promote apply produced no source"
+        ))
+    })?;
+    let mut details = Fields::new();
+    details.push("provenance", Provenance::External.as_str());
+    details.push("pcap_sha256", plan.sha256.as_str());
+    details.push("filename", plan.filename.as_str());
+    details.push("marking", plan.marking.as_str());
+    details.push("entity_count", plan.entity_count.to_string());
+    let audit = store
+        .append_audit(
+            investigation.id,
+            AuditKind::PcapPromote,
+            &format!(
+                "PCAP IOC promotion (EXT) from {}: {} entit(y/ies) linked to {}",
+                plan.filename, plan.entity_count, plan.sha256
+            ),
+            details,
+            vec![source_id],
+        )
+        .map_err(map_authoring_store_error)?;
+    Ok((
+        StatusCode::CREATED,
+        Json(PcapPromoteReport {
+            created_entities: summary.new_entities,
+            source_id,
+            provenance: Provenance::External.as_str().to_string(),
+            sha256: plan.sha256,
+            filename: plan.filename,
+            marking: plan.marking,
+            audit_entry_id: audit.id,
+            audit_hash: audit.hash,
+            iocs: plan.iocs,
+        }),
+    ))
+}
+
+fn decode_pcap_request(
+    headers: &HeaderMap,
+    body: &Bytes,
+) -> ApiResult<(Vec<u8>, String, Option<String>)> {
+    if body.len() > MAX_PCAP_HTTP_BODY_BYTES {
+        return Err(ApiError::bad_request(color_eyre::eyre::eyre!(
+            "PCAP payload exceeds {MAX_PCAP_HTTP_BODY_BYTES} bytes"
+        )));
+    }
+    let content_type = headers
+        .get(axum::http::header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("");
+    if content_type.starts_with("application/json") || looks_like_json(body) {
+        let parsed: PcapAnalyzeBody = serde_json::from_slice(body).map_err(|error| {
+            ApiError::bad_request(color_eyre::eyre::eyre!("malformed PCAP JSON: {error}"))
+        })?;
+        let filename = parsed
+            .filename
+            .unwrap_or_else(|| "capture.pcap".to_string());
+        if parsed.use_sample == Some(true) {
+            return Ok((sample_pcap_bytes(), filename, parsed.filter));
+        }
+        let encoded = parsed.payload_base64.or(parsed.payload).ok_or_else(|| {
+            ApiError::bad_request(color_eyre::eyre::eyre!(
+                "PCAP analyze requires payload_base64, raw bytes, or use_sample"
+            ))
+        })?;
+        let bytes = decode_pcap_base64(&encoded)
+            .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))?;
+        if bytes.len() > MAX_PCAP_BYTES {
+            return Err(ApiError::bad_request(color_eyre::eyre::eyre!(
+                "capture exceeds {MAX_PCAP_BYTES} bytes"
+            )));
+        }
+        return Ok((bytes, filename, parsed.filter));
+    }
+    if body.len() > MAX_PCAP_BYTES {
+        return Err(ApiError::bad_request(color_eyre::eyre::eyre!(
+            "capture exceeds {MAX_PCAP_BYTES} bytes"
+        )));
+    }
+    Ok((body.to_vec(), "capture.pcap".to_string(), None))
+}
+
+fn decode_pcap_promote_bytes(body: &PcapPromoteBody) -> ApiResult<Vec<u8>> {
+    if body.use_sample == Some(true) {
+        return Ok(sample_pcap_bytes());
+    }
+    let encoded = body
+        .payload_base64
+        .as_deref()
+        .or(body.payload.as_deref())
+        .ok_or_else(|| {
+            ApiError::bad_request(color_eyre::eyre::eyre!(
+                "PCAP promote requires payload_base64 or use_sample"
+            ))
+        })?;
+    decode_pcap_base64(encoded)
+        .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))
+}
+
+fn looks_like_json(body: &Bytes) -> bool {
+    body.iter()
+        .copied()
+        .find(|byte| !byte.is_ascii_whitespace())
+        == Some(b'{')
 }
 
 #[derive(Debug, Deserialize)]

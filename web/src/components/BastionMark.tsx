@@ -2,7 +2,16 @@ type Props = {
   size?: number;
 };
 
-/** Geometric Bastion shield used in the rail, token gate, and help chrome. */
+export const BASTION_FORT_OUTER_PATH =
+  "M13.30 8.51 L16.00 2.60 L18.70 8.51 L22.29 11.12 L28.74 11.86 L23.96 16.25 L22.58 20.48 L23.88 26.84 L18.22 23.65 L13.78 23.65 L8.12 26.84 L9.42 20.48 L8.04 16.25 L3.26 11.86 L9.71 11.12 Z";
+export const BASTION_COURTYARD_PATH =
+  "M16.00 10.10 L21.61 14.18 L19.47 20.77 L12.53 20.77 L10.39 14.18 Z";
+export const BASTION_CITADEL_PATH =
+  "M16.00 12.15 L19.66 14.81 L18.26 19.11 L13.74 19.11 L12.34 14.81 Z";
+export const BASTION_KEEP_PATH =
+  "M16.00 14.10 L17.81 15.41 L17.12 17.54 L14.88 17.54 L14.19 15.41 Z";
+
+/** Top-down five-bastion star-fort used in the rail and favicon. */
 export function BastionMark({ size = 28 }: Props) {
   return (
     <svg
@@ -13,17 +22,10 @@ export function BastionMark({ size = 28 }: Props) {
       focusable="false"
     >
       <rect width="32" height="32" rx="3" fill="#0b0f14" />
-      <path
-        fill="#2d72d2"
-        d="M16 2.6 27.4 7.5v8.4c0 6.7-4.7 11.8-11.4 13.6C9.3 27.7 4.6 22.6 4.6 15.9V7.5L16 2.6Z"
-      />
-      <path
-        fill="#11161d"
-        d="M16 5.3 24.8 9.1v6.7c0 5.2-3.6 9.2-8.8 10.7-5.2-1.5-8.8-5.5-8.8-10.7V9.1L16 5.3Z"
-      />
-      <path fill="#2d72d2" d="M9.2 11.8h2.5v2.7H9.2zm5.15 0h2.5v2.7h-2.5zm5.15 0h2.5v2.7h-2.5z" />
-      <path fill="#2d72d2" d="M12.9 16.4h6.2v7.4h-6.2z" />
-      <path fill="#11161d" d="M14.5 18.1h3v5.7h-3z" />
+      <path fill="#2d72d2" d={BASTION_FORT_OUTER_PATH} />
+      <path fill="#11161d" d={BASTION_COURTYARD_PATH} />
+      <path fill="#2d72d2" d={BASTION_CITADEL_PATH} />
+      <path fill="#11161d" d={BASTION_KEEP_PATH} />
     </svg>
   );
 }

@@ -19,9 +19,9 @@ The `os-int` binary remains a compatibility alias. The library crate stays `os_i
 - **Ed25519** release signing and offline custody verification (`bastion release`).
 - TLP marking-ceiling enforcement from **`TLP:CLEAR`** through **`TLP:RED`** (plus `unmarked` and `TLP:AMBER+STRICT`). Queries, studios, and exports honour `--max-marking` / `?max_marking=`.
 
-### 46-studio embedded web workbench (`bastion ui`)
+### 48-studio embedded web workbench (`bastion ui`)
 
-`bastion ui` serves the SPA and the localhost ontology API on loopback (`127.0.0.1:8787` by default). The left rail opens in **Focused** mode with six task hubs. **All Tools (47)** still groups every studio into six collapsible domains (`web/src/components/leftRailGroups.ts`):
+`bastion ui` serves the SPA and the localhost ontology API on loopback (`127.0.0.1:8787` by default). The left rail opens in **Focused** mode with six task hubs. **All Tools (48)** still groups every studio into six collapsible domains (`web/src/components/leftRailGroups.ts`):
 
 | Domain | Studios |
 | --- | --- |
@@ -29,10 +29,10 @@ The `os-int` binary remains a compatibility alias. The library crate stays `os_i
 | **Ontology & Identity** | Ontology, Triad, Dossier 360, Dossier, Compare, Identifiers, Resolution, Bulk Triage, Assertions |
 | **Graph & Spatial** | Graph, Geo Map, Pathfinder, Ego Net, Relationships, Intel |
 | **Temporal & Detection** | Timeline, Replay, Anomalies, Snapshot Δ |
-| **Analysis & Reporting** | ACH Studio, ACH Sim, OQL Studio, Query Builder, Briefing, Notebook, Lineage |
+| **Analysis & Reporting** | ACH Studio, ACH Sim, OQL Studio, Query Builder, Briefing, Notebook, Lineage, Packet Forensics, Binary Analysis |
 | **Governance & Collection** | Release Gate, Redaction Diff, Blind Spots, Health, Evidence Vault, Audit, Audit Chain, Governance, Case Diff, Blueprints, Playbooks, Collectors, AI Review, STIX Studio |
 
-**Split View** opens a second studio beside the primary pane (`\` toggles; `g \` opens the recommended layout). The left rail opens in **Focused** mode: six task hubs plus **Workflows**. Switch to **All Tools (47)** when you need the full studio catalog. **`⌘K` / `Ctrl+K`** opens the command palette over guided workflows, every studio with a **Use when** hint, `g` chords, cases, and cross-case entity hits. **Enter** opens the highlighted studio in the primary pane; **Shift+Enter** opens it in Split View. Navigation uses **`g`** chords (`g o` Workspace, `g g` Graph, `g z` Dossier 360, and the rest of the rail).
+**Split View** opens a second studio beside the primary pane (`\` toggles; `g \` opens the recommended layout). The left rail opens in **Focused** mode: six task hubs plus **Workflows**. Switch to **All Tools (48)** when you need the full studio catalog. Workspace Overview is the case home: a live **Recommended Next Actions** strip and a **Quick Start Workflows** grid computed from the open case (pending proposals, unscored hypotheses, TLP-marked findings, audit, snapshots). Selecting an entity docks an **Entity Action Bar** under the top bar (Dossier 360, Search Around, Timeline, Cross-Case Sweep, Contradictions, Clear). **`⌘K` / `Ctrl+K`** opens the command palette over guided workflows, every studio with a **Use when** hint, `g` chords, cases, and cross-case entity hits. **Enter** opens the highlighted studio in the primary pane; **Shift+Enter** opens it in Split View. Navigation uses **`g`** chords (`g o` Workspace, `g g` Graph, `g z` Dossier 360, and the rest of the rail).
 
 ### Analytical engines
 

@@ -455,6 +455,12 @@ export const STUDIO_INTENTS: Record<StudioId, StudioIntent> = {
     keywords: ["lineage", "provenance", "reliability", "nato"],
     coreHub: "analyze",
   },
+  pcap: {
+    summary: "Offline PCAP and PCAPNG packet list, protocol tree, and hex dump.",
+    whenToUse: "Use when a capture file needs passive dissection, display filters, or EXT IOC promotion.",
+    keywords: ["pcap", "pcapng", "packets", "dns", "tls", "http", "beacon"],
+    coreHub: "analyze",
+  },
   releaseReadiness: {
     summary: "Pre-release TLP gate, redaction impact, and readiness score.",
     whenToUse: "Use when a brief is about to leave and TLP, redaction, and release gates must pass.",

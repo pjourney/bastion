@@ -8,6 +8,7 @@ import type {
   Entity,
   Finding,
   GovernanceTab,
+  Hypothesis,
   InvestigationSummary,
   Marking,
   ObjectExplorerView,
@@ -22,6 +23,7 @@ import { globalSearchOpenTarget } from "./features/globalSearch";
 import { EntityInspector } from "./components/EntityInspector";
 import { LeftRail } from "./components/LeftRail";
 import {
+  EntityActionBar,
   WorkflowLauncher,
   WorkflowStepperBar,
   createWorkflowSession,
@@ -85,6 +87,7 @@ type CaseBundle = {
   events: CaseEvent[];
   audit: AuditEntry[];
   hypothesesCount: number;
+  hypotheses: Hypothesis[];
   proposals: Proposal[];
 };
 
@@ -96,6 +99,7 @@ const EMPTY_BUNDLE: CaseBundle = {
   events: [],
   audit: [],
   hypothesesCount: 0,
+  hypotheses: [],
   proposals: [],
 };
 
@@ -125,6 +129,7 @@ const INSPECTOR_VIEWS: ReadonlySet<AppView> = new Set([
   "assertionConflicts",
   "releaseReadiness",
   "redactionDiff",
+  "pcap",
   "caseCompare",
   "achSensitivity",
   "egoNetwork",
@@ -392,6 +397,7 @@ export default function App() {
           events: events.events,
           audit: audit.audit,
           hypothesesCount: hypotheses.hypotheses.length,
+          hypotheses: hypotheses.hypotheses,
           proposals,
         });
         setVerify(verifyReport);
@@ -854,6 +860,7 @@ export default function App() {
             pane === "secondary" ? setSecondaryView(current, "compare") : setPrimaryView(current, "compare"),
           );
         }}
+        onStartWorkflow={startWorkflow}
         onRunPathfinderPair={(leftId, rightId) => {
           setPathSourceId(leftId);
           setPathTargetId(rightId);
@@ -931,6 +938,34 @@ export default function App() {
           pendingChord={pendingChord}
           onOpenShortcutHelp={() => setShortcutHelpOpen(true)}
         />
+        {selectedEntity ? (
+          <EntityActionBar
+            entity={selectedEntity}
+            caseMarking={maxMarking}
+            onOpenDossier360={(entityId) => {
+              setSelectedEntityId(entityId);
+              setView("dossier360");
+            }}
+            onSearchAround={(entityId) => {
+              setSelectedEntityId(entityId);
+              setView("graph");
+              setSearchAroundRequest({ entityId });
+            }}
+            onOpenTimeline={(entityId) => {
+              setSelectedEntityId(entityId);
+              setView("timeline");
+            }}
+            onCrossCaseSweep={(entityId) => {
+              setSelectedEntityId(entityId);
+              startWorkflow("cross-case-investigation-sweep");
+            }}
+            onCheckContradictions={(entityId) => {
+              setSelectedEntityId(entityId);
+              setView("assertionConflicts");
+            }}
+            onClearSelection={() => setSelectedEntityId(null)}
+          />
+        ) : null}
         <WorkbenchToolbar
           state={split}
           presets={layoutPresets}

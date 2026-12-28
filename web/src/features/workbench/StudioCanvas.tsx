@@ -7,9 +7,11 @@ import type {
   Entity,
   Finding,
   GovernanceTab,
+  Hypothesis,
   Investigation,
   InvestigationSummary,
   Marking,
+  Proposal,
   Relationship,
   Source,
   GlobalSearchStudioHit,
@@ -36,6 +38,7 @@ import { AssertionConflictsStudio } from "../assertionConflicts";
 import { ReleaseReadinessStudio } from "../releaseReadiness";
 import { RedactionDiffStudio } from "../redactionDiff";
 import { BinaryStudio } from "../binary";
+import { PcapStudio } from "../pcap";
 import { CaseCompareStudio } from "../caseCompare";
 import { GlobalSearchStudio } from "../globalSearch";
 import { AchSensitivityStudio } from "../achSensitivity";
@@ -71,6 +74,8 @@ export type CaseBundle = {
   events: CaseEvent[];
   audit: AuditEntry[];
   hypothesesCount: number;
+  hypotheses: Hypothesis[];
+  proposals: Proposal[];
 };
 
 export type StudioCanvasProps = {
@@ -132,6 +137,7 @@ export type StudioCanvasProps = {
   compareEntityIds: string[];
   onPersistCompareEntityIds: (entityIds: string[]) => void;
   onOpenSearchHit: (hit: GlobalSearchStudioHit) => void;
+  onStartWorkflow: (workflowId: string) => void;
 };
 
 export function StudioCanvas(props: StudioCanvasProps) {
@@ -258,11 +264,15 @@ export function StudioCanvas(props: StudioCanvasProps) {
           findings={bundle.findings}
           eventsCount={bundle.events.length}
           hypothesesCount={bundle.hypothesesCount}
+          hypotheses={bundle.hypotheses}
+          proposals={bundle.proposals}
           audit={bundle.audit}
           verify={verify}
           onVerified={props.onVerified}
           onOpenOntology={() => props.onChangeView("ontology")}
           onOpenAudit={() => props.onChangeView("audit")}
+          onStartWorkflow={props.onStartWorkflow}
+          onOpenStudio={props.onChangeView}
         />
       )}
       {investigation && view === "ontology" && (
@@ -632,6 +642,9 @@ export function StudioCanvas(props: StudioCanvasProps) {
       )}
       {investigation && view === "binaryAnalysis" && (
         <BinaryStudio client={client} caseId={investigation.id} caseMarking={caseMarking} />
+      )}
+      {investigation && view === "pcap" && (
+        <PcapStudio client={client} caseId={investigation.id} caseMarking={caseMarking} />
       )}
       {investigation && view === "achSensitivity" && (
         <AchSensitivityStudio
