@@ -320,7 +320,7 @@ function Kpi({
   tone?: "ok" | "warn" | "danger";
 }) {
   const color =
-    tone === "danger" ? "var(--danger)" : tone === "warn" ? "var(--warning, #d4a017)" : "var(--text)";
+    tone === "danger" ? "var(--danger)" : tone === "warn" ? "var(--warning, #c48b3b)" : "var(--text)";
   return (
     <div
       className="rounded-[3px] border px-3 py-2"
@@ -387,7 +387,7 @@ function OperationsTable({
                 <span
                   className="rounded-[2px] px-1.5 py-0.5 text-[10px]"
                   style={{
-                    background: row.audit_chain_ok ? "var(--accent-soft)" : "rgba(180,40,40,0.18)",
+                    background: row.audit_chain_ok ? "var(--accent-soft)" : "rgba(201,84,84,0.12)",
                     color: row.audit_chain_ok ? "var(--accent)" : "var(--danger)",
                   }}
                 >
@@ -420,10 +420,10 @@ function ProvenanceBar({ row }: { row: PortfolioCaseRow }) {
   const total = provenanceTotal(row) || 1;
   const mix = row.provenance_mix;
   const segments = [
-    { key: "COL", value: mix.collected, color: "var(--accent)" },
-    { key: "EXT", value: mix.extracted, color: "#6aa84f" },
-    { key: "ANL", value: mix.analyst, color: "#c9a227" },
-    { key: "AI", value: mix.ai, color: "#a64d79" },
+    { key: "COL", value: mix.collected, color: "var(--col)" },
+    { key: "EXT", value: mix.extracted, color: "var(--ext)" },
+    { key: "ANL", value: mix.analyst, color: "#c48b3b" },
+    { key: "AI", value: mix.ai, color: "#8a72c4" },
   ];
   return (
     <div>
@@ -509,7 +509,7 @@ function OverlapPanel({
                         type="button"
                         className="h-8 w-10 rounded-[2px] text-[10px] mono"
                         style={{
-                          background: `rgba(45, 114, 210, ${0.12 + intensity * 0.75})`,
+                          background: `rgba(78, 128, 189, ${0.12 + intensity * 0.75})`,
                           color: "var(--text)",
                         }}
                         title={`${cell?.shared_entity_count ?? 0} shared · Jaccard ${(cell?.jaccard_score ?? 0).toFixed(3)}`}

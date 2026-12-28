@@ -37,9 +37,9 @@ type Props = {
 
 const CONFIDENCE_TONE: Record<Confidence, string> = {
   unknown: "var(--text-muted)",
-  low: "#c87619",
-  medium: "#5b91e0",
-  high: "#3d9b6a",
+  low: "#c48b3b",
+  medium: "#4e80bd",
+  high: "#3d9970",
   confirmed: "var(--ok)",
 };
 

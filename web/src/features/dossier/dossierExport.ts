@@ -124,20 +124,20 @@ export function renderComposedMarkdown(dossier: ComposedDossier): string {
   return lines.join("\n");
 }
 
-const INLINE_CSS = `body{margin:0;background:#0b0f14;color:#d7dee8;font:13px/1.45 "IBM Plex Sans",Segoe UI,Helvetica Neue,sans-serif}
+const INLINE_CSS = `body{margin:0;background:#0c0e12;color:#e8ecf2;font:13px/1.45 "IBM Plex Sans",Segoe UI,Helvetica Neue,sans-serif}
 @media print{body{background:#fff;color:#111}}
 .wrap{max-width:920px;margin:0 auto;padding:28px 20px 48px}
-header.case{border-bottom:1px solid #242f3d;padding-bottom:16px;margin-bottom:20px}
+header.case{border-bottom:1px solid #2a3140;padding-bottom:16px;margin-bottom:20px}
 h1{font-size:22px;margin:0 0 8px;letter-spacing:-0.02em}
-h2{font-size:14px;text-transform:uppercase;letter-spacing:0.12em;color:#8b98a8;margin:28px 0 10px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:0.12em;color:#9ca6b8;margin:28px 0 10px}
 h3{font-size:14px;margin:0 0 6px}
-.meta{color:#8b98a8;font-size:12px}
-.badge{display:inline-block;padding:1px 6px;border:1px solid #314053;border-radius:2px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace}
-.banner{border:1px solid #a66321;background:rgba(166,99,33,0.12);padding:10px 12px;border-radius:3px;margin:12px 0}
+.meta{color:#9ca6b8;font-size:12px}
+.badge{display:inline-block;padding:1px 6px;border:1px solid #3a4356;border-radius:2px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.banner{border:1px solid rgba(196,139,59,0.26);background:rgba(196,139,59,0.09);padding:10px 12px;border-radius:3px;margin:12px 0}
 .banner table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
-.banner th,.banner td{text-align:left;padding:4px 6px;border-top:1px solid #314053}
-article{border:1px solid #242f3d;border-radius:3px;padding:12px;margin:8px 0;background:#11161d}
-.custody{margin-top:28px;padding-top:12px;border-top:1px solid #242f3d;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#8b98a8}
+.banner th,.banner td{text-align:left;padding:4px 6px;border-top:1px solid #3a4356}
+article{border:1px solid #2a3140;border-radius:3px;padding:12px;margin:8px 0;background:#11141a}
+.custody{margin-top:28px;padding-top:12px;border-top:1px solid #2a3140;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#9ca6b8}
 .summary{white-space:pre-wrap}`;
 
 function htmlItem(item: ComposedItem): string {

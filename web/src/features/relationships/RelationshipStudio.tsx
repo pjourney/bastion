@@ -226,8 +226,8 @@ export function RelationshipStudio({
                             type="button"
                             className="w-full rounded-[3px] border px-2 py-2 text-left"
                             style={{
-                              borderColor: selected ? "var(--accent, #5b91e0)" : "var(--border)",
-                              background: `rgba(91, 145, 224, ${0.08 + intensity * 0.55})`,
+                              borderColor: selected ? "var(--accent, #4e80bd)" : "var(--border)",
+                              background: `rgba(78, 128, 189, ${0.08 + intensity * 0.55})`,
                             }}
                             data-testid={`relationship-heatmap-${sourceKind}-${targetKind}`}
                             onClick={() => setUi((current) => toggleHeatmapCell(current, sourceKind, targetKind))}
@@ -395,7 +395,7 @@ function RelationshipRow({
           <div className="h-1.5 w-16 overflow-hidden rounded-full" style={{ background: "var(--border)" }}>
             <div
               className="h-full"
-              style={{ width: `${Math.round(row.confidence * 100)}%`, background: "var(--accent, #5b91e0)" }}
+              style={{ width: `${Math.round(row.confidence * 100)}%`, background: "var(--accent, #4e80bd)" }}
             />
           </div>
           <span>{row.confidence.toFixed(2)}</span>

@@ -122,7 +122,7 @@ function renderCitedPreview(
         <span
           key={`${part}-${index}`}
           className="mx-0.5 rounded-[2px] px-1 text-[11px] font-semibold"
-          style={{ color: "#c45c5c", background: "rgba(196, 92, 92, 0.12)" }}
+          style={{ color: "#c95454", background: "rgba(201, 84, 84, 0.12)" }}
           data-testid="notebook-redacted-chip"
         >
           {part}
@@ -134,7 +134,7 @@ function renderCitedPreview(
         <span
           key={`${part}-${index}`}
           className="mx-0.5 rounded-[2px] px-1 text-[11px] font-semibold"
-          style={{ color: "#c87619", background: "rgba(200, 118, 25, 0.12)" }}
+          style={{ color: "#c48b3b", background: "rgba(196, 139, 59, 0.09)" }}
           data-testid="notebook-unresolved-chip"
         >
           {part}
@@ -382,8 +382,8 @@ export function NotebookStudio({
           className="border-b px-4 py-2 text-[12px] font-semibold"
           style={{
             borderColor: "var(--border)",
-            background: "rgba(200, 118, 25, 0.16)",
-            color: "#c87619",
+            background: "rgba(196, 139, 59, 0.09)",
+            color: "#c48b3b",
           }}
           data-testid="notebook-ai-warning"
         >

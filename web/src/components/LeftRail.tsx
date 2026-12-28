@@ -199,7 +199,7 @@ function navButtonStyle(isActive: boolean, isSecondary: boolean): {
   boxShadow: string;
 } {
   return {
-    background: isActive ? "var(--accent-soft)" : isSecondary ? "rgba(45, 114, 210, 0.08)" : "transparent",
+    background: isActive ? "var(--accent-soft)" : isSecondary ? "rgba(78, 128, 189, 0.10)" : "transparent",
     color: isActive || isSecondary ? "var(--text)" : "var(--text-muted)",
     boxShadow: isActive
       ? "inset 2px 0 0 var(--accent)"

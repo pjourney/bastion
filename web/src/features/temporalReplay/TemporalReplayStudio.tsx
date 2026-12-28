@@ -256,7 +256,7 @@ export function TemporalReplayStudio({
       <button
         type="button"
         className="w-fit rounded-[3px] px-3 py-1 text-[12px] font-semibold"
-        style={{ background: "var(--accent)", color: "#f4f8ff" }}
+        style={{ background: "var(--accent)", color: "#f4f7fb" }}
         onClick={() => {
           void load();
         }}
@@ -423,9 +423,9 @@ export function TemporalReplayStudio({
             }
             const ring =
               node.status === "added"
-                ? "#3d9b6a"
+                ? "#3d9970"
                 : node.status === "changed"
-                  ? "#d4923c"
+                  ? "#c48b3b"
                   : "var(--border-strong)";
             return (
               <g
@@ -437,12 +437,12 @@ export function TemporalReplayStudio({
               >
                 <circle
                   r={node.in_focus_neighborhood ? 16 : 12}
-                  fill="var(--bg-2, #152033)"
+                  fill="var(--bg-2, #161a22)"
                   stroke={ring}
                   strokeWidth={node.status === "added" ? 3 : 2}
                 />
                 {node.status === "added" && (
-                  <circle r="20" fill="none" stroke="#3d9b6a" strokeOpacity="0.45" strokeWidth="2">
+                  <circle r="20" fill="none" stroke="#3d9970" strokeOpacity="0.45" strokeWidth="2">
                     <animate attributeName="r" values="16;22;16" dur="1.4s" repeatCount="indefinite" />
                     <animate
                       attributeName="stroke-opacity"

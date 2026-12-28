@@ -601,7 +601,7 @@ export function GraphCanvas({
               fill = GRAPH_COLORS.retained;
               nodeOpacity = 0.75;
             }
-            let stroke = isSelected || isHover ? GRAPH_COLORS.selected : "rgba(11,15,20,0.85)";
+            let stroke = isSelected || isHover ? GRAPH_COLORS.selected : "rgba(12,14,18,0.85)";
             let strokeWidth = isSelected ? 2.4 : 1.2;
             if (isBridge) {
               stroke = GRAPH_COLORS.articulation;

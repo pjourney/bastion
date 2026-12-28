@@ -42,12 +42,12 @@ import {
 } from "./timelineState";
 
 const TRACK_BAR_FILL: Record<TimelineTrack, string> = {
-  observation: "rgba(45, 114, 210, 0.72)",
-  assertion: "rgba(62, 160, 110, 0.72)",
-  relationship: "rgba(200, 118, 25, 0.72)",
-  snapshot: "rgba(113, 87, 217, 0.72)",
-  watch_trigger: "rgba(205, 66, 70, 0.72)",
-  audit: "rgba(139, 152, 168, 0.72)",
+  observation: "rgba(78, 128, 189, 0.62)",
+  assertion: "rgba(61, 153, 112, 0.62)",
+  relationship: "rgba(196, 139, 59, 0.72)",
+  snapshot: "rgba(138, 114, 196, 0.62)",
+  watch_trigger: "rgba(201, 84, 84, 0.72)",
+  audit: "rgba(156, 166, 184, 0.62)",
 };
 
 type Props = {

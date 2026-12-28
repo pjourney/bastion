@@ -46,10 +46,10 @@ import {
 import { WORLD_LAND_POLYGONS, buildGraticuleLines } from "./worldMapPolygons";
 
 const MARKER_COLORS: Record<ProvenanceBadgeCode, string> = {
-  COL: "#5b91e0",
-  EXT: "#4db6ac",
-  ANL: "#d4923c",
-  AI: "#8f79e3",
+  COL: "#3d9970",
+  EXT: "#4e80bd",
+  ANL: "#c48b3b",
+  AI: "#8a72c4",
 };
 
 type Props = {
@@ -588,14 +588,14 @@ function WorldMap({
         onPointerUp={onPanEnd}
         onPointerLeave={onPanEnd}
       >
-        <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#0b0f14" />
+        <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="#0c0e12" />
         <g transform={`translate(${transform.offsetX} ${transform.offsetY}) scale(${transform.scale})`}>
           {WORLD_LAND_POLYGONS.map((ring, index) => (
             <path
               key={`land-${index}`}
               d={polygonToSvgPath(ring)}
-              fill="#161d26"
-              stroke="#242f3d"
+              fill="#161a22"
+              stroke="#2a3140"
               strokeWidth={0.6}
             />
           ))}
@@ -610,7 +610,7 @@ function WorldMap({
                   key={`grat-${index}`}
                   d={projectedPolylinePath([from, to])}
                   fill="none"
-                  stroke={isPrime || isEquator ? "#314053" : "#1b2430"}
+                  stroke={isPrime || isEquator ? "#3a4356" : "#1d222c"}
                   strokeWidth={isPrime || isEquator ? 0.9 : 0.4}
                 />
               );
@@ -625,8 +625,8 @@ function WorldMap({
                 onClick={() => onSelectCluster(cluster.id)}
                 data-testid={`geo-studio-cluster-${cluster.id}`}
               >
-                <circle r={12} fill="rgba(91, 145, 224, 0.16)" stroke="#5b91e0" strokeWidth={0.8} />
-                <text textAnchor="middle" y={3} fill="#d6dee8" fontSize={8} className="mono">
+                <circle r={12} fill="rgba(78, 128, 189, 0.14)" stroke="#4e80bd" strokeWidth={0.8} />
+                <text textAnchor="middle" y={3} fill="#e8ecf2" fontSize={8} className="mono">
                   {cluster.member_count}
                 </text>
               </g>
@@ -640,7 +640,7 @@ function WorldMap({
                 { lon: arc.to_lon, lat: arc.to_lat },
               )}
               fill="none"
-              stroke="#314053"
+              stroke="#3a4356"
               strokeWidth={1.1}
               data-testid={`geo-studio-arc-${arc.relationship_id}`}
             />
@@ -666,7 +666,7 @@ function WorldMap({
                 <circle
                   r={isSelected ? 5.5 : 4}
                   fill={MARKER_COLORS[badge]}
-                  stroke={isSelected ? "#e2e8f0" : "#0b0f14"}
+                  stroke={isSelected ? "#e8ecf2" : "#0c0e12"}
                   strokeWidth={isSelected ? 1.5 : 0.8}
                 />
               </g>

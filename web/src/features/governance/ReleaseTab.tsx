@@ -169,8 +169,8 @@ export function ReleaseTab({
             className="mt-4 inline-flex items-center rounded-[3px] px-3 py-1.5 text-[13px] font-semibold tracking-wide"
             style={{
               background: verify?.valid
-                ? "rgba(35, 133, 81, 0.16)"
-                : "rgba(190, 55, 55, 0.18)",
+                ? "rgba(61, 153, 112, 0.12)"
+                : "rgba(201, 84, 84, 0.12)",
               color: verify?.valid ? "var(--ok)" : "var(--danger)",
               border: "1px solid var(--border)",
             }}
@@ -265,7 +265,7 @@ export function ReleaseTab({
             <button
               type="button"
               className="rounded-[3px] px-3 py-1.5 text-[12px] font-medium"
-              style={{ background: "var(--accent)", color: "#f4f8ff" }}
+              style={{ background: "var(--accent)", color: "#f4f7fb" }}
               onClick={() => void onExport()}
               disabled={busy}
               data-testid="export-download"

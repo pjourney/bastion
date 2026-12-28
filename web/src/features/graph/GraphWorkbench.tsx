@@ -1619,7 +1619,7 @@ export function GraphWorkbench({
             style={{
               borderColor: "var(--border)",
               background:
-                "linear-gradient(90deg, color-mix(in srgb, var(--bg-1) 88%, #0b1220), color-mix(in srgb, var(--bg-2) 82%, #132033))",
+                "linear-gradient(90deg, color-mix(in srgb, var(--bg-1) 88%, #0c0e12), color-mix(in srgb, var(--bg-2) 82%, #161a22))",
             }}
             data-testid="time-travel-strip"
           >

@@ -246,7 +246,7 @@ export function EvidenceVaultStudio({
                             style={{
                               borderColor:
                                 ui.natoReliability === reliability
-                                  ? "var(--accent, #5b91e0)"
+                                  ? "var(--accent, #4e80bd)"
                                   : "var(--border)",
                             }}
                             data-testid={`evidence-vault-nato-row-${reliability}`}
@@ -264,7 +264,7 @@ export function EvidenceVaultStudio({
                                 className="rounded-[3px] border px-2 py-2"
                                 style={{
                                   borderColor: "var(--border)",
-                                  background: `rgba(91, 145, 224, ${0.08 + intensity * 0.55})`,
+                                  background: `rgba(78, 128, 189, ${0.08 + intensity * 0.55})`,
                                 }}
                                 data-testid={`evidence-vault-nato-${reliability}${credibility}`}
                               >

@@ -64,8 +64,9 @@ export function WorkbenchToolbar({
         type="button"
         className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] border px-2 py-1 text-[11px]"
         style={{
-          borderColor: state.splitEnabled ? "var(--accent)" : "var(--border)",
-          color: state.splitEnabled ? "var(--accent)" : "var(--text-muted)",
+          borderColor: state.splitEnabled ? "var(--border-strong)" : "var(--border)",
+          color: state.splitEnabled ? "var(--text)" : "var(--text-muted)",
+          background: state.splitEnabled ? "var(--accent-selection)" : "transparent",
         }}
         onClick={onToggleSplit}
         data-testid="split-toggle"
@@ -119,8 +120,9 @@ export function WorkbenchToolbar({
         type="button"
         className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] border px-2 py-1 text-[11px]"
         style={{
-          borderColor: state.syncSelection ? "var(--accent)" : "var(--border)",
-          color: state.syncSelection ? "var(--accent)" : "var(--text-muted)",
+          borderColor: state.syncSelection ? "var(--border-strong)" : "var(--border)",
+          color: state.syncSelection ? "var(--text)" : "var(--text-muted)",
+          background: state.syncSelection ? "var(--accent-selection)" : "transparent",
         }}
         onClick={onToggleSync}
         data-testid="sync-selection-toggle"
@@ -133,7 +135,7 @@ export function WorkbenchToolbar({
         <button
           type="button"
           className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] border px-2 py-1 text-[11px]"
-          style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+          style={{ borderColor: "var(--border-strong)", color: "var(--text-muted)" }}
           onClick={() => onOpenDossier360(selectedEntityId)}
           data-testid="workbench-open-dossier360"
         >

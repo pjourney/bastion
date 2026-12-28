@@ -287,7 +287,7 @@ export function ViewsStudio({
       </div>
 
       {error && (
-        <div className="px-4 py-2 text-[12px]" style={{ color: "var(--danger, #cd4246)" }} data-testid="views-error">
+        <div className="px-4 py-2 text-[12px]" style={{ color: "var(--danger, #c95454)" }} data-testid="views-error">
           {error}
         </div>
       )}

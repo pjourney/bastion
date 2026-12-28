@@ -427,7 +427,7 @@ function TriageQueue({
                       <button
                         type="button"
                         className="rounded-[3px] border px-2 py-0.5 text-[11px]"
-                        style={{ borderColor: "rgba(35,133,81,0.55)", color: "var(--ok)" }}
+                        style={{ borderColor: "rgba(61,153,112,0.28)", color: "var(--ok)" }}
                         disabled={busy}
                         onClick={() => onDecideOne(card)}
                         data-testid={`approve-${card.id}`}
@@ -437,7 +437,7 @@ function TriageQueue({
                       <button
                         type="button"
                         className="rounded-[3px] border px-2 py-0.5 text-[11px]"
-                        style={{ borderColor: "rgba(205,66,70,0.55)", color: "var(--danger)" }}
+                        style={{ borderColor: "rgba(201,84,84,0.28)", color: "var(--danger)" }}
                         disabled={busy}
                         onClick={() => onDecideOne(card)}
                         data-testid={`reject-${card.id}`}
@@ -478,7 +478,7 @@ function TriageQueue({
             <button
               type="button"
               className="rounded-[3px] border px-2 py-1 text-[11px]"
-              style={{ borderColor: "rgba(35,133,81,0.55)", color: "var(--ok)" }}
+              style={{ borderColor: "rgba(61,153,112,0.28)", color: "var(--ok)" }}
               disabled={busy || !canConfirmBatch(ui.selectedIds, ui.rationale, "approve")}
               onClick={() => void onConfirm("approve")}
               data-testid="proposal-batch-approve"
@@ -488,7 +488,7 @@ function TriageQueue({
             <button
               type="button"
               className="rounded-[3px] border px-2 py-1 text-[11px]"
-              style={{ borderColor: "rgba(205,66,70,0.55)", color: "var(--danger)" }}
+              style={{ borderColor: "rgba(201,84,84,0.28)", color: "var(--danger)" }}
               disabled={busy || !canConfirmBatch(ui.selectedIds, ui.rationale, "reject")}
               onClick={() => void onConfirm("reject")}
               data-testid="proposal-batch-reject"
