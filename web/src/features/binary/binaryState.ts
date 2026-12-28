@@ -53,28 +53,28 @@ export function filterStrings(strings: readonly BinaryString[], query: string): 
 export function mnemonicTone(mnemonic: string): string {
   const head = mnemonic.trim().toLowerCase();
   if (head.startsWith("call")) {
-    return "text-[#2d72d2]";
+    return "text-[var(--accent)]";
   }
   if (head.startsWith("j") || head === "ret" || head === "retn") {
-    return "text-[#c87619]";
+    return "text-[var(--warn)]";
   }
   if (head === "cmp" || head === "test") {
-    return "text-[#7961db]";
+    return "text-[var(--ai)]";
   }
   return "text-[var(--text-primary)]";
 }
 
 export function edgeStroke(kind: string): string {
   if (kind === "conditional_true") {
-    return "#238551";
+    return "var(--ok)";
   }
   if (kind === "conditional_false") {
-    return "#cd4246";
+    return "var(--danger)";
   }
   if (kind === "unconditional" || kind === "fallthrough" || kind === "call") {
-    return "#2d72d2";
+    return "var(--accent)";
   }
-  return "#5f6b7c";
+  return "var(--text-muted)";
 }
 
 export function isCfgEdgeKind(value: string): value is CfgEdgeKind {

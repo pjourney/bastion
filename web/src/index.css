@@ -50,9 +50,7 @@
   --inspector-width: 380px;
   --font-ui: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-  --bg-canvas: var(--bg-0);
   --bg-surface: var(--bg-1);
-  --bg-inset: var(--bg-2);
   --border-default: var(--border);
   --text-primary: var(--text);
   --text-secondary: var(--text-muted);

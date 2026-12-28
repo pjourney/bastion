@@ -78,11 +78,11 @@ describe("binaryState", () => {
 
   it("formats addresses and colors branch mnemonics", () => {
     expect(formatVa(0x400100)).toBe("0x00400100");
-    expect(mnemonicTone("call")).toContain("2d72d2");
-    expect(mnemonicTone("je")).toContain("c87619");
-    expect(edgeStroke("conditional_true")).toBe("#238551");
-    expect(edgeStroke("conditional_false")).toBe("#cd4246");
-    expect(edgeStroke("unconditional")).toBe("#2d72d2");
+    expect(mnemonicTone("call")).toContain("var(--accent)");
+    expect(mnemonicTone("je")).toContain("var(--warn)");
+    expect(edgeStroke("conditional_true")).toBe("var(--ok)");
+    expect(edgeStroke("conditional_false")).toBe("var(--danger)");
+    expect(edgeStroke("unconditional")).toBe("var(--accent)");
   });
 
   it("lays out CFG blocks in source order without randomness", () => {
