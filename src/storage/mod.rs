@@ -26,6 +26,7 @@ mod rows;
 mod scale;
 mod schema;
 mod search;
+mod tradecraft;
 mod views;
 mod watch;
 
@@ -47,6 +48,7 @@ pub use search::{
     DEFAULT_GLOBAL_SEARCH_LIMIT, DEFAULT_SEARCH_LIMIT, MAX_GLOBAL_SEARCH_LIMIT, MAX_SEARCH_LIMIT,
     RawGlobalSearchHit, SearchHit, SearchOptions, SearchPage, fts5_is_available,
 };
+pub use tradecraft::{NewKeyAssumption, NewWarningIndicator};
 pub use watch::WatchRuleUpdate;
 
 use crate::model::{CataloguedLink, Identity, Investigation, InvestigationSummary, Marking, now};

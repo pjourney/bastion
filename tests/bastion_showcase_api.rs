@@ -2682,7 +2682,7 @@ async fn bastion_showcase_case_archive_studio() {
 
     let (status, studio) = get_json(&client, &base, token, "/v1/cases/studio").await;
     assert_eq!(status, reqwest::StatusCode::OK, "{studio}");
-    assert_eq!(studio["doctor"]["schema_version"], 18);
+    assert_eq!(studio["doctor"]["schema_version"], 19);
     assert_eq!(studio["doctor"]["archive_format_version"], 5);
     assert_eq!(studio["doctor"]["safety"]["passive_only"], true);
     assert_eq!(studio["doctor"]["safety"]["offline_local_first"], true);

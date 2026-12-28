@@ -42,7 +42,7 @@ fn stderr(output: &std::process::Output) -> String {
 }
 
 #[test]
-fn doctor_reports_schema_18() {
+fn doctor_reports_schema_19() {
     let (_guard, config, data) = sandbox();
     let output = run(&config, &data, &["doctor"]);
     assert!(
@@ -52,8 +52,8 @@ fn doctor_reports_schema_18() {
     );
     let text = stdout(&output);
     assert!(
-        text.contains("schema 18"),
-        "doctor should report schema 18, got {text}"
+        text.contains("schema 19"),
+        "doctor should report schema 19, got {text}"
     );
 }
 
