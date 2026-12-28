@@ -404,7 +404,7 @@ bastion view delete domains --case "Example Corp"
 
 When a saved view has a default marking ceiling and the caller also passes `--max-marking`, the **stricter** (lower) ceiling wins.
 
-In the embedded SPA, the left rail opens in **Focused** mode. **Workflows** launches a goal-first picker. Six task hubs cover daily work: **Overview** (Mission Control / Workspace), **Investigate** (Cross-Case Search + Dossier 360), **Map & Graph** (Triad Workspace), **Analyze** (ACH & Blind Spots), **Collect** (Playbooks & Evidence Vault), and **Brief & Release** (Briefing & Release Gate). A specialist studio opened from `⌘K` or a workflow step appears in an **Active Tool** slot. **All Tools (46)** restores the six-domain catalog and instant filter. Rail mode stays in memory for the session.
+In the embedded SPA, the left rail opens in **Focused** mode. **Workflows** launches a goal-first picker. Six task hubs cover daily work: **Overview** (Mission Control / Workspace), **Investigate** (Cross-Case Search + Dossier 360), **Map & Graph** (Triad Workspace), **Analyze** (ACH & Blind Spots), **Collect** (Playbooks & Evidence Vault), and **Brief & Release** (Briefing & Release Gate). A specialist studio opened from `⌘K` or a workflow step appears in an **Active Tool** slot. **All Tools (47)** restores the six-domain catalog and instant filter. Rail mode stays in memory for the session.
 
 Guided workflows chain existing studios: **Triage a New Target**, **Resolve Duplicate Identities**, **Trace Infrastructure & Links**, **Test Hypotheses & Check Gaps**, **Scrub TLP & Release a Brief**, and **Cross-Case Investigation Sweep**. Starting a workflow docks a stepper above the studio viewport. **Next Step**, **Back**, and numbered step pills switch studios while the active case and selected entity stay in place.
 
@@ -1063,7 +1063,7 @@ Inside a text field, letters insert text. They are not treated as commands until
 
 ### Embedded UI keyboard chords
 
-In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with **Workflows** and six task hubs. Switch to **All Tools (46)** to group every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. In All Tools mode, type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
+In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with **Workflows** and six task hubs. Switch to **All Tools (47)** to group every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. In All Tools mode, type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
 
 | Chord | Destination |
 | --- | --- |
@@ -1116,7 +1116,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with 
 | `g \` | Toggle split / open the recommended layout preset |
 | `?` | Toggle keyboard shortcuts reference |
 | `Esc` | Close shortcuts modal, or clear pending `g` chord |
-| `⌘K` / `Ctrl+K` | Command palette (search guided workflows and all 46 studios by label, domain, view id, intent, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
+| `⌘K` / `Ctrl+K` | Command palette (search guided workflows and all 47 studios by label, domain, view id, intent, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
 
 ## Troubleshooting
 

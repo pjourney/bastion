@@ -344,6 +344,14 @@ pub enum Command {
         #[command(subcommand)]
         command: TradecraftCommand,
     },
+    /// Passive offline static binary inspection and IOC promotion.
+    ///
+    /// Inspection never executes, emulates, or loads the artifact. Promotion writes
+    /// selected IOCs with external provenance and appends an audit row.
+    Binary {
+        #[command(subcommand)]
+        command: BinaryCommand,
+    },
     /// Cross-case entity pivot: lookup a value or find overlaps across investigations.
     Pivot {
         #[command(subcommand)]
@@ -1284,6 +1292,29 @@ pub enum SchemaCommand {
 }
 
 #[derive(Debug, Subcommand)]
+pub enum BinaryCommand {
+    /// Inspect an ELF, PE, or Mach-O file without executing it.
+    Inspect {
+        /// Path to the binary artifact.
+        file: PathBuf,
+        /// Print the full analysis report as JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Promote extracted IOCs from a binary into a case with EXT provenance.
+    Promote {
+        /// Path to the binary artifact.
+        file: PathBuf,
+        /// Investigation name, UUID, or unique UUID prefix.
+        #[arg(long = "case")]
+        case: String,
+        /// Marking stamped on promoted objects. Defaults to the case marking.
+        #[arg(long)]
+        tlp: Option<String>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
 pub enum BoardCommand {
     /// Create a board on a case.
     Create {
@@ -1887,6 +1918,7 @@ pub async fn run_with(mut cli: Cli) -> Result<()> {
         Some(Command::View { ref command }) => view_command(&cli, command),
         Some(Command::Schema { ref command }) => schema_command(&cli, command),
         Some(Command::Board { ref command }) => board_command(&cli, command),
+        Some(Command::Binary { ref command }) => binary_command(&cli, command),
         Some(Command::Tradecraft { ref command }) => tradecraft_command(&cli, command),
         Some(Command::Pivot { ref command }) => pivot_command(&cli, command),
         Some(Command::Diff {
@@ -4894,6 +4926,121 @@ fn view_delete_command(cli: &Cli, name: &str, case: Option<&str>) -> Result<()> 
         return print_json(&view);
     }
     println!("deleted view {}", view.name);
+    Ok(())
+}
+
+fn binary_command(cli: &Cli, command: &BinaryCommand) -> Result<()> {
+    match command {
+        BinaryCommand::Inspect { file, json } => {
+            binary_inspect_command(cli, file, *json || cli.json)
+        }
+        BinaryCommand::Promote { file, case, tlp } => {
+            binary_promote_command(cli, file, case, tlp.as_deref())
+        }
+    }
+}
+
+fn read_binary_artifact(path: &std::path::Path) -> Result<Vec<u8>> {
+    let metadata = std::fs::metadata(path).wrap_err("could not read binary metadata")?;
+    if metadata.len() > crate::model::MAX_BINARY_BYTES as u64 {
+        color_eyre::eyre::bail!(
+            "binary exceeds the {} byte cap",
+            crate::model::MAX_BINARY_BYTES
+        );
+    }
+    let bytes = std::fs::read(path).wrap_err("could not read binary")?;
+    if bytes.len() > crate::model::MAX_BINARY_BYTES {
+        color_eyre::eyre::bail!(
+            "binary exceeds the {} byte cap",
+            crate::model::MAX_BINARY_BYTES
+        );
+    }
+    Ok(bytes)
+}
+
+fn binary_inspect_command(cli: &Cli, file: &std::path::Path, json: bool) -> Result<()> {
+    let _runtime = Runtime::load(cli)?;
+    let bytes = read_binary_artifact(file)?;
+    let filename = file
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("upload.bin");
+    let report = crate::model::analyze_binary(&bytes, filename).map_err(user_err)?;
+    if json {
+        return print_json(&report);
+    }
+    println!(
+        "{} {} {} sha256={} strings={} functions={} truncated={}",
+        report.format,
+        report.architecture,
+        report.filename,
+        report.sha256,
+        report.strings.len(),
+        report.functions.len(),
+        report.truncated
+    );
+    println!(
+        "mitigations nx={} pie={} relro={} canary={} signed={}",
+        report.mitigations.nx_dep,
+        report.mitigations.pie_aslr,
+        report.mitigations.relro,
+        report.mitigations.stack_canary,
+        report.mitigations.signed_or_cert_table
+    );
+    Ok(())
+}
+
+fn binary_promote_command(
+    cli: &Cli,
+    file: &std::path::Path,
+    case: &str,
+    tlp: Option<&str>,
+) -> Result<()> {
+    let mut runtime = Runtime::load(cli)?;
+    let investigation = runtime.store.require_investigation(case)?;
+    let bytes = read_binary_artifact(file)?;
+    let filename = file
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("upload.bin");
+    let report = crate::model::analyze_binary(&bytes, filename).map_err(user_err)?;
+    let mut iocs = Vec::new();
+    for item in &report.strings {
+        let Some(kind) = item.ioc_kind.as_deref() else {
+            continue;
+        };
+        if matches!(kind, "domain" | "ip" | "url") {
+            iocs.push(crate::model::binary::BinaryPromoteIoc {
+                kind: kind.to_string(),
+                value: item.value.clone(),
+            });
+        }
+    }
+    iocs.push(crate::model::binary::BinaryPromoteIoc {
+        kind: "sha256".to_string(),
+        value: report.sha256.clone(),
+    });
+    let marking = match tlp {
+        Some(value) => Marking::parse(value).map_err(user_err)?,
+        None => investigation.marking,
+    };
+    let request = crate::model::BinaryPromoteRequest {
+        binary_sha256: report.sha256,
+        iocs,
+    };
+    let promoted = runtime
+        .store
+        .promote_binary_iocs(investigation.id, &request, marking)
+        .map_err(user_err)?;
+    if cli.json {
+        return print_json(&promoted);
+    }
+    println!(
+        "promoted {} objects with {} provenance; audit {}",
+        promoted.promoted.len(),
+        promoted.provenance,
+        promoted.audit_hash
+    );
     Ok(())
 }
 

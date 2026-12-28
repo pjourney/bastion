@@ -9,6 +9,7 @@ mod apply;
 mod assertion_conflicts;
 mod assertions;
 mod audit;
+mod binary;
 mod board;
 mod bulk_triage;
 mod collaboration;

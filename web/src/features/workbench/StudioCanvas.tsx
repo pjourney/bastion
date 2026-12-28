@@ -35,6 +35,7 @@ import { EvidenceVaultStudio } from "../evidenceVault";
 import { AssertionConflictsStudio } from "../assertionConflicts";
 import { ReleaseReadinessStudio } from "../releaseReadiness";
 import { RedactionDiffStudio } from "../redactionDiff";
+import { BinaryStudio } from "../binary";
 import { CaseCompareStudio } from "../caseCompare";
 import { GlobalSearchStudio } from "../globalSearch";
 import { AchSensitivityStudio } from "../achSensitivity";
@@ -628,6 +629,9 @@ export function StudioCanvas(props: StudioCanvasProps) {
           caseMarking={caseMarking}
           onOpenStudio={props.onChangeView}
         />
+      )}
+      {investigation && view === "binaryAnalysis" && (
+        <BinaryStudio client={client} caseId={investigation.id} caseMarking={caseMarking} />
       )}
       {investigation && view === "achSensitivity" && (
         <AchSensitivityStudio
