@@ -2,7 +2,7 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use serde_yaml::Value;
+use serde_yaml_rust2::{Mapping, Value};
 
 use crate::model::{
     MAX_COLLECT_STEPS, MAX_PLAYBOOK_BYTES, MAX_PLAYBOOK_STEPS, MAX_SEARCH_HOPS, MAX_TOOL_STEPS,
@@ -47,16 +47,25 @@ pub fn parse_playbook_yaml(bytes: &[u8]) -> Result<Playbook, PlaybookError> {
 }
 
 fn parse_yaml_value(text: &str) -> Result<Value, PlaybookError> {
-    let parsed = catch_unwind(AssertUnwindSafe(|| serde_yaml::from_str::<Value>(text)));
+    let parsed = catch_unwind(AssertUnwindSafe(|| parse_single_yaml_document(text)));
     match parsed {
         Ok(Ok(value)) => Ok(value),
-        Ok(Err(error)) => Err(PlaybookError::new(format!(
-            "invalid playbook YAML: {error}"
-        ))),
+        Ok(Err(error)) => Err(error),
         Err(_) => Err(PlaybookError::new(
             "playbook YAML could not be parsed safely (nested aliases or tags are refused)",
         )),
     }
+}
+
+fn parse_single_yaml_document(text: &str) -> Result<Value, PlaybookError> {
+    let documents = serde_yaml_rust2::from_str_multidoc::<Value>(text)
+        .map_err(|error| PlaybookError::new(format!("invalid playbook YAML: {error}")))?;
+    if documents.len() > 1 {
+        return Err(PlaybookError::new(
+            "invalid playbook YAML: deserializing from YAML containing more than one document is not supported",
+        ));
+    }
+    Ok(documents.into_iter().next().unwrap_or(Value::Null))
 }
 
 fn reject_unsafe_yaml(text: &str) -> Result<(), PlaybookError> {
@@ -182,7 +191,7 @@ fn document_from_value(value: Value) -> Result<Playbook, PlaybookError> {
     })
 }
 
-fn reject_forbidden_keys(map: &serde_yaml::Mapping, prefix: &str) -> Result<(), PlaybookError> {
+fn reject_forbidden_keys(map: &Mapping, prefix: &str) -> Result<(), PlaybookError> {
     for key in map.keys() {
         let Some(name) = key.as_str() else {
             return Err(PlaybookError::new("playbook YAML keys must be strings"));
@@ -226,7 +235,7 @@ fn reject_forbidden_keys(map: &serde_yaml::Mapping, prefix: &str) -> Result<(), 
     Ok(())
 }
 
-fn required_id(map: &serde_yaml::Mapping) -> Result<String, PlaybookError> {
+fn required_id(map: &Mapping) -> Result<String, PlaybookError> {
     let Some(id) = string_field(map, "id") else {
         return Err(PlaybookError::new("playbook YAML needs an id"));
     };
@@ -514,7 +523,7 @@ fn parse_propose_resolve(
 }
 
 fn reject_unknown_keys(
-    map: &serde_yaml::Mapping,
+    map: &Mapping,
     allowed: &[&str],
     index: usize,
     step: &str,
@@ -537,11 +546,11 @@ fn reject_unknown_keys(
     Ok(())
 }
 
-fn field<'a>(map: &'a serde_yaml::Mapping, key: &str) -> Option<&'a Value> {
-    map.get(Value::String(key.into()))
+fn field<'a>(map: &'a Mapping, key: &str) -> Option<&'a Value> {
+    map.get(&Value::String(key.into()))
 }
 
-fn string_field(map: &serde_yaml::Mapping, key: &str) -> Option<String> {
+fn string_field(map: &Mapping, key: &str) -> Option<String> {
     match field(map, key) {
         Some(Value::String(text)) => {
             let trimmed = text.trim();
@@ -556,7 +565,7 @@ fn string_field(map: &serde_yaml::Mapping, key: &str) -> Option<String> {
     }
 }
 
-fn integer_field(map: &serde_yaml::Mapping, key: &str) -> Option<u64> {
+fn integer_field(map: &Mapping, key: &str) -> Option<u64> {
     match field(map, key) {
         Some(Value::Number(number)) => number.as_u64(),
         Some(Value::String(text)) => text.trim().parse().ok(),
@@ -564,7 +573,7 @@ fn integer_field(map: &serde_yaml::Mapping, key: &str) -> Option<u64> {
     }
 }
 
-fn string_list(map: &serde_yaml::Mapping, key: &str) -> Vec<String> {
+fn string_list(map: &Mapping, key: &str) -> Vec<String> {
     match field(map, key) {
         Some(Value::Sequence(items)) => items
             .iter()
@@ -824,5 +833,122 @@ steps:
 "#;
         let actual = parse_playbook_yaml(input).expect_err("version");
         assert!(actual.message.contains("format_version") || actual.message.contains("1"));
+    }
+
+    #[test]
+    fn yaml_aliases_within_limit_still_parse() {
+        let input = br#"
+format: os-int-playbook
+format_version: 1
+id: aliased
+name: &label Domain infrastructure
+description: *label
+seed:
+  type: domain
+steps:
+  - collect: dns
+"#;
+        let actual = parse_playbook_yaml(input).expect("alias");
+        assert_eq!(actual.id, "aliased");
+        assert_eq!(actual.name, "Domain infrastructure");
+        assert_eq!(actual.description, "Domain infrastructure");
+        assert_eq!(actual.steps.len(), 1);
+    }
+
+    #[test]
+    fn duplicate_mapping_keys_are_refused() {
+        let input = br#"
+format: os-int-playbook
+format_version: 1
+id: dup
+id: dup-two
+seed:
+  type: domain
+steps:
+  - collect: dns
+"#;
+        let actual = parse_playbook_yaml(input).expect_err("duplicate");
+        assert!(
+            actual.message.to_ascii_lowercase().contains("yaml")
+                || actual.message.to_ascii_lowercase().contains("duplicate"),
+            "{}",
+            actual.message
+        );
+    }
+
+    #[test]
+    fn multiple_yaml_documents_are_refused() {
+        let input = br#"
+format: os-int-playbook
+format_version: 1
+id: first
+seed:
+  type: domain
+steps:
+  - collect: dns
+---
+format: os-int-playbook
+format_version: 1
+id: second
+seed:
+  type: domain
+steps:
+  - collect: dns
+"#;
+        let actual = parse_playbook_yaml(input).expect_err("multidoc");
+        assert!(
+            actual.message.to_ascii_lowercase().contains("yaml")
+                || actual.message.contains("document"),
+            "{}",
+            actual.message
+        );
+    }
+
+    #[test]
+    fn numeric_mapping_keys_are_refused() {
+        let input = br#"
+format: os-int-playbook
+format_version: 1
+id: numeric-key
+1: nope
+seed:
+  type: domain
+steps:
+  - collect: dns
+"#;
+        let actual = parse_playbook_yaml(input).expect_err("numeric key");
+        assert!(
+            actual.message.contains("keys must be strings"),
+            "{}",
+            actual.message
+        );
+    }
+
+    #[test]
+    fn playbook_parse_is_deterministic() {
+        let input = include_bytes!("../../playbooks/domain-infra.yaml");
+        let first = parse_playbook_yaml(input).expect("first");
+        let second = parse_playbook_yaml(input).expect("second");
+        assert_eq!(first.id, second.id);
+        assert_eq!(first.name, second.name);
+        assert_eq!(first.description, second.description);
+        assert_eq!(first.seed, second.seed);
+        assert_eq!(first.steps, second.steps);
+    }
+
+    #[test]
+    fn yaml_serialization_round_trip_is_deterministic() {
+        let input = include_str!("../../playbooks/domain-infra.yaml");
+        let value: Value = serde_yaml_rust2::from_str(input).expect("parse yaml");
+        let once = serde_yaml_rust2::to_string(&value).expect("serialize");
+        let reparsed: Value = serde_yaml_rust2::from_str(&once).expect("reparse");
+        let twice = serde_yaml_rust2::to_string(&reparsed).expect("reserialize");
+        assert_eq!(once, twice);
+        let from_round_trip = parse_playbook_yaml(once.as_bytes()).expect("round trip playbook");
+        let original = parse_playbook_yaml(input.as_bytes()).expect("original playbook");
+        assert_eq!(from_round_trip.id, original.id);
+        assert_eq!(from_round_trip.seed, original.seed);
+        assert_eq!(from_round_trip.steps, original.steps);
+        assert_eq!(from_round_trip.description, original.description);
     }
 }

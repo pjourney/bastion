@@ -240,8 +240,11 @@ fn install_and_release_docs_cover_one_liners() {
     assert!(docs_install.contains("Draft releases are not latest"));
     assert!(docs_install.contains("cargo binstall --git https://github.com/pjourney/osint-rat"));
     let deferred = std::fs::read_to_string(root.join("docs/deferred.md")).expect("deferred");
-    assert!(deferred.contains("RUSTSEC-2024-0449"));
-    assert!(deferred.contains("unsafe-libyaml"));
+    assert!(!deferred.contains("RUSTSEC-2024-0449"));
+    assert!(!deferred.contains("unsafe-libyaml"));
+    let lockfile = std::fs::read_to_string(root.join("Cargo.lock")).expect("lockfile");
+    assert!(!lockfile.contains("name = \"serde_yaml\""));
+    assert!(!lockfile.contains("name = \"unsafe-libyaml\""));
 }
 
 fn interpolate_binstall_pkg_url(template: &str, target: &str) -> String {
