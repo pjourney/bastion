@@ -61,7 +61,7 @@ export function mnemonicTone(mnemonic: string): string {
   if (head === "cmp" || head === "test") {
     return "text-[#7961db]";
   }
-  return "text-[#1c2127]";
+  return "text-[var(--text-primary)]";
 }
 
 export function edgeStroke(kind: string): string {
