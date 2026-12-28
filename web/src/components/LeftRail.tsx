@@ -69,6 +69,7 @@ const ITEMS: NavItem[] = [
   { id: "workspace", label: LEFT_RAIL_STUDIO_LABELS.workspace, icon: Boxes, ready: true },
   { id: "mission", label: LEFT_RAIL_STUDIO_LABELS.mission, icon: Crosshair, ready: true },
   { id: "portfolio", label: LEFT_RAIL_STUDIO_LABELS.portfolio, icon: LayoutGrid, ready: true },
+  { id: "globalSearch", label: LEFT_RAIL_STUDIO_LABELS.globalSearch, icon: Search, ready: true },
   { id: "ontology", label: LEFT_RAIL_STUDIO_LABELS.ontology, icon: Binary, ready: true },
   { id: "triad", label: LEFT_RAIL_STUDIO_LABELS.triad, icon: LayoutDashboard, ready: true },
   { id: "timeline", label: LEFT_RAIL_STUDIO_LABELS.timeline, icon: Timer, ready: true },

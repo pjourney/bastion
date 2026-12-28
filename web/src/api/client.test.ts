@@ -1313,4 +1313,35 @@ describe("ApiClient", () => {
     }
     expect(typeof triggerBlobDownload).toBe("function");
   });
+
+  it("requests the unified cross-case search studio endpoint", async () => {
+    const fetchImpl = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({
+          query: { query: "example.com", limit: 50 },
+          total_hits: 0,
+          truncated: false,
+          by_kind_counts: {},
+          by_case_counts: {},
+          redacted_count: 0,
+          hits: [],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    });
+    const client = new ApiClient({ token: "secret", fetchImpl: fetchImpl as unknown as typeof fetch });
+    await client.searchGlobalStudio({
+      q: "example.com",
+      kinds: "entity",
+      provenance: "COL",
+      max_tlp: "tlp:green",
+      limit: 25,
+    });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "/v1/search/global?q=example.com&kinds=entity&provenance=COL&max_tlp=tlp%3Agreen&limit=25",
+      expect.objectContaining({
+        headers: expect.objectContaining({ Authorization: "Bearer secret" }),
+      }),
+    );
+  });
 });

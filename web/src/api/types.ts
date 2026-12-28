@@ -231,6 +231,57 @@ export interface GlobalSearchPage {
   total: number;
 }
 
+export type GlobalSearchStudioKind = "entity" | "finding" | "source" | "note" | "artifact";
+
+export type GlobalSearchProvenanceBadge = "COL" | "EXT" | "ANL" | "AI";
+
+export interface GlobalSearchStudioQuery {
+  q?: string;
+  case_ids?: string;
+  kinds?: string;
+  provenance?: string;
+  max_tlp?: string;
+  min_confidence?: string;
+  min_admiralty?: string;
+  limit?: number;
+}
+
+export interface GlobalSearchStudioHit {
+  case_id: string;
+  case_title: string;
+  kind: GlobalSearchStudioKind;
+  record_id: string;
+  title: string;
+  subtitle: string;
+  snippet: string;
+  matched_terms: string[];
+  provenance: GlobalSearchProvenanceBadge | string;
+  tlp: Marking;
+  admiralty: string | null;
+  score: number;
+  updated_at: string;
+  deep_link_studio: string;
+}
+
+export interface GlobalSearchStudioResponse {
+  query: {
+    query: string;
+    case_ids: string[] | null;
+    kinds: GlobalSearchStudioKind[] | null;
+    provenance: string[] | null;
+    max_tlp: Marking | null;
+    min_confidence: string | null;
+    min_admiralty: string | null;
+    limit: number;
+  };
+  total_hits: number;
+  truncated: boolean;
+  by_kind_counts: Record<string, number>;
+  by_case_counts: Record<string, number>;
+  redacted_count: number;
+  hits: GlobalSearchStudioHit[];
+}
+
 export interface AuditVerifyReport {
   investigation_id: string;
   name: string;
@@ -985,7 +1036,8 @@ export type AppView =
   | "identifierCorrelation"
   | "blindspotAnalysis"
   | "blueprints"
-  | "auditChain";
+  | "auditChain"
+  | "globalSearch";
 
 export type PortfolioSortKey = "risk" | "entities" | "alerts" | "proposals" | "name";
 

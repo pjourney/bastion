@@ -5,8 +5,12 @@ use rusqlite::{OptionalExtension, params};
 use serde::Serialize;
 use uuid::Uuid;
 
-use crate::model::{SearchCursor, SearchItemKind, build_match_query};
+use crate::model::{
+    GlobalSearchKind, SearchCursor, SearchItemKind, build_match_query, fts_rank_boost,
+    tokenize_user_query,
+};
 use crate::sanitize::sanitize_line;
+use std::collections::HashMap;
 
 use super::Store;
 use super::rows::{RowExt, id};
@@ -212,6 +216,86 @@ impl Store {
         Ok(hits)
     }
 
+    /// FTS5 rank boosts for studio kinds that live in `search_index`.
+    ///
+    /// Returns an empty map for empty queries or when FTS5 is unavailable.
+    /// Display text is never taken from this index; callers rebuild snippets
+    /// from TLP-redacted snapshots.
+    pub fn global_search_fts_ranks(
+        &self,
+        query: &str,
+    ) -> Result<HashMap<(Uuid, GlobalSearchKind, Uuid), i64>> {
+        if !self.fts5_available()? {
+            return Ok(HashMap::new());
+        }
+        let Some(match_query) = build_match_query(query) else {
+            return Ok(HashMap::new());
+        };
+        let sql = r#"
+            SELECT investigation_id, kind, item_id, bm25(search_index) AS rank
+            FROM search_index
+            WHERE search_index MATCH ?1
+              AND kind IN ('entity', 'finding', 'source', 'note')
+        "#;
+        let mut statement = match self.connection().prepare(sql) {
+            Ok(statement) => statement,
+            Err(_) => return Ok(HashMap::new()),
+        };
+        let mut rows = match statement.query(params![match_query]) {
+            Ok(rows) => rows,
+            Err(_) => return Ok(HashMap::new()),
+        };
+        let mut ranks = HashMap::new();
+        while let Some(row) = rows.next()? {
+            let investigation_id = row.uuid(0)?;
+            let kind_raw: String = row.get(1)?;
+            let Some(kind) = GlobalSearchKind::parse(&kind_raw) else {
+                continue;
+            };
+            let item_id = row.uuid(2)?;
+            let rank: f64 = row.get(3)?;
+            ranks.insert((investigation_id, kind, item_id), fts_rank_boost(rank));
+        }
+        Ok(ranks)
+    }
+
+    /// Parameterized artifact lookup used when FTS5 does not index artifacts.
+    ///
+    /// Tokens are bound as escaped `LIKE` patterns. User text never concatenates
+    /// into SQL. Returns rank boosts keyed like [`Self::global_search_fts_ranks`].
+    pub fn global_search_artifact_ranks(
+        &self,
+        query: &str,
+    ) -> Result<HashMap<(Uuid, GlobalSearchKind, Uuid), i64>> {
+        let tokens = tokenize_user_query(query);
+        if tokens.is_empty() {
+            return Ok(HashMap::new());
+        }
+        let mut ranks = HashMap::new();
+        for token in tokens {
+            let pattern = format!("%{}%", escape_like_token(&token));
+            let sql = r#"
+                SELECT investigation_id, id
+                FROM artifacts
+                WHERE name LIKE ?1 ESCAPE '\'
+                   OR path LIKE ?1 ESCAPE '\'
+                   OR IFNULL(mime, '') LIKE ?1 ESCAPE '\'
+                   OR IFNULL(sha256, '') LIKE ?1 ESCAPE '\'
+            "#;
+            let mut statement = self.connection().prepare(sql)?;
+            let mut rows = statement.query(params![pattern])?;
+            while let Some(row) = rows.next()? {
+                let investigation_id = row.uuid(0)?;
+                let item_id = row.uuid(1)?;
+                let entry = ranks
+                    .entry((investigation_id, GlobalSearchKind::Artifact, item_id))
+                    .or_insert(0);
+                *entry += 8;
+            }
+        }
+        Ok(ranks)
+    }
+
     /// Whether the open SQLite build includes FTS5.
     pub fn fts5_available(&self) -> Result<bool> {
         fts5_is_available(self.connection())
@@ -247,6 +331,13 @@ impl Store {
         }
         Ok(orphans)
     }
+}
+
+fn escape_like_token(token: &str) -> String {
+    token
+        .replace('\\', "\\\\")
+        .replace('%', "\\%")
+        .replace('_', "\\_")
 }
 
 /// Confirms the bundled SQLite build exposes FTS5 (compile-time feature + runtime).

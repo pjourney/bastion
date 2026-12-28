@@ -8,6 +8,7 @@ import {
   filterRelationshipGroups,
   formatDossier360Markdown,
   reliabilityWarning,
+  dossierEntitiesMatchCase,
   resolveDossierEntityId,
   visiblePropertyRows,
 } from "./dossier360State";
@@ -131,6 +132,12 @@ describe("dossier360State", () => {
   it("resolves the focused entity from selection or the first visible id", () => {
     expect(resolveDossierEntityId("ent-2", null, ["ent-1", "ent-2"])).toBe("ent-2");
     expect(resolveDossierEntityId(null, "missing", ["ent-1"])).toBe("ent-1");
+  });
+
+  it("detects a stale entity bundle after a case switch", () => {
+    expect(dossierEntitiesMatchCase([{ investigation_id: "case-1" }], "case-1")).toBe(true);
+    expect(dossierEntitiesMatchCase([{ investigation_id: "case-2" }], "case-1")).toBe(false);
+    expect(dossierEntitiesMatchCase([], "case-1")).toBe(true);
   });
 
   it("warns on AI-only and single-source postures", () => {

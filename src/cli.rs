@@ -424,6 +424,32 @@ pub enum Command {
         #[arg(long)]
         cursor: Option<String>,
     },
+    /// Ranked TLP-enforced search across cases (entities, findings, sources, notes, artifacts).
+    SearchGlobal {
+        /// Free-text query. FTS operators and punctuation are treated as text.
+        query: String,
+        /// Optional comma-separated investigation UUIDs.
+        #[arg(long)]
+        case_ids: Option<String>,
+        /// Optional comma-separated kinds: entity, finding, source, note, artifact.
+        #[arg(long)]
+        kinds: Option<String>,
+        /// Optional comma-separated provenance badges: COL, EXT, ANL, AI.
+        #[arg(long)]
+        provenance: Option<String>,
+        /// TLP ceiling (`TLP:GREEN`, `tlp-amber`, …). Above-ceiling text never appears.
+        #[arg(long)]
+        max_tlp: Option<String>,
+        /// Minimum finding confidence (`unknown`, `low`, `medium`, `high`, `confirmed`).
+        #[arg(long)]
+        min_confidence: Option<String>,
+        /// Minimum NATO Admiralty grade (`A1`‥`F6`) for graded sources and findings.
+        #[arg(long)]
+        min_admiralty: Option<String>,
+        /// Maximum hits to return (default 50, max 200).
+        #[arg(long)]
+        limit: Option<u32>,
+    },
     /// Suggest, propose, or apply entity resolution. Merge is an analyst action; propose stays pending.
     Resolve {
         #[command(subcommand)]
@@ -1678,6 +1704,26 @@ pub async fn run_with(mut cli: Cli) -> Result<()> {
             kind.as_deref(),
             limit,
             cursor.as_deref(),
+        ),
+        Some(Command::SearchGlobal {
+            ref query,
+            ref case_ids,
+            ref kinds,
+            ref provenance,
+            ref max_tlp,
+            ref min_confidence,
+            ref min_admiralty,
+            limit,
+        }) => search_global_command(
+            &cli,
+            query,
+            case_ids.as_deref(),
+            kinds.as_deref(),
+            provenance.as_deref(),
+            max_tlp.as_deref(),
+            min_confidence.as_deref(),
+            min_admiralty.as_deref(),
+            limit,
         ),
         Some(Command::Entity { ref command }) => entity_command(&cli, command),
         Some(Command::Resolve { ref command }) => resolve_command(&cli, command),
@@ -5205,6 +5251,61 @@ fn search_command(
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
+fn search_global_command(
+    cli: &Cli,
+    query: &str,
+    case_ids: Option<&str>,
+    kinds: Option<&str>,
+    provenance: Option<&str>,
+    max_tlp: Option<&str>,
+    min_confidence: Option<&str>,
+    min_admiralty: Option<&str>,
+    limit: Option<u32>,
+) -> Result<()> {
+    let runtime = Runtime::load(cli)?;
+    let response = crate::query::global_search_studio_view(
+        &runtime.store,
+        crate::model::GlobalSearchRequest {
+            query: query.to_string(),
+            case_ids: case_ids.map(ToOwned::to_owned),
+            kinds: kinds.map(ToOwned::to_owned),
+            provenance: provenance.map(ToOwned::to_owned),
+            max_tlp: max_tlp.map(ToOwned::to_owned),
+            min_confidence: min_confidence.map(ToOwned::to_owned),
+            min_admiralty: min_admiralty.map(ToOwned::to_owned),
+            limit,
+        },
+    )
+    .map_err(user_err)?;
+    if cli.json {
+        return print_json(&response);
+    }
+    if response.hits.is_empty() {
+        println!("No matches. redacted_count={}", response.redacted_count);
+        return Ok(());
+    }
+    println!(
+        "hits={} total={} truncated={} redacted={}",
+        response.hits.len(),
+        response.total_hits,
+        response.truncated,
+        response.redacted_count
+    );
+    for hit in &response.hits {
+        println!(
+            "{:<8}  {:<8}  {:<4}  {}  {}  {}",
+            hit.kind,
+            hit.provenance,
+            hit.tlp.label(),
+            hit.case_title,
+            hit.title,
+            hit.snippet
+        );
+    }
+    Ok(())
+}
+
 fn graph_command(cli: &Cli, command: &GraphCommand) -> Result<()> {
     match command {
         GraphCommand::Path {
@@ -7437,6 +7538,29 @@ mod tests {
             "10",
         ])
         .expect("search");
+        let search_global = Cli::try_parse_from([
+            "bastion",
+            "--json",
+            "search-global",
+            "example.com",
+            "--kinds",
+            "entity,finding",
+            "--provenance",
+            "COL",
+            "--max-tlp",
+            "TLP:GREEN",
+            "--limit",
+            "25",
+        ])
+        .expect("search-global");
+        assert!(search_global.json);
+        assert!(matches!(
+            search_global.command,
+            Some(Command::SearchGlobal {
+                limit: Some(25),
+                ..
+            })
+        ));
         assert!(matches!(
             search.command,
             Some(Command::Search {

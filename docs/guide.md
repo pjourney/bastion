@@ -542,6 +542,8 @@ Sidecars that print Evidence Batch JSON are `[[collectors.external]]`. Optional 
 
 **Portfolio Operations Studio (embedded UI)** — Rail **Portfolio** (`g u`) opens the store-wide operations matrix: KPI ribbon (visible cases + redacted badge, entities and bridges, pending AI backlog, active alerts, audit-chain integrity), sortable case table with provenance mix and pressure bands, N×N cross-case overlap heatmap, shared-entity hotspots, and TLP / governance posture. The studio honors the global TLP ceiling, works in the split-pane workbench, and exports the current filtered matrix as offline JSON or CSV. Pressure score = `active_alerts*5 + pending_proposals*3 + resolution_candidates*2 + 25` when the SHA-256 audit chain is broken (`critical` ≥ 25 or broken chain; `elevated` ≥ 10; otherwise `nominal`).
 
+**Unified Cross-Case Search Studio (embedded UI)** — Rail **Cross-Case Search** (`g /`) searches entities, findings, sources, notes, and artifacts across every visible case (`GET /v1/search/global`). Kind pills, provenance badges (`COL`/`EXT`/`ANL`/`AI`), a TLP ceiling, and case facet chips narrow the ranked hits. Match snippets are rendered as plain text. **Open in Case** switches the active investigation and jumps to Dossier 360, Evidence Vault, Ontology, or Workspace. Above-ceiling records never appear in titles or snippets; the studio only reports `redacted_count`. CLI: `bastion search-global`.
+
 ```bash
 bastion ingest tests/fixtures/ingest/stix-bundle.json --format stix --investigation "Example Corp"
 bastion ingest tests/fixtures/ingest/misp-event.json --format misp
@@ -785,6 +787,7 @@ bastion entity assertions "Example Corp" E-1 --history --json
 bastion entity conflicts "Example Corp" E-1
 bastion search-around "Example Corp" example.com --hops 2
 bastion search "Example Corp" example.com
+bastion search-global "example.com" --kinds entity,finding --max-tlp TLP:GREEN --json
 bastion resolve suggest "Example Corp"
 bastion resolve merge "Example Corp" E-1 E-2 --dry-run
 bastion serve --token "$OS_INT_API_TOKEN"
@@ -1059,6 +1062,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail groups every studio into six co
 | `g o` | Overview |
 | `g c` | Mission Control (multi-case operations portfolio) |
 | `g u` | Portfolio Operations Studio (matrix · overlap · TLP posture) |
+| `g /` | Unified Cross-Case Search Studio |
 | `g t` | Triad (Graph · Map · Timeline) |
 | `g g` | Graph Workbench |
 | `g m` | Geo Map Studio |
@@ -1103,7 +1107,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail groups every studio into six co
 | `g \` | Toggle split / open the recommended layout preset |
 | `?` | Toggle keyboard shortcuts reference |
 | `Esc` | Close shortcuts modal, or clear pending `g` chord |
-| `⌘K` / `Ctrl+K` | Command palette (search all 44 studios by label, domain, view id, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
+| `⌘K` / `Ctrl+K` | Command palette (search all 45 studios by label, domain, view id, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
 
 ## Troubleshooting
 

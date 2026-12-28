@@ -29,6 +29,7 @@ export const LEFT_RAIL_VIEW_GROUP: { readonly [K in AppView]: LeftRailGroupId } 
   workspace: "command",
   mission: "command",
   portfolio: "command",
+  globalSearch: "command",
   cases: "command",
   views: "command",
   ontology: "ontology",
@@ -76,6 +77,7 @@ export const LEFT_RAIL_STUDIO_LABELS: { readonly [K in AppView]: string } = {
   workspace: "Workspace",
   mission: "Mission Control",
   portfolio: "Portfolio",
+  globalSearch: "Cross-Case Search",
   cases: "Cases & Archives",
   views: "Saved Views",
   ontology: "Ontology",
@@ -123,7 +125,7 @@ export const LEFT_RAIL_GROUPS: readonly LeftRailGroupDef[] = [
   {
     id: "command",
     label: "Command",
-    viewIds: ["workspace", "mission", "portfolio", "cases", "views"],
+    viewIds: ["workspace", "mission", "portfolio", "globalSearch", "cases", "views"],
   },
   {
     id: "ontology",

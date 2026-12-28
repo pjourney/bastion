@@ -68,6 +68,7 @@ describe("reduceChord", () => {
       o: "workspace",
       c: "mission",
       u: "portfolio",
+      "/": "globalSearch",
       t: "triad",
       g: "graph",
       m: "map",

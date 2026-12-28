@@ -107,6 +107,26 @@
         }
       }
     },
+    "/v1/search/global": {
+      "get": {
+        "summary": "Unified Cross-Case Search Studio with TLP-first ranking",
+        "parameters": [
+          { "name": "q", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Full-text query; empty/whitespace returns zero hits" },
+          { "name": "case_ids", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Comma-separated investigation UUIDs" },
+          { "name": "kinds", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Comma-separated kinds: entity, finding, source, note, artifact" },
+          { "name": "provenance", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Comma-separated provenance badges: COL, EXT, ANL, AI" },
+          { "name": "max_tlp", "in": "query", "required": false, "schema": { "type": "string" }, "description": "TLP ceiling; filtering happens before snippets are built" },
+          { "name": "min_confidence", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "min_admiralty", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 } }
+        ],
+        "responses": {
+          "200": { "description": "GlobalSearchResponse with ranked hits, facet counts, and redacted_count" },
+          "400": { "description": "Invalid kinds, provenance, max_tlp, case_ids, or limit" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
     "/v1/search": {
       "get": {
         "summary": "Workspace-wide FTS5 search with TLP marking isolation",

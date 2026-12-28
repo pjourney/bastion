@@ -24,7 +24,8 @@ use crate::model::{
     DEFAULT_RECENT_ACTIVITY_LIMIT, DeltaError, Dossier360Error, Dossier360Options, Dossier360View,
     DossierComposeResult, DossierExportError, DossierExportView, DossierFormat, DossierRequest,
     EgoDiffOptions, EgoDiffReport, Entity, EntityKind, EntityMergeRecord, EntityMergeStatus,
-    Fields, GraphWorkbenchQuery, GraphWorkbenchStamp, GraphWorkbenchView, HealthStudioError,
+    Fields, GlobalSearchCaseInput, GlobalSearchError, GlobalSearchRequest, GlobalSearchResponse,
+    GraphWorkbenchQuery, GraphWorkbenchStamp, GraphWorkbenchView, HealthStudioError,
     HealthStudioSpec, InvestigationData, LineageStudioError, LineageStudioOptions,
     LineageStudioView, LinkPredictError, LinkPredictOptions, LinkPredictionReport,
     MAX_RECENT_ACTIVITY_LIMIT, Marking, MatchEvidence, MotifError, MotifsOptions, MotifsReport,
@@ -57,9 +58,11 @@ use crate::model::{
     marking_from_fields, merge_blueprint_schema, original_audit_chain_ok, parse_oql,
     pattern_of_life_report, payload_sha256_hex, pivot_lookup, plan_blueprint_apply,
     predict_missing_links, preview_saved_view, redact_investigation, release_filename,
-    release_preview_view, run_visual_query, search_around, shortest_paths, signature_verify_view,
-    snapshot_as_of, stricter_marking, suggest_resolutions, summarize_pivot_for_case,
-    tlp_distribution, validate_batch_decide, validate_investigation_schema, verify_audit_chain,
+    release_preview_view, run_global_search_with_ranks, run_visual_query, search_around,
+    shortest_paths, signature_verify_view, snapshot_as_of, stricter_marking, suggest_resolutions,
+    summarize_pivot_for_case, tlp_distribution, validate_batch_decide,
+    validate_global_search_query, validate_investigation_schema, verify_audit_chain,
+    visible_case_for_search,
 };
 pub use crate::model::{
     AchSensitivityError, AchSensitivitySpec, AchSensitivityView, AchSimulateSpec, AchSimulateView,
@@ -92,6 +95,7 @@ pub use crate::model::{
     build_relationship_studio, validate_relationship_studio_spec,
 };
 use crate::model::{enforce_archive_payload_cap, provenance_breakdown};
+use crate::sanitize::sanitize_line;
 use crate::storage::{
     DEFAULT_GLOBAL_SEARCH_LIMIT, MAX_GLOBAL_SEARCH_LIMIT, NewFinding, NewPage, PLAYBOOK_AGENT_NAME,
     SearchOptions, SearchPage, Store,
@@ -480,6 +484,53 @@ pub fn search_all_cases_view(
         hits,
         total,
     })
+}
+
+/// Unified Cross-Case Search Studio (`GET /v1/search/global`).
+///
+/// Loads each in-scope investigation, applies the TLP ceiling **before** titles
+/// or snippets are built, then ranks surviving records. FTS5 ranks (when
+/// available) only boost scores; display text always comes from the redacted
+/// snapshot. Provenance badges stay `COL` / `EXT` / `ANL` / `AI`.
+pub fn global_search_studio_view(
+    store: &Store,
+    request: GlobalSearchRequest,
+) -> Result<GlobalSearchResponse> {
+    let query = validate_global_search_query(&request).map_err(|error| eyre!(error.to_string()))?;
+    let summaries = store.list_investigations()?;
+    let mut cases = Vec::new();
+    for summary in summaries {
+        if let Some(case_ids) = &query.case_ids
+            && !case_ids.contains(&summary.investigation.id)
+        {
+            continue;
+        }
+        let original = store.load_investigation(summary.investigation.id)?;
+        let visible = visible_case_for_search(&original, query.max_tlp);
+        cases.push(GlobalSearchCaseInput { original, visible });
+    }
+    let mut ranks = store.global_search_fts_ranks(&query.query)?;
+    for (key, boost) in store.global_search_artifact_ranks(&query.query)? {
+        let entry = ranks.entry(key).or_insert(0);
+        *entry = entry.saturating_add(boost);
+    }
+    let mut response = run_global_search_with_ranks(&cases, &query, &ranks);
+    sanitize_global_search_response(&mut response);
+    Ok(response)
+}
+
+/// True when a studio search error is a client validation failure.
+pub fn global_search_error_is_bad_request(error: &GlobalSearchError) -> bool {
+    matches!(error, GlobalSearchError::BadRequest(_))
+}
+
+fn sanitize_global_search_response(response: &mut GlobalSearchResponse) {
+    for hit in &mut response.hits {
+        hit.case_title = sanitize_line(&hit.case_title).into_owned();
+        hit.title = sanitize_line(&hit.title).into_owned();
+        hit.subtitle = sanitize_line(&hit.subtitle).into_owned();
+        hit.snippet = sanitize_line(&hit.snippet).into_owned();
+    }
 }
 
 fn resolve_global_search_limit(limit: Option<u32>) -> Result<u32> {
