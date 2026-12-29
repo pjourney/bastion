@@ -2431,7 +2431,6 @@ fn sqlite_busy() -> rusqlite::Error {
 fn with_busy_retry_does_not_stack_sleeps_on_busy_timeout() {
     use std::sync::atomic::{AtomicU32, Ordering};
     let calls = AtomicU32::new(0);
-    let started = std::time::Instant::now();
     let result: rusqlite::Result<()> = super::with_busy_retry(|| {
         calls.fetch_add(1, Ordering::SeqCst);
         Err(sqlite_busy())
@@ -2442,10 +2441,23 @@ fn with_busy_retry_does_not_stack_sleeps_on_busy_timeout() {
         2,
         "connection already waited BUSY_TIMEOUT_MS; at most one extra attempt"
     );
+    let retry_source = busy_retry_source();
     assert!(
-        started.elapsed() < std::time::Duration::from_millis(200),
-        "must not sleep-retry on top of the 30s SQLite busy timeout"
+        !retry_source.contains("sleep")
+            && !retry_source.contains("park")
+            && !retry_source.contains("yield_now"),
+        "busy retry must not delay between attempts: {retry_source}"
     );
+}
+
+fn busy_retry_source() -> &'static str {
+    let source = include_str!("mod.rs");
+    let start = source
+        .find("fn with_busy_retry")
+        .expect("with_busy_retry helper");
+    let rest = &source[start..];
+    let end = rest.find("\n}\n").expect("with_busy_retry body");
+    &rest[..=end]
 }
 
 #[test]

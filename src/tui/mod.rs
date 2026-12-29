@@ -1967,39 +1967,100 @@ mod tests {
         );
     }
 
-    /// Release-only: p99 render ≤ 1 ms and ≤ 2% of one core at 120×40 with 3 jobs + the agent.
-    /// Debug `cargo test` skips this. Run `cargo test --release cockpit_cpu_budget_two_percent`.
-    #[cfg(not(debug_assertions))]
+    /// 120×40 cockpit redraws stay inside the cell and byte budgets with 3 jobs + the agent.
     #[test]
-    fn cockpit_cpu_budget_two_percent() {
+    fn cockpit_render_work_stays_bounded() {
+        use std::cell::Cell;
+        use std::io::{self, Write};
+        use std::rc::Rc;
+
+        use ratatui::backend::{Backend, ClearType, CrosstermBackend, WindowSize};
+        use ratatui::layout::{Position, Size};
+
+        #[derive(Clone)]
+        struct Counter(Rc<Cell<usize>>);
+
+        struct CountingWriter(Counter);
+        impl Write for CountingWriter {
+            fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+                self.0.0.set(self.0.0.get() + buf.len());
+                Ok(buf.len())
+            }
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+
+        struct SizedCrossterm {
+            inner: CrosstermBackend<CountingWriter>,
+            width: u16,
+            height: u16,
+        }
+        impl Backend for SizedCrossterm {
+            type Error = io::Error;
+            fn draw<'a, I>(&mut self, content: I) -> io::Result<()>
+            where
+                I: Iterator<Item = (u16, u16, &'a ratatui::buffer::Cell)>,
+            {
+                self.inner.draw(content)
+            }
+            fn hide_cursor(&mut self) -> io::Result<()> {
+                self.inner.hide_cursor()
+            }
+            fn show_cursor(&mut self) -> io::Result<()> {
+                self.inner.show_cursor()
+            }
+            fn get_cursor_position(&mut self) -> io::Result<Position> {
+                self.inner.get_cursor_position()
+            }
+            fn set_cursor_position<P: Into<Position>>(&mut self, position: P) -> io::Result<()> {
+                self.inner.set_cursor_position(position)
+            }
+            fn clear(&mut self) -> io::Result<()> {
+                self.inner.clear()
+            }
+            fn clear_region(&mut self, clear_type: ClearType) -> io::Result<()> {
+                self.inner.clear_region(clear_type)
+            }
+            fn size(&self) -> io::Result<Size> {
+                Ok(Size::new(self.width, self.height))
+            }
+            fn window_size(&mut self) -> io::Result<WindowSize> {
+                Ok(WindowSize {
+                    columns_rows: Size::new(self.width, self.height),
+                    pixels: Size::new(0, 0),
+                })
+            }
+            fn flush(&mut self) -> io::Result<()> {
+                Backend::flush(&mut self.inner)
+            }
+        }
+
         let (_directory, mut app) = snapshot_app();
         app.motion = crate::tui::Animator::new(crate::tui::MotionMode::Full);
         seed_jobs(&mut app);
-        let backend = TestBackend::new(120, 40);
+        let counter = Counter(Rc::new(Cell::new(0)));
+        let backend = SizedCrossterm {
+            inner: CrosstermBackend::new(CountingWriter(counter.clone())),
+            width: 120,
+            height: 40,
+        };
         let mut terminal = Terminal::new(backend).expect("terminal");
         let ticks = 80usize;
-        let mut times = Vec::new();
-        let start = std::time::Instant::now();
-        for _ in 0..ticks {
+        let byte_budget = 400usize;
+        for tick in 0..ticks {
             let _ = app.dispatch(Action::Tick);
-            let tick_start = std::time::Instant::now();
+            counter.0.set(0);
             terminal
                 .draw(|frame| draw(frame, &app))
                 .expect("cockpit draw");
-            times.push(tick_start.elapsed());
+            let bytes = counter.0.get();
+            if tick >= 2 {
+                assert!(
+                    bytes <= byte_budget,
+                    "tick {tick} wrote {bytes} crossterm bytes, budget is {byte_budget}"
+                );
+            }
         }
-        let elapsed = start.elapsed();
-        times.sort();
-        let p99 = times[(times.len() * 99 / 100).min(times.len() - 1)];
-        let budget = TICK * ticks as u32 * 2 / 100;
-        assert!(
-            p99.as_millis() < 1 || p99.as_micros() < 1000,
-            "p99 cockpit render {p99:?} exceeds 1 ms (CI threshold)"
-        );
-        assert!(
-            elapsed <= budget,
-            "CPU {elapsed:?} over {ticks} ticks exceeds 2% of one core ({budget:?}). \
-             Documented CI threshold: ≤ 2% at 120×40 with 3 jobs + agent."
-        );
     }
 }

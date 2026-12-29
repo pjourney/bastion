@@ -1317,7 +1317,11 @@ fn enumerate_shortest_paths(
         steps: Vec::new(),
         entity_ids: vec![from],
     }];
+    #[cfg(test)]
+    note_path_search_push();
     while let Some(frame) = stack.pop() {
+        #[cfg(test)]
+        note_path_search_visit(frame.node);
         if paths.len() >= max_paths {
             break;
         }
@@ -1358,9 +1362,44 @@ fn enumerate_shortest_paths(
                 steps: next_steps,
                 entity_ids: next_entities,
             });
+            #[cfg(test)]
+            note_path_search_push();
         }
     }
     paths
+}
+
+#[cfg(test)]
+thread_local! {
+    static PATH_SEARCH_PUSHED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static PATH_SEARCH_VISITED: std::cell::RefCell<Vec<Uuid>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+#[cfg(test)]
+fn note_path_search_push() {
+    PATH_SEARCH_PUSHED.with(|count| count.set(count.get() + 1));
+}
+
+#[cfg(test)]
+fn note_path_search_visit(node: Uuid) {
+    PATH_SEARCH_VISITED.with(|visited| visited.borrow_mut().push(node));
+}
+
+#[cfg(test)]
+fn reset_path_search_work() {
+    PATH_SEARCH_PUSHED.with(|count| count.set(0));
+    PATH_SEARCH_VISITED.with(|visited| visited.borrow_mut().clear());
+}
+
+#[cfg(test)]
+fn path_search_pushed() -> usize {
+    PATH_SEARCH_PUSHED.with(std::cell::Cell::get)
+}
+
+#[cfg(test)]
+fn path_search_visited() -> Vec<Uuid> {
+    PATH_SEARCH_VISITED.with(|visited| visited.borrow().clone())
 }
 
 /// Explicit DFS frame for iterative Tarjan (bridges + articulation points).
@@ -2025,13 +2064,18 @@ mod tests {
             }
         }
         let data = empty_data(entities, relationships);
-        let started = std::time::Instant::now();
+        reset_path_search_work();
         let report =
             shortest_paths(&data, from, to, PathDirection::Directed, Some(hops), 3).expect("paths");
+        let pushed = path_search_pushed();
+        let visited = path_search_visited();
         assert!(
-            started.elapsed() < std::time::Duration::from_millis(500),
-            "diamond search took {:?}",
-            started.elapsed()
+            pushed <= 40,
+            "diamond search pushed {pushed} frames; DAG prune plus max_paths must keep work bounded"
+        );
+        assert!(
+            visited.iter().all(|id| id.as_u128() < 50_000),
+            "diamond search visited a side-branch node: {visited:?}"
         );
         assert_eq!(report.paths.len(), 3);
         assert!(report.paths.iter().all(|path| path.hops == hops));
@@ -2053,8 +2097,19 @@ mod tests {
         assert_eq!(report.paths[1].entity_ids, expected_second);
         assert_eq!(report.paths[2].entity_ids, expected_third);
         // Full enumeration without early stop would return 2^(hops-1) = 128 paths.
+        reset_path_search_work();
         let uncapped = shortest_paths(&data, from, to, PathDirection::Directed, Some(hops), 10)
             .expect("cap10");
+        let pushed = path_search_pushed();
+        let visited = path_search_visited();
+        assert!(
+            pushed <= 80,
+            "capped diamond search pushed {pushed} frames; work must stay near max_paths"
+        );
+        assert!(
+            visited.iter().all(|id| id.as_u128() < 50_000),
+            "capped diamond search visited a side-branch node: {visited:?}"
+        );
         assert_eq!(uncapped.paths.len(), 10);
     }
 
