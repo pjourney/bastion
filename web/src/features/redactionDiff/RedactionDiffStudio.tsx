@@ -14,6 +14,7 @@ import {
   clampDiffCeiling,
   createInitialRedactionDiffState,
   filterRedactionDiffItems,
+  sortRedactionDiffItemsByStatus,
   statusTone,
   summarizeVisible,
   toRedactionDiffQuery,
@@ -43,6 +44,7 @@ export function RedactionDiffStudio({
   const [view, setView] = useState<RedactionDiffView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sortByStatus, setSortByStatus] = useState(false);
   const loadGeneration = useRef(0);
 
   const patch = useCallback((partial: Partial<RedactionDiffUiState>) => {
@@ -87,10 +89,10 @@ export function RedactionDiffStudio({
     void load();
   }, [load]);
 
-  const rows = useMemo(
-    () => (view ? filterRedactionDiffItems(view.items, ui) : []),
-    [ui, view],
-  );
+  const rows = useMemo(() => {
+    const filtered = view ? filterRedactionDiffItems(view.items, ui) : [];
+    return sortByStatus ? sortRedactionDiffItemsByStatus(filtered) : filtered;
+  }, [sortByStatus, ui, view]);
   const kpis = summarizeVisible(view);
 
   const exportAtTarget = useCallback(async () => {
@@ -257,7 +259,16 @@ export function RedactionDiffStudio({
               <th className="px-3 py-2 font-medium">Label</th>
               <th className="px-3 py-2 font-medium">TLP</th>
               <th className="px-3 py-2 font-medium">Provenance</th>
-              <th className="px-3 py-2 font-medium">Status</th>
+              <th className="px-3 py-2 font-medium">
+                <button
+                  type="button"
+                  className="bg-transparent p-0"
+                  data-testid="redaction-diff-sort-status"
+                  onClick={() => setSortByStatus((current) => !current)}
+                >
+                  Status
+                </button>
+              </th>
               <th className="px-3 py-2 font-medium">Reason</th>
             </tr>
           </thead>

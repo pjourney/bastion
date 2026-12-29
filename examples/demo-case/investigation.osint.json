@@ -131,6 +131,7 @@
         "source_ids": [
           "01234567-89ab-4cde-8000-00000000000a"
         ],
+        "marking": "unmarked",
         "created_at": "2024-06-15T12:00:00Z",
         "updated_at": "2024-06-15T12:00:00Z"
       },
@@ -146,6 +147,7 @@
         "source_ids": [
           "01234567-89ab-4cde-8000-00000000000b"
         ],
+        "marking": "unmarked",
         "created_at": "2024-06-15T12:00:00Z",
         "updated_at": "2024-06-15T12:00:00Z"
       },
@@ -161,6 +163,7 @@
         "source_ids": [
           "01234567-89ab-4cde-8000-00000000000c"
         ],
+        "marking": "unmarked",
         "created_at": "2024-06-15T12:00:00Z",
         "updated_at": "2024-06-15T12:00:00Z"
       }
@@ -391,8 +394,8 @@
         "investigation_id": "01234567-89ab-4cde-8000-000000000001",
         "seq": 13,
         "kind": "certificate",
-        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "label": "",
+        "value": "0d6377895fca461a81e42931699353accba6ff51106b6957e729f591d11a10d7",
+        "label": "example.com TLS certificate",
         "notes": "",
         "provenance": "collected",
         "fields": [
@@ -1006,6 +1009,7 @@
         "page_id": "01234567-89ab-4cde-8000-000000000002",
         "body": "Import path: open Graph (`g`) on example.com, Search Around (`s`) two hops, then press Enter on the canonical domain to open Object View. Constituent hostname example.com is merged. Playbook domain-infra is on the timeline as T-2.",
         "provenance": "analyst",
+        "marking": "unmarked",
         "created_at": "2024-06-15T12:00:00Z",
         "updated_at": "2024-06-15T12:00:00Z"
       }
@@ -1173,6 +1177,8 @@
       }
     ],
     "members": [],
-    "property_assertions": []
+    "property_assertions": [],
+    "hypotheses": [],
+    "hypothesis_evidence": []
   }
 }

@@ -48,7 +48,7 @@ pub const MAX_BOARD_CONNECTORS: usize = 800;
 pub const SEED_TOP_ENTITY_LIMIT: usize = 12;
 
 /// Seed card width used by the structured grid.
-pub const BOARD_SEED_CARD_WIDTH: f64 = 180.0;
+pub const BOARD_SEED_CARD_WIDTH: f64 = 252.0;
 
 /// Seed card height used by the structured grid.
 pub const BOARD_SEED_CARD_HEIGHT: f64 = 72.0;

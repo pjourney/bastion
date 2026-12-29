@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ApiClient } from "../../api/client";
 import type { BoardSnapshot, InvestigationBoard, PutBoardRequest } from "../../api/types";
+import { BOARD_CARD_WIDTH } from "./boardState";
 import { BoardStudio } from "./BoardStudio";
 
 function boardFixture(): InvestigationBoard {
@@ -136,7 +137,7 @@ describe("BoardStudio", () => {
           id: "node-far",
           board_id: "board-1",
           kind: { type: "entity", entity_id: "ent-3" },
-          x: 600,
+          x: 680,
           y: 48,
           pinned: true,
           group_id: null,
@@ -193,7 +194,7 @@ describe("BoardStudio", () => {
       }
       expect(start.x === end.x || start.y === end.y).toBe(true);
       const crossesMiddle =
-        Math.min(start.x, end.x) < 324 + 180 &&
+        Math.min(start.x, end.x) < 324 + BOARD_CARD_WIDTH &&
         Math.max(start.x, end.x) > 324 &&
         Math.min(start.y, end.y) < 48 + 72 &&
         Math.max(start.y, end.y) > 48;

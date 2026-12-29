@@ -56,6 +56,10 @@ const EVENT_CERT: Uuid = uuid(91);
 const AUDIT_PLAYBOOK: Uuid = uuid(110);
 const AUDIT_MERGE: Uuid = uuid(111);
 
+/// Documentation SHA-256 fingerprint for the example.com TLS certificate.
+const CERT_FINGERPRINT: &str = "0d6377895fca461a81e42931699353accba6ff51106b6957e729f591d11a10d7";
+const CERT_LABEL: &str = "example.com TLS certificate";
+
 const fn uuid(tag: u8) -> Uuid {
     Uuid::from_bytes([
         0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0x4c, 0xde, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -238,7 +242,7 @@ fn source(
 }
 
 fn entities(timestamp: Timestamp) -> Vec<Entity> {
-    vec![
+    let mut rows = vec![
         entity(
             DOMAIN,
             1,
@@ -351,7 +355,7 @@ fn entities(timestamp: Timestamp) -> Vec<Entity> {
             CERT,
             13,
             EntityKind::Certificate,
-            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            CERT_FINGERPRINT,
             &[SOURCE_TLS],
             &[("issuer", "Example CA")],
             timestamp,
@@ -428,7 +432,11 @@ fn entities(timestamp: Timestamp) -> Vec<Entity> {
             &[],
             timestamp,
         ),
-    ]
+    ];
+    if let Some(cert) = rows.iter_mut().find(|entity| entity.id == CERT) {
+        cert.label = CERT_LABEL.into();
+    }
+    rows
 }
 
 fn entity(
@@ -734,6 +742,17 @@ mod tests {
         assert!(data.resolutions[0].is_active());
         assert!(data.is_absorbed(HOSTNAME));
         assert!(!data.is_absorbed(DOMAIN));
+        let cert = data
+            .entities
+            .iter()
+            .find(|entity| entity.id == CERT)
+            .expect("certificate");
+        assert_eq!(cert.kind, EntityKind::Certificate);
+        assert_eq!(cert.value, CERT_FINGERPRINT);
+        assert_eq!(cert.label, CERT_LABEL);
+        assert_eq!(cert.provenance, Provenance::Collected);
+        assert_eq!(cert.value.len(), 64);
+        assert!(cert.value.chars().any(|ch| ch != 'a'));
         assert!(
             data.timeline
                 .iter()
