@@ -39,6 +39,8 @@ import { ReleaseReadinessStudio } from "../releaseReadiness";
 import { RedactionDiffStudio } from "../redactionDiff";
 import { BinaryStudio } from "../binary";
 import { PcapStudio } from "../pcap";
+import { YaraStudio } from "../yara";
+import { BoardStudio } from "../board";
 import { CaseCompareStudio } from "../caseCompare";
 import { GlobalSearchStudio } from "../globalSearch";
 import { AchSensitivityStudio } from "../achSensitivity";
@@ -645,6 +647,18 @@ export function StudioCanvas(props: StudioCanvasProps) {
       )}
       {investigation && view === "pcap" && (
         <PcapStudio client={client} caseId={investigation.id} caseMarking={caseMarking} />
+      )}
+      {investigation && view === "yara" && (
+        <YaraStudio client={client} caseId={investigation.id} caseMarking={caseMarking} />
+      )}
+      {investigation && view === "board" && (
+        <BoardStudio
+          client={client}
+          caseId={investigation.id}
+          caseMarking={caseMarking}
+          selectedEntityId={selectedEntityId}
+          onSelectEntity={props.onSelectEntity}
+        />
       )}
       {investigation && view === "achSensitivity" && (
         <AchSensitivityStudio

@@ -1040,6 +1040,8 @@ export type AppView =
   | "globalSearch"
   | "redactionDiff"
   | "pcap"
+  | "yara"
+  | "board"
   | "binaryAnalysis";
 
 export type PortfolioSortKey = "risk" | "entities" | "alerts" | "proposals" | "name";
@@ -5415,4 +5417,213 @@ export interface PcapPromoteReport {
   audit_entry_id: string;
   audit_hash: string;
   iocs: PcapIocs;
+}
+
+export interface YaraRuleSummary {
+  name: string;
+  tags: string[];
+  severity: string;
+  meta: Record<string, string>;
+  string_ids: string[];
+}
+
+export interface YaraBuiltinPack {
+  rules_source: string;
+  rule_count: number;
+  rules: YaraRuleSummary[];
+  sample_filename: string;
+  sample_sha256: string;
+  sample_byte_length: number;
+  passive_only: boolean;
+  external_yara_binary: boolean;
+}
+
+export interface YaraStringHit {
+  identifier: string;
+  offset: number;
+  length: number;
+  hex: string;
+  ascii: string;
+}
+
+export interface YaraMatchedRule {
+  name: string;
+  tags: string[];
+  severity: string;
+  meta: Record<string, string>;
+  strings: YaraStringHit[];
+}
+
+export interface YaraIoc {
+  kind: string;
+  value: string;
+  source_rule: string;
+}
+
+export interface YaraScanReport {
+  filename: string;
+  sha256: string;
+  byte_length: number;
+  rule_count: number;
+  matched_rule_count: number;
+  matches: YaraMatchedRule[];
+  iocs: YaraIoc[];
+  warnings: string[];
+  truncated: boolean;
+  passive_only: boolean;
+  live_scan: boolean;
+}
+
+export interface YaraScanRequest {
+  filename?: string;
+  payload_base64?: string;
+  use_sample?: boolean;
+  rules?: string;
+  include_builtin?: boolean;
+}
+
+export interface YaraPromoteRequest {
+  confirm: boolean;
+  filename?: string;
+  payload_base64?: string;
+  use_sample?: boolean;
+  rules?: string;
+  include_builtin?: boolean;
+  tlp?: string;
+  signatures?: string[];
+  iocs?: YaraIoc[];
+}
+
+export interface YaraPromoteReport {
+  created_entities: number;
+  source_id: string;
+  provenance: string;
+  sha256: string;
+  filename: string;
+  marking: string;
+  audit_entry_id: string;
+  audit_hash: string;
+  signatures: string[];
+  iocs: YaraIoc[];
+}
+
+export type BoardConnectorStyle = "solid" | "dashed" | "contradicts" | "supports";
+
+export type BoardNodeKind =
+  | { type: "entity"; entity_id: string }
+  | { type: "finding"; finding_id: string }
+  | { type: "source"; source_id: string }
+  | { type: "sticky_note"; title: string; body: string }
+  | {
+      type: "group_frame";
+      label: string;
+      width: number;
+      height: number;
+      color: string;
+    };
+
+export interface BoardViewport {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export interface InvestigationBoard {
+  id: string;
+  investigation_id: string;
+  title: string;
+  description: string;
+  marking: Marking;
+  created_at: string;
+  updated_at: string;
+  viewport: BoardViewport;
+}
+
+export interface BoardNode {
+  id: string;
+  board_id: string;
+  kind: BoardNodeKind;
+  x: number;
+  y: number;
+  pinned: boolean;
+  group_id: string | null;
+  provenance: Provenance;
+}
+
+export interface BoardConnector {
+  id: string;
+  board_id: string;
+  from_node_id: string;
+  to_node_id: string;
+  label: string;
+  style: BoardConnectorStyle;
+  provenance: Provenance;
+  confidence: number | null;
+}
+
+export interface BoardEntitySummary {
+  id: string;
+  short_ref: string;
+  kind: string;
+  value: string;
+  label: string;
+  provenance: Provenance;
+  marking: Marking;
+}
+
+export interface BoardSnapshotNode {
+  node: BoardNode;
+  title: string;
+  body: string;
+  redacted: boolean;
+  marking: Marking;
+  entity?: BoardEntitySummary;
+}
+
+export interface BoardSnapshotConnector {
+  connector: BoardConnector;
+  redacted: boolean;
+}
+
+export interface BoardSnapshot {
+  board: InvestigationBoard;
+  nodes: BoardSnapshotNode[];
+  connectors: BoardSnapshotConnector[];
+  redacted_node_count: number;
+  max_marking?: Marking | null;
+  board_redacted: boolean;
+}
+
+export interface CreateBoardRequest {
+  title: string;
+  description?: string;
+  marking?: Marking;
+  viewport?: BoardViewport;
+}
+
+export interface PutBoardNode {
+  id?: string;
+  kind: BoardNodeKind;
+  x: number;
+  y: number;
+  pinned: boolean;
+  group_id?: string | null;
+}
+
+export interface PutBoardConnector {
+  id?: string;
+  from_node_id: string;
+  to_node_id: string;
+  label: string;
+  style: BoardConnectorStyle;
+  confidence?: number | null;
+}
+
+export interface PutBoardRequest {
+  title?: string;
+  description?: string;
+  marking?: Marking;
+  viewport?: BoardViewport;
+  nodes: PutBoardNode[];
+  connectors: PutBoardConnector[];
 }

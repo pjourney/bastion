@@ -120,6 +120,15 @@ import type {
   PcapAnalyzeRequest,
   PcapPromoteRequest,
   PcapPromoteReport,
+  YaraBuiltinPack,
+  YaraPromoteReport,
+  YaraPromoteRequest,
+  YaraScanReport,
+  YaraScanRequest,
+  BoardSnapshot,
+  CreateBoardRequest,
+  InvestigationBoard,
+  PutBoardRequest,
   CaseCompareQuery,
   CaseCompareView,
   AchSensitivityQuery,
@@ -1989,6 +1998,95 @@ export class ApiClient {
       `/v1/cases/${encodeURIComponent(id)}/pcap/promote`,
       "POST",
       body,
+      signal,
+    );
+  }
+
+  async getYaraBuiltinRules(signal?: AbortSignal): Promise<YaraBuiltinPack> {
+    return this.getJson<YaraBuiltinPack>("/v1/yara/builtin-rules", signal);
+  }
+
+  async scanYara(
+    id: string,
+    body: YaraScanRequest,
+    signal?: AbortSignal,
+  ): Promise<YaraScanReport> {
+    return this.sendJson<YaraScanReport>(
+      `/v1/cases/${encodeURIComponent(id)}/yara/scan`,
+      "POST",
+      body,
+      signal,
+    );
+  }
+
+  async promoteYaraIocs(
+    id: string,
+    body: YaraPromoteRequest,
+    signal?: AbortSignal,
+  ): Promise<YaraPromoteReport> {
+    return this.sendJson<YaraPromoteReport>(
+      `/v1/cases/${encodeURIComponent(id)}/yara/promote`,
+      "POST",
+      body,
+      signal,
+    );
+  }
+
+  async listBoards(id: string, signal?: AbortSignal): Promise<InvestigationBoard[]> {
+    return this.getJson<InvestigationBoard[]>(
+      `/v1/cases/${encodeURIComponent(id)}/boards`,
+      signal,
+    );
+  }
+
+  async createBoard(
+    id: string,
+    body: CreateBoardRequest,
+    signal?: AbortSignal,
+  ): Promise<InvestigationBoard> {
+    return this.sendJson<InvestigationBoard>(
+      `/v1/cases/${encodeURIComponent(id)}/boards`,
+      "POST",
+      body,
+      signal,
+    );
+  }
+
+  async getBoard(id: string, boardId: string, signal?: AbortSignal): Promise<BoardSnapshot> {
+    return this.getJson<BoardSnapshot>(
+      `/v1/cases/${encodeURIComponent(id)}/boards/${encodeURIComponent(boardId)}`,
+      signal,
+    );
+  }
+
+  async putBoard(
+    id: string,
+    boardId: string,
+    body: PutBoardRequest,
+    signal?: AbortSignal,
+  ): Promise<BoardSnapshot> {
+    return this.sendJson<BoardSnapshot>(
+      `/v1/cases/${encodeURIComponent(id)}/boards/${encodeURIComponent(boardId)}`,
+      "PUT",
+      body,
+      signal,
+    );
+  }
+
+  async deleteBoard(id: string, boardId: string, signal?: AbortSignal): Promise<void> {
+    await this.sendJson<void>(
+      `/v1/cases/${encodeURIComponent(id)}/boards/${encodeURIComponent(boardId)}`,
+      "DELETE",
+      undefined,
+      signal,
+    );
+  }
+
+  async seedBoard(id: string, boardId: string, signal?: AbortSignal): Promise<BoardSnapshot> {
+    return this.sendJson<BoardSnapshot>(
+      `/v1/cases/${encodeURIComponent(id)}/boards/${encodeURIComponent(boardId)}/seed`,
+      "POST",
+      {},
       signal,
     );
   }

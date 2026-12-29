@@ -38,6 +38,36 @@ pub const MAX_BOARD_BODY_CHARS: usize = 8_000;
 /// Maximum connector label length after trim.
 pub const MAX_CONNECTOR_LABEL_CHARS: usize = 200;
 
+/// Maximum nodes accepted on a board replace / persist.
+pub const MAX_BOARD_NODES: usize = 400;
+
+/// Maximum connectors accepted on a board replace / persist.
+pub const MAX_BOARD_CONNECTORS: usize = 800;
+
+/// Top entities placed by deterministic auto-layout.
+pub const SEED_TOP_ENTITY_LIMIT: usize = 12;
+
+/// Seed card width used by the structured grid.
+pub const BOARD_SEED_CARD_WIDTH: f64 = 180.0;
+
+/// Seed card height used by the structured grid.
+pub const BOARD_SEED_CARD_HEIGHT: f64 = 72.0;
+
+/// Horizontal gap between seeded cards.
+pub const BOARD_SEED_GAP_X: f64 = 96.0;
+
+/// Vertical gap between seeded cards.
+pub const BOARD_SEED_GAP_Y: f64 = 72.0;
+
+/// Left origin of the seeded grid.
+pub const BOARD_SEED_ORIGIN_X: f64 = 48.0;
+
+/// Top origin of the seeded grid.
+pub const BOARD_SEED_ORIGIN_Y: f64 = 48.0;
+
+/// Columns in the seeded grid.
+pub const BOARD_SEED_COLUMNS: usize = 4;
+
 /// Domain error for illegal board state at a trust boundary.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BoardError {
@@ -1004,6 +1034,136 @@ fn is_illegal_xml_char(ch: char) -> bool {
     matches!(code, 0x00..=0x08 | 0x0B | 0x0C | 0x0E..=0x1F)
 }
 
+/// One node produced by deterministic auto-layout.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BoardSeedNode {
+    pub id: Uuid,
+    pub kind: BoardNodeKind,
+    pub x: f64,
+    pub y: f64,
+    pub pinned: bool,
+}
+
+/// One relationship connector produced by deterministic auto-layout.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BoardSeedConnector {
+    pub id: Uuid,
+    pub from_node_id: Uuid,
+    pub to_node_id: Uuid,
+    pub label: String,
+    pub style: BoardConnectorStyle,
+}
+
+/// Deterministic seed plan: top entities on a grid plus intra-set relationships.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BoardSeedPlan {
+    pub nodes: Vec<BoardSeedNode>,
+    pub connectors: Vec<BoardSeedConnector>,
+}
+
+/// Ranks canonical case entities and lays them onto a structured grid.
+///
+/// Ranking is degree descending, then `seq` ascending, then id. Absorbed
+/// constituents are omitted. Node and connector ids are UUID v5 values derived
+/// from `board_id`, so a repeated seed of the same empty board is stable.
+pub fn plan_board_seed(board_id: Uuid, data: &InvestigationData) -> BoardSeedPlan {
+    let mut degree: HashMap<Uuid, usize> = HashMap::new();
+    for relationship in &data.relationships {
+        let from_id = data.canonical_id(relationship.from_id);
+        let to_id = data.canonical_id(relationship.to_id);
+        if from_id == to_id {
+            continue;
+        }
+        *degree.entry(from_id).or_insert(0) += 1;
+        *degree.entry(to_id).or_insert(0) += 1;
+    }
+
+    let mut ranked: Vec<&Entity> = data
+        .entities
+        .iter()
+        .filter(|entity| !data.is_absorbed(entity.id))
+        .collect();
+    ranked.sort_by(|left, right| {
+        let left_degree = degree.get(&left.id).copied().unwrap_or(0);
+        let right_degree = degree.get(&right.id).copied().unwrap_or(0);
+        right_degree
+            .cmp(&left_degree)
+            .then(left.seq.cmp(&right.seq))
+            .then(left.id.cmp(&right.id))
+    });
+    ranked.truncate(SEED_TOP_ENTITY_LIMIT);
+
+    let mut nodes = Vec::with_capacity(ranked.len());
+    let mut node_by_entity: HashMap<Uuid, Uuid> = HashMap::new();
+    for (index, entity) in ranked.iter().enumerate() {
+        let column = index % BOARD_SEED_COLUMNS;
+        let row = index / BOARD_SEED_COLUMNS;
+        let x = BOARD_SEED_ORIGIN_X + (column as f64) * (BOARD_SEED_CARD_WIDTH + BOARD_SEED_GAP_X);
+        let y = BOARD_SEED_ORIGIN_Y + (row as f64) * (BOARD_SEED_CARD_HEIGHT + BOARD_SEED_GAP_Y);
+        let node_id = Uuid::new_v5(&board_id, entity.id.as_bytes());
+        node_by_entity.insert(entity.id, node_id);
+        nodes.push(BoardSeedNode {
+            id: node_id,
+            kind: BoardNodeKind::Entity {
+                entity_id: entity.id,
+            },
+            x,
+            y,
+            pinned: true,
+        });
+    }
+
+    let mut connectors = Vec::new();
+    let mut seen_pairs: HashSet<(Uuid, Uuid, String)> = HashSet::new();
+    let mut relationships = data.relationships.clone();
+    relationships.sort_by_key(|relationship| relationship.id);
+    for relationship in relationships {
+        let from_id = data.canonical_id(relationship.from_id);
+        let to_id = data.canonical_id(relationship.to_id);
+        if from_id == to_id {
+            continue;
+        }
+        let Some(from_node_id) = node_by_entity.get(&from_id).copied() else {
+            continue;
+        };
+        let Some(to_node_id) = node_by_entity.get(&to_id).copied() else {
+            continue;
+        };
+        let label = relationship.kind.trim().to_string();
+        if !seen_pairs.insert((from_id, to_id, label.clone())) {
+            continue;
+        }
+        connectors.push(BoardSeedConnector {
+            id: Uuid::new_v5(&board_id, relationship.id.as_bytes()),
+            from_node_id,
+            to_node_id,
+            label,
+            style: BoardConnectorStyle::Solid,
+        });
+    }
+    connectors.sort_by_key(|connector| connector.id);
+
+    BoardSeedPlan { nodes, connectors }
+}
+
+/// Rejects a replace payload that exceeds board capacity.
+pub fn validate_board_capacity(
+    node_count: usize,
+    connector_count: usize,
+) -> Result<(), BoardError> {
+    if node_count > MAX_BOARD_NODES {
+        return Err(BoardError::new(format!(
+            "board cannot hold more than {MAX_BOARD_NODES} nodes (got {node_count})"
+        )));
+    }
+    if connector_count > MAX_BOARD_CONNECTORS {
+        return Err(BoardError::new(format!(
+            "board cannot hold more than {MAX_BOARD_CONNECTORS} connectors (got {connector_count})"
+        )));
+    }
+    Ok(())
+}
+
 /// Parses a board node kind key used by the CLI.
 pub fn parse_board_node_kind_key(value: &str) -> Result<&'static str, BoardError> {
     match value.trim().to_ascii_lowercase().as_str() {
@@ -1375,5 +1535,63 @@ mod tests {
         let snapshot = hydrate_board_snapshot(board, vec![later, earlier], Vec::new(), &data, None);
         assert_eq!(snapshot.nodes[0].node.id, Uuid::from_u128(40));
         assert_eq!(snapshot.nodes[1].node.id, Uuid::from_u128(50));
+    }
+
+    #[test]
+    fn seed_plan_ranks_by_degree_and_places_a_stable_grid() {
+        let mut data = empty_data(Marking::Unmarked);
+        data.entities
+            .push(sample_entity(2, Provenance::Collected, "hub.example"));
+        data.entities
+            .push(sample_entity(3, Provenance::Collected, "leaf-a.example"));
+        data.entities
+            .push(sample_entity(4, Provenance::Analyst, "leaf-b.example"));
+        data.relationships.push(crate::model::Relationship {
+            id: Uuid::from_u128(90),
+            investigation_id: Uuid::from_u128(1),
+            seq: 1,
+            from_id: Uuid::from_u128(2),
+            to_id: Uuid::from_u128(3),
+            kind: "resolves_to".into(),
+            provenance: Provenance::Collected,
+            confidence: crate::model::Confidence::High,
+            notes: String::new(),
+            source_ids: Vec::new(),
+            created_at: now(),
+            valid_from: None,
+            valid_to: None,
+        });
+        data.relationships.push(crate::model::Relationship {
+            id: Uuid::from_u128(91),
+            investigation_id: Uuid::from_u128(1),
+            seq: 2,
+            from_id: Uuid::from_u128(2),
+            to_id: Uuid::from_u128(4),
+            kind: "mentions".into(),
+            provenance: Provenance::Analyst,
+            confidence: crate::model::Confidence::Medium,
+            notes: String::new(),
+            source_ids: Vec::new(),
+            created_at: now(),
+            valid_from: None,
+            valid_to: None,
+        });
+        let board_id = Uuid::from_u128(10);
+        let first = plan_board_seed(board_id, &data);
+        let second = plan_board_seed(board_id, &data);
+        assert_eq!(first, second);
+        assert_eq!(first.nodes.len(), 3);
+        assert_eq!(
+            first.nodes[0].kind,
+            BoardNodeKind::Entity {
+                entity_id: Uuid::from_u128(2)
+            }
+        );
+        assert_eq!(first.nodes[0].x, BOARD_SEED_ORIGIN_X);
+        assert_eq!(first.nodes[0].y, BOARD_SEED_ORIGIN_Y);
+        assert!(first.nodes.iter().all(|node| node.pinned));
+        assert_eq!(first.connectors.len(), 2);
+        assert!(validate_board_capacity(MAX_BOARD_NODES, MAX_BOARD_CONNECTORS).is_ok());
+        assert!(validate_board_capacity(MAX_BOARD_NODES + 1, 0).is_err());
     }
 }

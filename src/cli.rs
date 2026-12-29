@@ -348,6 +348,11 @@ pub enum Command {
         #[command(subcommand)]
         command: PcapCommand,
     },
+    /// Offline YARA-style signature hunting. Never shells out to a `yara` binary.
+    Yara {
+        #[command(subcommand)]
+        command: YaraCommand,
+    },
     /// Key Assumptions Check and Indicators & Warnings.
     ///
     /// Assumptions and indicators stay analyst provenance (`ANL`). Evaluation is
@@ -1346,6 +1351,27 @@ pub enum PcapCommand {
 }
 
 #[derive(Debug, Subcommand)]
+pub enum YaraCommand {
+    /// List the built-in passive signature pack.
+    Rules {
+        /// Machine-readable JSON listing.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Scan an artifact with built-in and optional custom YARA-style rules.
+    Scan {
+        /// Path to the artifact to scan.
+        file: PathBuf,
+        /// Optional custom rule file. When omitted, the built-in pack is used.
+        #[arg(long)]
+        rules: Option<PathBuf>,
+        /// Machine-readable JSON report.
+        #[arg(long)]
+        json: bool,
+    },
+}
+
+#[derive(Debug, Subcommand)]
 pub enum BoardCommand {
     /// Create a board on a case.
     Create {
@@ -1951,6 +1977,7 @@ pub async fn run_with(mut cli: Cli) -> Result<()> {
         Some(Command::Board { ref command }) => board_command(&cli, command),
         Some(Command::Binary { ref command }) => binary_command(&cli, command),
         Some(Command::Pcap { ref command }) => pcap_command(&cli, command),
+        Some(Command::Yara { ref command }) => yara_command(&cli, command),
         Some(Command::Tradecraft { ref command }) => tradecraft_command(&cli, command),
         Some(Command::Pivot { ref command }) => pivot_command(&cli, command),
         Some(Command::Diff {
@@ -5198,6 +5225,108 @@ fn pcap_promote_command(
         summary.new_entities, plan.filename, audit.hash
     );
     Ok(())
+}
+
+fn yara_command(cli: &Cli, command: &YaraCommand) -> Result<()> {
+    match command {
+        YaraCommand::Rules { json } => yara_rules_command(*json || cli.json),
+        YaraCommand::Scan { file, rules, json } => {
+            yara_scan_command(file, rules.as_deref(), *json || cli.json)
+        }
+    }
+}
+
+fn yara_rules_command(json: bool) -> Result<()> {
+    let pack = crate::model::builtin_pack().map_err(user_err)?;
+    if json {
+        return print_json(&pack);
+    }
+    println!(
+        "YARA-style built-in pack  {} rules  sample={}  sha256={}",
+        pack.rule_count, pack.sample_filename, pack.sample_sha256
+    );
+    for rule in &pack.rules {
+        println!(
+            "{:<28} {:<10} {}",
+            rule.name,
+            rule.severity,
+            rule.tags.join(",")
+        );
+    }
+    Ok(())
+}
+
+fn yara_scan_command(
+    path: &std::path::Path,
+    rules_path: Option<&std::path::Path>,
+    json: bool,
+) -> Result<()> {
+    let bytes = read_yara_file(path)?;
+    let filename = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("artifact.bin");
+    let custom = match rules_path {
+        Some(rules) => Some(read_yara_rules_file(rules)?),
+        None => None,
+    };
+    let report =
+        crate::model::scan_yara_bytes(&bytes, filename, custom.as_deref()).map_err(user_err)?;
+    if json {
+        return print_json(&report);
+    }
+    println!(
+        "YARA scan  {}  {} bytes  sha256={}  matched={}/{}",
+        report.filename,
+        report.byte_length,
+        report.sha256,
+        report.matched_rule_count,
+        report.rule_count
+    );
+    for matched in &report.matches {
+        println!(
+            "{:<28} {:<10} hits={}",
+            matched.name,
+            matched.severity,
+            matched.strings.len()
+        );
+        for hit in matched.strings.iter().take(8) {
+            println!("  {} @{}  {}", hit.identifier, hit.offset, hit.ascii);
+        }
+    }
+    if !report.iocs.is_empty() {
+        println!("IOCs:");
+        for ioc in &report.iocs {
+            println!("  {:<10} {}", ioc.kind, ioc.value);
+        }
+    }
+    Ok(())
+}
+
+fn read_yara_file(path: &std::path::Path) -> Result<Vec<u8>> {
+    let metadata =
+        std::fs::metadata(path).wrap_err_with(|| format!("could not stat {}", path.display()))?;
+    if metadata.len() as usize > crate::model::MAX_YARA_BYTES {
+        return Err(user_err(format!(
+            "artifact is {} bytes; maximum is {} bytes",
+            metadata.len(),
+            crate::model::MAX_YARA_BYTES
+        )));
+    }
+    std::fs::read(path).wrap_err_with(|| format!("could not read {}", path.display()))
+}
+
+fn read_yara_rules_file(path: &std::path::Path) -> Result<String> {
+    let metadata =
+        std::fs::metadata(path).wrap_err_with(|| format!("could not stat {}", path.display()))?;
+    if metadata.len() as usize > crate::model::MAX_YARA_RULE_SOURCE_BYTES {
+        return Err(user_err(format!(
+            "rule source is {} bytes; maximum is {} bytes",
+            metadata.len(),
+            crate::model::MAX_YARA_RULE_SOURCE_BYTES
+        )));
+    }
+    std::fs::read_to_string(path).wrap_err_with(|| format!("could not read {}", path.display()))
 }
 
 fn read_pcap_file(path: &std::path::Path) -> Result<Vec<u8>> {

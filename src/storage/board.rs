@@ -11,9 +11,9 @@ use super::touch_investigation;
 use crate::model::{
     AuditKind, BoardConnector, BoardConnectorStyle, BoardNode, BoardNodeKind, BoardSnapshot,
     BoardViewport, Fields, InvestigationBoard, MAX_BOARD_LABEL_CHARS, MAX_CONNECTOR_LABEL_CHARS,
-    Marking, Provenance, hydrate_board_snapshot, now, provenance_for_node_kind,
-    validate_confidence, validate_connector_membership, validate_finite_coord,
-    validate_group_reference, validate_label, validate_node_kind,
+    Marking, Provenance, hydrate_board_snapshot, now, plan_board_seed, provenance_for_node_kind,
+    validate_board_capacity, validate_confidence, validate_connector_membership,
+    validate_finite_coord, validate_group_reference, validate_label, validate_node_kind,
 };
 
 /// Input for [`Store::create_board`].
@@ -46,6 +46,41 @@ pub struct NewBoardConnector {
     pub label: String,
     pub style: BoardConnectorStyle,
     pub confidence: Option<u8>,
+}
+
+/// One node in a full-board persist payload.
+#[derive(Clone, Debug)]
+pub struct ReplaceBoardNode {
+    pub id: Option<Uuid>,
+    pub kind: BoardNodeKind,
+    pub x: f64,
+    pub y: f64,
+    pub pinned: bool,
+    pub group_id: Option<Uuid>,
+}
+
+/// One connector in a full-board persist payload.
+#[derive(Clone, Debug)]
+pub struct ReplaceBoardConnector {
+    pub id: Option<Uuid>,
+    pub from_node_id: Uuid,
+    pub to_node_id: Uuid,
+    pub label: String,
+    pub style: BoardConnectorStyle,
+    pub confidence: Option<u8>,
+}
+
+/// Input for [`Store::replace_board`].
+#[derive(Clone, Debug)]
+pub struct ReplaceBoard {
+    pub board_id: Uuid,
+    pub investigation_id: Uuid,
+    pub title: Option<String>,
+    pub description: Option<String>,
+    pub marking: Option<Marking>,
+    pub viewport: Option<BoardViewport>,
+    pub nodes: Vec<ReplaceBoardNode>,
+    pub connectors: Vec<ReplaceBoardConnector>,
 }
 
 impl Store {
@@ -288,6 +323,193 @@ impl Store {
         }
         transaction.commit()?;
         Ok(deleted > 0)
+    }
+
+    /// Idempotently replaces board metadata, nodes, and connectors in one transaction.
+    pub fn replace_board(&mut self, input: ReplaceBoard) -> Result<BoardSnapshot> {
+        validate_board_capacity(input.nodes.len(), input.connectors.len())
+            .map_err(|error| eyre!(error))?;
+        let mut board = self.require_board(input.board_id)?;
+        if board.investigation_id != input.investigation_id {
+            bail!("board {} does not belong to this case", input.board_id);
+        }
+        self.assert_can_mutate(board.investigation_id)?;
+        if let Some(title) = input.title.as_deref() {
+            board.title = validate_label(title, "board title", MAX_BOARD_LABEL_CHARS)
+                .map_err(|error| eyre!(error))?;
+        }
+        if let Some(description) = input.description {
+            board.description = description.trim().to_string();
+        }
+        if let Some(marking) = input.marking {
+            board.marking = marking;
+        }
+        if let Some(viewport) = input.viewport {
+            board.viewport = BoardViewport::new(viewport.x, viewport.y, viewport.zoom)
+                .map_err(|error| eyre!(error))?;
+        }
+        let data = self.load_investigation(board.investigation_id)?;
+        let mut nodes = Vec::with_capacity(input.nodes.len());
+        let mut seen_ids = std::collections::HashSet::new();
+        for item in input.nodes {
+            let kind = validate_node_kind(&item.kind).map_err(|error| eyre!(error))?;
+            let x = validate_finite_coord(item.x, "x").map_err(|error| eyre!(error))?;
+            let y = validate_finite_coord(item.y, "y").map_err(|error| eyre!(error))?;
+            let provenance =
+                provenance_for_node_kind(&kind, &data).map_err(|error| eyre!(error))?;
+            let node_id = item.id.unwrap_or_else(Uuid::new_v4);
+            if node_id.is_nil() {
+                bail!("node id must not be nil");
+            }
+            if !seen_ids.insert(node_id) {
+                bail!("duplicate node id {node_id}");
+            }
+            nodes.push(BoardNode {
+                id: node_id,
+                board_id: board.id,
+                kind,
+                x,
+                y,
+                pinned: item.pinned,
+                group_id: item.group_id,
+                provenance,
+            });
+        }
+        for node in &nodes {
+            validate_group_reference(node.id, board.id, node.group_id, &nodes)
+                .map_err(|error| eyre!(error))?;
+        }
+        let mut connectors = Vec::with_capacity(input.connectors.len());
+        let mut seen_connectors = std::collections::HashSet::new();
+        for item in input.connectors {
+            let label = if item.label.trim().is_empty() {
+                String::new()
+            } else {
+                validate_label(&item.label, "connector label", MAX_CONNECTOR_LABEL_CHARS)
+                    .map_err(|error| eyre!(error))?
+            };
+            let confidence = validate_confidence(item.confidence).map_err(|error| eyre!(error))?;
+            validate_connector_membership(board.id, item.from_node_id, item.to_node_id, &nodes)
+                .map_err(|error| eyre!(error))?;
+            let connector_id = item.id.unwrap_or_else(Uuid::new_v4);
+            if connector_id.is_nil() {
+                bail!("connector id must not be nil");
+            }
+            if !seen_connectors.insert(connector_id) {
+                bail!("duplicate connector id {connector_id}");
+            }
+            connectors.push(BoardConnector {
+                id: connector_id,
+                board_id: board.id,
+                from_node_id: item.from_node_id,
+                to_node_id: item.to_node_id,
+                label,
+                style: item.style,
+                provenance: Provenance::Analyst,
+                confidence,
+            });
+        }
+        nodes.sort_by_key(|node| node.id);
+        connectors.sort_by_key(|connector| connector.id);
+        board.updated_at = now();
+        let identity = self.identity.clone();
+        let transaction = self.connection_mut().transaction()?;
+        transaction.execute(
+            "UPDATE investigation_boards
+             SET title = ?2, description = ?3, marking = ?4,
+                 viewport_x = ?5, viewport_y = ?6, viewport_zoom = ?7, updated_at = ?8
+             WHERE id = ?1",
+            params![
+                id(&board.id),
+                board.title,
+                board.description,
+                board.marking.as_str(),
+                board.viewport.x,
+                board.viewport.y,
+                board.viewport.zoom,
+                ts(&board.updated_at),
+            ],
+        )?;
+        transaction.execute(
+            "DELETE FROM board_connectors WHERE board_id = ?1",
+            params![id(&board.id)],
+        )?;
+        transaction.execute(
+            "DELETE FROM board_nodes WHERE board_id = ?1",
+            params![id(&board.id)],
+        )?;
+        for node in &nodes {
+            insert_node_record(&transaction, node)?;
+        }
+        for connector in &connectors {
+            insert_connector_record(&transaction, connector)?;
+        }
+        let mut details = Fields::new();
+        details.push("nodes", nodes.len().to_string());
+        details.push("connectors", connectors.len().to_string());
+        append_audit_on(
+            &transaction,
+            board.investigation_id,
+            &identity,
+            AuditKind::BoardUpdated,
+            &format!("Updated board {}", board.title),
+            details,
+            vec![board.id],
+        )?;
+        touch_investigation(&transaction, board.investigation_id)?;
+        transaction.commit()?;
+        self.board_snapshot(board.id, None)
+    }
+
+    /// Seeds an empty board with the case's top entities and intra-set relationships.
+    ///
+    /// Non-empty boards are left unchanged and the current snapshot is returned.
+    pub fn seed_board(&mut self, investigation_id: Uuid, board_id: Uuid) -> Result<BoardSnapshot> {
+        let board = self.require_board(board_id)?;
+        if board.investigation_id != investigation_id {
+            bail!("board {board_id} does not belong to this case");
+        }
+        let existing = list_node_records(self.connection(), board.id)?;
+        if !existing.is_empty() {
+            return self.board_snapshot(board.id, None);
+        }
+        self.assert_can_mutate(board.investigation_id)?;
+        let data = self.load_investigation(board.investigation_id)?;
+        let plan = plan_board_seed(board.id, &data);
+        let nodes: Vec<ReplaceBoardNode> = plan
+            .nodes
+            .into_iter()
+            .map(|node| ReplaceBoardNode {
+                id: Some(node.id),
+                kind: node.kind,
+                x: node.x,
+                y: node.y,
+                pinned: node.pinned,
+                group_id: None,
+            })
+            .collect();
+        let connectors: Vec<ReplaceBoardConnector> = plan
+            .connectors
+            .into_iter()
+            .map(|connector| ReplaceBoardConnector {
+                id: Some(connector.id),
+                from_node_id: connector.from_node_id,
+                to_node_id: connector.to_node_id,
+                label: connector.label,
+                style: connector.style,
+                confidence: None,
+            })
+            .collect();
+        self.replace_board(ReplaceBoard {
+            board_id: board.id,
+            investigation_id,
+            title: None,
+            description: None,
+            marking: None,
+            viewport: None,
+            nodes,
+            connectors,
+        })
     }
 }
 
@@ -973,5 +1195,159 @@ mod tests {
             .expect_err("zoom");
         assert!(error.to_string().contains("zoom"));
         assert!(validate_positive_zoom(-0.1).is_err());
+    }
+
+    #[test]
+    fn replace_and_seed_are_idempotent_and_survive_reload() {
+        let directory = tempfile::tempdir().expect("tempdir");
+        let path = directory.path().join("boards.sqlite3");
+        let investigation_id;
+        let board_id;
+        let entity_id;
+        {
+            let mut store = Store::open(&path).expect("store");
+            let investigation = store
+                .create_investigation("Board Persist", "")
+                .expect("investigation");
+            investigation_id = investigation.id;
+            entity_id = store
+                .add_entity(
+                    investigation.id,
+                    EntityKind::Domain,
+                    "persist.example",
+                    Provenance::Collected,
+                    None,
+                )
+                .expect("entity");
+            store
+                .add_entity(
+                    investigation.id,
+                    EntityKind::Ip,
+                    "192.0.2.10",
+                    Provenance::Collected,
+                    None,
+                )
+                .expect("ip");
+            let board = store
+                .create_board(NewBoard {
+                    investigation_id: investigation.id,
+                    title: "Persist".into(),
+                    description: String::new(),
+                    marking: Marking::Unmarked,
+                    viewport: BoardViewport::default(),
+                })
+                .expect("board");
+            board_id = board.id;
+            let seeded = store.seed_board(investigation.id, board.id).expect("seed");
+            assert!(!seeded.nodes.is_empty());
+            let again = store
+                .seed_board(investigation.id, board.id)
+                .expect("seed again");
+            assert_eq!(again.nodes.len(), seeded.nodes.len());
+            let node_id = seeded.nodes[0].node.id;
+            let replaced = store
+                .replace_board(ReplaceBoard {
+                    board_id: board.id,
+                    investigation_id: investigation.id,
+                    title: Some("Persist".into()),
+                    description: Some("saved".into()),
+                    marking: Some(Marking::Unmarked),
+                    viewport: Some(BoardViewport {
+                        x: 12.0,
+                        y: 8.0,
+                        zoom: 1.25,
+                    }),
+                    nodes: vec![
+                        ReplaceBoardNode {
+                            id: Some(node_id),
+                            kind: BoardNodeKind::Entity { entity_id },
+                            x: 64.0,
+                            y: 48.0,
+                            pinned: true,
+                            group_id: None,
+                        },
+                        ReplaceBoardNode {
+                            id: Some(Uuid::from_u128(77)),
+                            kind: BoardNodeKind::StickyNote {
+                                title: "Lead".into(),
+                                body: "follow up".into(),
+                            },
+                            x: 280.0,
+                            y: 48.0,
+                            pinned: false,
+                            group_id: None,
+                        },
+                    ],
+                    connectors: vec![ReplaceBoardConnector {
+                        id: Some(Uuid::from_u128(88)),
+                        from_node_id: node_id,
+                        to_node_id: Uuid::from_u128(77),
+                        label: "see note".into(),
+                        style: BoardConnectorStyle::Dashed,
+                        confidence: Some(60),
+                    }],
+                })
+                .expect("replace");
+            assert_eq!(replaced.nodes.len(), 2);
+            assert_eq!(replaced.connectors.len(), 1);
+            let repeated = store
+                .replace_board(ReplaceBoard {
+                    board_id: board.id,
+                    investigation_id: investigation.id,
+                    title: Some("Persist".into()),
+                    description: Some("saved".into()),
+                    marking: Some(Marking::Unmarked),
+                    viewport: Some(BoardViewport {
+                        x: 12.0,
+                        y: 8.0,
+                        zoom: 1.25,
+                    }),
+                    nodes: vec![
+                        ReplaceBoardNode {
+                            id: Some(node_id),
+                            kind: BoardNodeKind::Entity { entity_id },
+                            x: 64.0,
+                            y: 48.0,
+                            pinned: true,
+                            group_id: None,
+                        },
+                        ReplaceBoardNode {
+                            id: Some(Uuid::from_u128(77)),
+                            kind: BoardNodeKind::StickyNote {
+                                title: "Lead".into(),
+                                body: "follow up".into(),
+                            },
+                            x: 280.0,
+                            y: 48.0,
+                            pinned: false,
+                            group_id: None,
+                        },
+                    ],
+                    connectors: vec![ReplaceBoardConnector {
+                        id: Some(Uuid::from_u128(88)),
+                        from_node_id: node_id,
+                        to_node_id: Uuid::from_u128(77),
+                        label: "see note".into(),
+                        style: BoardConnectorStyle::Dashed,
+                        confidence: Some(60),
+                    }],
+                })
+                .expect("replace again");
+            assert_eq!(repeated.nodes.len(), 2);
+            assert_eq!(repeated.nodes[0].node.x, replaced.nodes[0].node.x);
+        }
+        let store = Store::open(&path).expect("reopen");
+        let snapshot = store.board_snapshot(board_id, None).expect("snapshot");
+        assert_eq!(snapshot.board.investigation_id, investigation_id);
+        assert_eq!(snapshot.board.description, "saved");
+        assert_eq!(snapshot.board.viewport.zoom, 1.25);
+        assert_eq!(snapshot.nodes.len(), 2);
+        assert_eq!(snapshot.connectors.len(), 1);
+        let data = store.load_investigation(investigation_id).expect("load");
+        assert!(
+            data.audit
+                .iter()
+                .any(|entry| entry.kind == AuditKind::BoardUpdated)
+        );
     }
 }

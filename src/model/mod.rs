@@ -96,6 +96,7 @@ pub mod views_studio;
 pub mod watch;
 pub mod workbench;
 pub mod workspace;
+pub mod yara;
 
 pub use ach_sensitivity::{
     AchFragilityVerdict, AchImpactTier, AchLeaveOneOutRow, AchRatingOverride,
@@ -176,15 +177,20 @@ pub use blueprints::{
     validate_blueprint_apply_request, validate_curated_blueprints,
 };
 pub use board::{
+    BOARD_SEED_CARD_HEIGHT, BOARD_SEED_CARD_WIDTH, BOARD_SEED_COLUMNS, BOARD_SEED_GAP_X,
+    BOARD_SEED_GAP_Y, BOARD_SEED_ORIGIN_X, BOARD_SEED_ORIGIN_Y, BoardSeedConnector, BoardSeedNode,
+    BoardSeedPlan, MAX_BOARD_CONNECTORS, MAX_BOARD_NODES, SEED_TOP_ENTITY_LIMIT,
+};
+pub use board::{
     BoardConnector, BoardConnectorStyle, BoardEntitySummary, BoardError, BoardFindingSummary,
     BoardNode, BoardNodeKind, BoardSnapshot, BoardSnapshotConnector, BoardSnapshotNode,
     BoardSourceSummary, BoardViewport, DEFAULT_BOARD_ZOOM, DEFAULT_GROUP_COLOR, InvestigationBoard,
     MAX_BOARD_BODY_CHARS, MAX_BOARD_LABEL_CHARS, MAX_CONNECTOR_LABEL_CHARS, REDACTED_BOARD_TEXT,
     board_snapshot_json_for_leak_check, escape_xml as escape_board_xml, hydrate_board_snapshot,
-    normalize_group_color, parse_board_node_kind_key, provenance_for_node_kind,
-    validate_confidence, validate_connector_endpoints, validate_connector_membership,
-    validate_finite_coord, validate_group_reference, validate_label, validate_node_kind,
-    validate_positive_size, validate_positive_zoom,
+    normalize_group_color, parse_board_node_kind_key, plan_board_seed, provenance_for_node_kind,
+    validate_board_capacity, validate_confidence, validate_connector_endpoints,
+    validate_connector_membership, validate_finite_coord, validate_group_reference, validate_label,
+    validate_node_kind, validate_positive_size, validate_positive_zoom,
 };
 pub use bulk_triage::{
     BulkTriageCounts, BulkTriageError, BulkTriageFieldDiff, BulkTriageItemDiff, BulkTriageMutation,
@@ -616,3 +622,10 @@ pub use workbench::{
     layouts_json_for_leak_check,
 };
 pub use workspace::{InvestigationData, PageEntityLink, Workspace, WorkspaceDelta};
+pub use yara::{
+    MAX_YARA_BYTES, MAX_YARA_HTTP_BODY_BYTES, MAX_YARA_REGEX_CHARS, MAX_YARA_RULE_SOURCE_BYTES,
+    MAX_YARA_RULES, SAMPLE_YARA_FILENAME, YaraBuiltinPack, YaraError, YaraIoc, YaraMatchedRule,
+    YaraPromotePlan, YaraPromoteSelection, YaraRuleSummary, YaraScanReport, YaraStringHit,
+    builtin_pack, builtin_rules, decode_yara_base64, encode_yara_base64, list_rules,
+    merge_rule_sources, promote_yara_iocs_to_case, sample_yara_bytes, scan_yara_bytes,
+};

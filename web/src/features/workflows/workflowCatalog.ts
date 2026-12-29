@@ -461,6 +461,12 @@ export const STUDIO_INTENTS: Record<StudioId, StudioIntent> = {
     keywords: ["pcap", "pcapng", "packets", "dns", "tls", "http", "beacon"],
     coreHub: "analyze",
   },
+  yara: {
+    summary: "Offline YARA-style signature hunting over untrusted artifacts.",
+    whenToUse: "Use when a file needs passive string, hex, or regex matching and confirmed EXT IOC promotion.",
+    keywords: ["yara", "signatures", "malware", "hex", "ioc", "scan"],
+    coreHub: "analyze",
+  },
   releaseReadiness: {
     summary: "Pre-release TLP gate, redaction impact, and readiness score.",
     whenToUse: "Use when a brief is about to leave and TLP, redaction, and release gates must pass.",
@@ -550,6 +556,12 @@ export const STUDIO_INTENTS: Record<StudioId, StudioIntent> = {
     whenToUse: "Use when you need to preview a STIX export or dry-run an indicator import.",
     keywords: ["stix", "indicators", "export", "import"],
     coreHub: "briefRelease",
+  },
+  board: {
+    summary: "Persistent investigation board with pinned entities, notes, and frames.",
+    whenToUse: "Use when you need a saved link chart, analyst notes, and a briefing SVG export.",
+    keywords: ["board", "link chart", "investigation board", "sticky note", "auto-layout"],
+    coreHub: "mapGraph",
   },
 };
 

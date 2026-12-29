@@ -29,26 +29,27 @@ use crate::model::{
     AssertionConflictStudioRequest, AssertionConflictStudioView, AuditKind, AuditStudioOptions,
     AuditStudioView, BinaryAnalysisReport, BinaryPromoteReport, BinaryPromoteRequest,
     BlindSpotStudioRequest, BlindSpotStudioView, BlueprintApplyReport, BlueprintApplyRequest,
-    BlueprintStudioView, BulkTriageRequest, BulkTriageView, CaseCompareRequest, CaseCompareView,
-    CaseStudioView, CaseTimelineAxis, CaseTimelineOptions, CoOccurrenceOptions,
-    CollectorSnapshotFilter, CollectorStudioOptions, CollectorStudioView, CompareEntitiesRequest,
-    CompareEntitiesView, Confidence, CorroborationReport, CustodyAuditReportView,
-    CustodyReleaseFormat, CyclesOptions, DEFAULT_BUCKET_SECS, DEFAULT_CO_OCCURRENCE_LIMIT,
-    DEFAULT_CYCLE_STEP_BUDGET, DEFAULT_EGO_DEPTH, DEFAULT_MAX_CYCLE_LEN, DEFAULT_MAX_CYCLES,
-    DEFAULT_MAX_MOTIFS, DEFAULT_MIN_CO_OCCURRENCES, DEFAULT_MIN_COMMON_NEIGHBORS,
-    DEFAULT_MIN_SHARED_PIVOTS, DEFAULT_MIN_STAR_DEGREE, DEFAULT_PREDICT_LIMIT, DEFAULT_WINDOW_SECS,
-    DEFAULT_Z_THRESHOLD, Dossier360Options, Dossier360View, DossierComposeResult,
-    DossierExportError, DossierExportView, DossierFormat, DossierRequest, DossierSection,
-    EgoDiffOptions, EgoNetworkRequest, EgoNetworkView, Entity, EntityKind, EvidenceKind,
-    EvidenceStance, EvidenceVaultRequest, EvidenceVaultView, EvidenceWeight, Fields, Finding,
-    GeoStudioView, GeoView, GraphWorkbenchQuery, GraphWorkbenchStamp, GraphWorkbenchView,
-    HealthStudioRequest, Hypothesis, HypothesisEvidence, HypothesisStatus,
-    IdentifierCorrelationRequest, IdentifierCorrelationView, IngestCommitReport, IngestEntityRef,
-    IngestEntityStatus, IngestPreviewReport, IntelligenceDossierView, InvestigationData,
-    LineageStudioOptions, LineageStudioView, LinkPredictOptions, LinkPredictRankBy,
-    MAX_BUCKET_SECS, MAX_CUSTODY_VERIFY_BYTES, MAX_INGEST_PAYLOAD_BYTES, MAX_MIN_COMMON_NEIGHBORS,
-    MAX_NOTEBOOK_PAYLOAD_BYTES, MAX_PCAP_BYTES, MAX_PCAP_HTTP_BODY_BYTES, MAX_PREDICT_LIMIT,
-    MAX_STIX_BUNDLE_BYTES, MAX_TZ_OFFSET_MINUTES, MAX_VISUAL_QUERY_PAYLOAD_BYTES, MAX_WINDOW_SECS,
+    BlueprintStudioView, BoardConnectorStyle, BoardNodeKind, BoardSnapshot, BoardViewport,
+    BulkTriageRequest, BulkTriageView, CaseCompareRequest, CaseCompareView, CaseStudioView,
+    CaseTimelineAxis, CaseTimelineOptions, CoOccurrenceOptions, CollectorSnapshotFilter,
+    CollectorStudioOptions, CollectorStudioView, CompareEntitiesRequest, CompareEntitiesView,
+    Confidence, CorroborationReport, CustodyAuditReportView, CustodyReleaseFormat, CyclesOptions,
+    DEFAULT_BUCKET_SECS, DEFAULT_CO_OCCURRENCE_LIMIT, DEFAULT_CYCLE_STEP_BUDGET, DEFAULT_EGO_DEPTH,
+    DEFAULT_MAX_CYCLE_LEN, DEFAULT_MAX_CYCLES, DEFAULT_MAX_MOTIFS, DEFAULT_MIN_CO_OCCURRENCES,
+    DEFAULT_MIN_COMMON_NEIGHBORS, DEFAULT_MIN_SHARED_PIVOTS, DEFAULT_MIN_STAR_DEGREE,
+    DEFAULT_PREDICT_LIMIT, DEFAULT_WINDOW_SECS, DEFAULT_Z_THRESHOLD, Dossier360Options,
+    Dossier360View, DossierComposeResult, DossierExportError, DossierExportView, DossierFormat,
+    DossierRequest, DossierSection, EgoDiffOptions, EgoNetworkRequest, EgoNetworkView, Entity,
+    EntityKind, EvidenceKind, EvidenceStance, EvidenceVaultRequest, EvidenceVaultView,
+    EvidenceWeight, Fields, Finding, GeoStudioView, GeoView, GraphWorkbenchQuery,
+    GraphWorkbenchStamp, GraphWorkbenchView, HealthStudioRequest, Hypothesis, HypothesisEvidence,
+    HypothesisStatus, IdentifierCorrelationRequest, IdentifierCorrelationView, IngestCommitReport,
+    IngestEntityRef, IngestEntityStatus, IngestPreviewReport, IntelligenceDossierView,
+    InvestigationBoard, InvestigationData, LineageStudioOptions, LineageStudioView,
+    LinkPredictOptions, LinkPredictRankBy, MAX_BUCKET_SECS, MAX_CUSTODY_VERIFY_BYTES,
+    MAX_INGEST_PAYLOAD_BYTES, MAX_MIN_COMMON_NEIGHBORS, MAX_NOTEBOOK_PAYLOAD_BYTES, MAX_PCAP_BYTES,
+    MAX_PCAP_HTTP_BODY_BYTES, MAX_PREDICT_LIMIT, MAX_STIX_BUNDLE_BYTES, MAX_TZ_OFFSET_MINUTES,
+    MAX_VISUAL_QUERY_PAYLOAD_BYTES, MAX_WINDOW_SECS, MAX_YARA_BYTES, MAX_YARA_HTTP_BODY_BYTES,
     MIN_PREDICT_LIMIT, MIN_TZ_OFFSET_MINUTES, Marking, MotifsOptions, NotebookDocumentInput,
     NotebookExportView, NotebookPreviewView, ObjectExplorerView, OntologyHealthView,
     OntologySchema, OntologySchemaPage, OntologySchemaSaveResult, PathfindingRequest,
@@ -66,20 +67,22 @@ use crate::model::{
     Timestamp, ViewsStudioOptions, ViewsStudioPreview, ViewsStudioView, VisualQueryRequest,
     VisualQueryResultView, WatchCondition, WatchEvaluationReport, WatchRule, WatchSeverity,
     WorkbenchAxis, WorkbenchLayoutsOptions, WorkbenchLayoutsView, WorkbenchRedactionSummary,
-    Workspace, ach_matrix, analyze_binary, analyze_corroboration_as_of, analyze_pcap,
-    build_ingest_batch, build_redaction_diff, build_stix_import_batch, build_stix_preview,
-    bundle_payload_text, decode_binary_base64, decode_pcap_base64,
+    Workspace, YaraBuiltinPack, YaraIoc, YaraPromoteSelection, YaraScanReport, ach_matrix,
+    analyze_binary, analyze_corroboration_as_of, analyze_pcap, build_ingest_batch,
+    build_redaction_diff, build_stix_import_batch, build_stix_preview, builtin_pack,
+    bundle_payload_text, decode_binary_base64, decode_pcap_base64, decode_yara_base64,
     enforce_ach_simulate_payload_cap, enforce_assertion_conflict_payload_cap,
     enforce_blueprint_payload_cap, enforce_bulk_triage_payload_cap, enforce_compare_payload_cap,
     enforce_notebook_payload_cap, enforce_pathfinding_payload_cap, lock_stix_import_provenance,
-    materialize_geo_studio_as_of, parse_audit_studio_limit, parse_collector_studio_kind,
-    parse_geo_studio_radius_km, parse_ingest_provenance, parse_min_confidence,
-    parse_provenance_csv, parse_resolution_studio_entity_kind, parse_resolution_studio_min_score,
-    parse_timeline_limit, parse_tracks_csv, parse_views_studio_kind, parse_workbench_hops,
-    parse_workbench_kinds, parse_workbench_path_pair, parse_workbench_predicates,
-    parse_workbench_provenances, plan_stix_import, plan_structured_ingest,
-    promote_pcap_iocs_to_case, redact_investigation, sample_binary_filename, sample_elf64_bytes,
-    sample_pcap_bytes, snapshot_as_of, validate_ach_sensitivity_spec,
+    materialize_geo_studio_as_of, merge_rule_sources, parse_audit_studio_limit,
+    parse_collector_studio_kind, parse_geo_studio_radius_km, parse_ingest_provenance,
+    parse_min_confidence, parse_provenance_csv, parse_resolution_studio_entity_kind,
+    parse_resolution_studio_min_score, parse_timeline_limit, parse_tracks_csv,
+    parse_views_studio_kind, parse_workbench_hops, parse_workbench_kinds,
+    parse_workbench_path_pair, parse_workbench_predicates, parse_workbench_provenances,
+    plan_stix_import, plan_structured_ingest, promote_pcap_iocs_to_case, promote_yara_iocs_to_case,
+    redact_investigation, sample_binary_filename, sample_elf64_bytes, sample_pcap_bytes,
+    sample_yara_bytes, scan_yara_bytes, snapshot_as_of, validate_ach_sensitivity_spec,
     validate_ach_simulate_request, validate_assertion_conflict_resolve_request,
     validate_assertion_conflict_studio_spec, validate_blindspot_studio_spec,
     validate_blueprint_apply_request, validate_bulk_triage_request, validate_case_compare_spec,
@@ -125,7 +128,10 @@ use crate::query::{
     validate_sidecar_manifest_view, views_studio_error_is_not_found, views_studio_preview,
     views_studio_view, workbench_layouts_view,
 };
-use crate::storage::{ApplyContext, LinkHypothesisEvidence, NewFinding, SearchPage, Store};
+use crate::storage::{
+    ApplyContext, LinkHypothesisEvidence, NewBoard, NewFinding, ReplaceBoard,
+    ReplaceBoardConnector, ReplaceBoardNode, SearchPage, Store,
+};
 
 const OPENAPI_JSON: &str = include_str!("openapi.json");
 /// Global JSON body cap. Covers Packet Forensics (48 MiB) and a 16 MiB binary
@@ -321,6 +327,34 @@ pub fn router_with_ui_and_config(
         )
         .route("/v1/cases/{id}/pcap/sample", get(pcap_sample_handler))
         .route(
+            "/v1/cases/{id}/boards",
+            get(list_boards_handler).post(create_board_handler),
+        )
+        .route(
+            "/v1/cases/{id}/boards/{board_id}",
+            get(get_board_handler)
+                .put(put_board_handler)
+                .delete(delete_board_handler),
+        )
+        .route(
+            "/v1/cases/{id}/boards/{board_id}/seed",
+            post(seed_board_handler),
+        )
+        .route(
+            "/v1/investigations/{id}/boards",
+            get(list_boards_handler).post(create_board_handler),
+        )
+        .route(
+            "/v1/investigations/{id}/boards/{board_id}",
+            get(get_board_handler)
+                .put(put_board_handler)
+                .delete(delete_board_handler),
+        )
+        .route(
+            "/v1/investigations/{id}/boards/{board_id}/seed",
+            post(seed_board_handler),
+        )
+        .route(
             "/v1/investigations/{id}/pcap/analyze",
             post(pcap_analyze_handler).layer(DefaultBodyLimit::max(MAX_PCAP_HTTP_BODY_BYTES)),
         )
@@ -331,6 +365,23 @@ pub fn router_with_ui_and_config(
         .route(
             "/v1/investigations/{id}/pcap/sample",
             get(pcap_sample_handler),
+        )
+        .route("/v1/yara/builtin-rules", get(yara_builtin_rules_handler))
+        .route(
+            "/v1/cases/{id}/yara/scan",
+            post(yara_scan_handler).layer(DefaultBodyLimit::max(MAX_YARA_HTTP_BODY_BYTES)),
+        )
+        .route(
+            "/v1/cases/{id}/yara/promote",
+            post(yara_promote_handler).layer(DefaultBodyLimit::max(MAX_YARA_HTTP_BODY_BYTES)),
+        )
+        .route(
+            "/v1/investigations/{id}/yara/scan",
+            post(yara_scan_handler).layer(DefaultBodyLimit::max(MAX_YARA_HTTP_BODY_BYTES)),
+        )
+        .route(
+            "/v1/investigations/{id}/yara/promote",
+            post(yara_promote_handler).layer(DefaultBodyLimit::max(MAX_YARA_HTTP_BODY_BYTES)),
         )
         .route(
             "/api/v1/cases/{id}/redaction-diff",
@@ -3483,6 +3534,249 @@ async fn binary_promote_handler(
         Ok(report) => Ok(Json(report)),
         Err(error) => Err(ApiError::bad_request(error)),
     }
+}
+
+#[derive(Debug, Deserialize)]
+struct YaraScanBody {
+    #[serde(default)]
+    filename: Option<String>,
+    #[serde(default)]
+    payload_base64: Option<String>,
+    #[serde(default)]
+    payload: Option<String>,
+    #[serde(default)]
+    use_sample: Option<bool>,
+    #[serde(default)]
+    rules: Option<String>,
+    #[serde(default)]
+    include_builtin: Option<bool>,
+}
+
+#[derive(Debug, Deserialize)]
+struct YaraPromoteBody {
+    #[serde(default)]
+    filename: Option<String>,
+    #[serde(default)]
+    payload_base64: Option<String>,
+    #[serde(default)]
+    payload: Option<String>,
+    #[serde(default)]
+    use_sample: Option<bool>,
+    #[serde(default)]
+    rules: Option<String>,
+    #[serde(default)]
+    include_builtin: Option<bool>,
+    #[serde(default)]
+    confirm: Option<bool>,
+    #[serde(default)]
+    tlp: Option<String>,
+    #[serde(default)]
+    marking: Option<String>,
+    #[serde(default)]
+    signatures: Vec<String>,
+    #[serde(default)]
+    iocs: Vec<YaraIoc>,
+}
+
+#[derive(Debug, serde::Serialize)]
+struct YaraPromoteReport {
+    created_entities: usize,
+    source_id: uuid::Uuid,
+    provenance: String,
+    sha256: String,
+    filename: String,
+    marking: String,
+    audit_entry_id: uuid::Uuid,
+    audit_hash: String,
+    signatures: Vec<String>,
+    iocs: Vec<YaraIoc>,
+}
+
+async fn yara_builtin_rules_handler(
+    headers: HeaderMap,
+    State(_state): State<ApiState>,
+) -> ApiResult<Json<YaraBuiltinPack>> {
+    authorize(&headers, &_state.token)?;
+    builtin_pack()
+        .map(Json)
+        .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))
+}
+
+async fn yara_scan_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    body: Bytes,
+) -> ApiResult<Json<YaraScanReport>> {
+    authorize(&headers, &state.token)?;
+    {
+        let store = state.store.lock().await;
+        store
+            .require_investigation(&id)
+            .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    }
+    let (bytes, filename, rules) = decode_yara_scan_request(&headers, &body)?;
+    scan_yara_bytes(&bytes, &filename, Some(&rules))
+        .map(Json)
+        .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))
+}
+
+async fn yara_promote_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    body: Result<Json<YaraPromoteBody>, JsonRejection>,
+) -> ApiResult<(StatusCode, Json<YaraPromoteReport>)> {
+    authorize(&headers, &state.token)?;
+    let Json(body) = body.map_err(ApiError::malformed_json)?;
+    if body.confirm != Some(true) {
+        return Err(ApiError::bad_request(color_eyre::eyre::eyre!(
+            "YARA promote requires confirm: true"
+        )));
+    }
+    let bytes = decode_yara_promote_bytes(&body)?;
+    let filename = body
+        .filename
+        .clone()
+        .unwrap_or_else(|| "artifact.bin".to_string());
+    let include_builtin = body.include_builtin.unwrap_or(true);
+    let rules = merge_rule_sources(body.rules.as_deref(), include_builtin);
+    let marking = parse_optional_marking(body.tlp.as_deref().or(body.marking.as_deref()))?;
+    let selection = YaraPromoteSelection {
+        signatures: body.signatures,
+        iocs: body.iocs,
+    };
+    let mut store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    let data = store
+        .load_investigation(investigation.id)
+        .map_err(ApiError::internal)?;
+    let marking = if marking == Marking::Unmarked {
+        investigation.marking
+    } else {
+        marking
+    };
+    let (batch, plan) =
+        promote_yara_iocs_to_case(&data, &bytes, &filename, Some(&rules), &selection, marking)
+            .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))?;
+    let summary = store
+        .apply_batch(
+            ApplyContext {
+                investigation_id: investigation.id,
+                page_id: None,
+                job_id: None,
+            },
+            &batch,
+        )
+        .map_err(map_authoring_store_error)?;
+    let source_id = summary.source_ids.first().copied().ok_or_else(|| {
+        ApiError::internal(color_eyre::eyre::eyre!(
+            "YARA promote apply produced no source"
+        ))
+    })?;
+    let mut details = Fields::new();
+    details.push("provenance", Provenance::External.as_str());
+    details.push("yara_sha256", plan.sha256.as_str());
+    details.push("filename", plan.filename.as_str());
+    details.push("marking", plan.marking.as_str());
+    details.push("entity_count", plan.entity_count.to_string());
+    let audit = store
+        .append_audit(
+            investigation.id,
+            AuditKind::YaraPromote,
+            &format!(
+                "YARA IOC promotion (EXT) from {}: {} entit(y/ies) linked to {}",
+                plan.filename, plan.entity_count, plan.sha256
+            ),
+            details,
+            vec![source_id],
+        )
+        .map_err(map_authoring_store_error)?;
+    Ok((
+        StatusCode::CREATED,
+        Json(YaraPromoteReport {
+            created_entities: summary.new_entities,
+            source_id,
+            provenance: Provenance::External.as_str().to_string(),
+            sha256: plan.sha256,
+            filename: plan.filename,
+            marking: plan.marking,
+            audit_entry_id: audit.id,
+            audit_hash: audit.hash,
+            signatures: plan.signatures,
+            iocs: plan.iocs,
+        }),
+    ))
+}
+
+fn decode_yara_scan_request(
+    headers: &HeaderMap,
+    body: &Bytes,
+) -> ApiResult<(Vec<u8>, String, String)> {
+    if body.len() > MAX_YARA_HTTP_BODY_BYTES {
+        return Err(ApiError::bad_request(color_eyre::eyre::eyre!(
+            "YARA payload exceeds {MAX_YARA_HTTP_BODY_BYTES} bytes"
+        )));
+    }
+    let content_type = headers
+        .get(axum::http::header::CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("");
+    if content_type.starts_with("application/json") || looks_like_json(body) {
+        let parsed: YaraScanBody = serde_json::from_slice(body).map_err(|error| {
+            ApiError::bad_request(color_eyre::eyre::eyre!("malformed YARA JSON: {error}"))
+        })?;
+        let filename = parsed
+            .filename
+            .unwrap_or_else(|| "artifact.bin".to_string());
+        let include_builtin = parsed.include_builtin.unwrap_or(true);
+        let rules = merge_rule_sources(parsed.rules.as_deref(), include_builtin);
+        if parsed.use_sample == Some(true) {
+            return Ok((sample_yara_bytes(), filename, rules));
+        }
+        let encoded = parsed.payload_base64.or(parsed.payload).ok_or_else(|| {
+            ApiError::bad_request(color_eyre::eyre::eyre!(
+                "YARA scan requires payload_base64, raw bytes, or use_sample"
+            ))
+        })?;
+        let bytes = decode_yara_base64(&encoded)
+            .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))?;
+        if bytes.len() > MAX_YARA_BYTES {
+            return Err(ApiError::bad_request(color_eyre::eyre::eyre!(
+                "artifact exceeds {MAX_YARA_BYTES} bytes"
+            )));
+        }
+        return Ok((bytes, filename, rules));
+    }
+    if body.len() > MAX_YARA_BYTES {
+        return Err(ApiError::bad_request(color_eyre::eyre::eyre!(
+            "artifact exceeds {MAX_YARA_BYTES} bytes"
+        )));
+    }
+    Ok((
+        body.to_vec(),
+        "artifact.bin".to_string(),
+        merge_rule_sources(None, true),
+    ))
+}
+
+fn decode_yara_promote_bytes(body: &YaraPromoteBody) -> ApiResult<Vec<u8>> {
+    if body.use_sample == Some(true) {
+        return Ok(sample_yara_bytes());
+    }
+    let encoded = body
+        .payload_base64
+        .as_deref()
+        .or(body.payload.as_deref())
+        .ok_or_else(|| {
+            ApiError::bad_request(color_eyre::eyre::eyre!(
+                "YARA promote requires payload_base64 or use_sample"
+            ))
+        })?;
+    decode_yara_base64(encoded)
+        .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error.message)))
 }
 
 async fn release_readiness_handler(
@@ -7631,6 +7925,287 @@ async fn batch_decide_proposals_handler(
         }
     })?;
     Ok(Json(report))
+}
+
+#[derive(Debug, Deserialize)]
+struct BoardListQuery {
+    max_marking: Option<String>,
+    max_tlp: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct CreateBoardBody {
+    title: String,
+    #[serde(default)]
+    description: Option<String>,
+    #[serde(default)]
+    marking: Option<String>,
+    #[serde(default)]
+    viewport: Option<BoardViewport>,
+}
+
+#[derive(Debug, Deserialize)]
+struct PutBoardNodeBody {
+    #[serde(default)]
+    id: Option<Uuid>,
+    kind: BoardNodeKind,
+    x: f64,
+    y: f64,
+    #[serde(default)]
+    pinned: bool,
+    #[serde(default)]
+    group_id: Option<Uuid>,
+}
+
+#[derive(Debug, Deserialize)]
+struct PutBoardConnectorBody {
+    #[serde(default)]
+    id: Option<Uuid>,
+    from_node_id: Uuid,
+    to_node_id: Uuid,
+    #[serde(default)]
+    label: String,
+    #[serde(default)]
+    style: BoardConnectorStyle,
+    #[serde(default)]
+    confidence: Option<u8>,
+}
+
+#[derive(Debug, Deserialize)]
+struct PutBoardBody {
+    #[serde(default)]
+    title: Option<String>,
+    #[serde(default)]
+    description: Option<String>,
+    #[serde(default)]
+    marking: Option<String>,
+    #[serde(default)]
+    viewport: Option<BoardViewport>,
+    #[serde(default)]
+    nodes: Vec<PutBoardNodeBody>,
+    #[serde(default)]
+    connectors: Vec<PutBoardConnectorBody>,
+}
+
+fn parse_board_ceiling(query: &BoardListQuery) -> ApiResult<Option<Marking>> {
+    let raw = query.max_marking.as_deref().or(query.max_tlp.as_deref());
+    parse_export_ceiling(raw)
+}
+
+fn map_board_store_error(error: color_eyre::eyre::Report) -> ApiError {
+    let message = error.to_string();
+    if message.contains("does not exist")
+        || message.contains("does not belong")
+        || message.contains("no investigation")
+    {
+        ApiError::not_found(error)
+    } else if message.contains("cannot modify") || message.contains("reader") {
+        ApiError::forbidden(error)
+    } else {
+        ApiError::bad_request(error)
+    }
+}
+
+fn require_case_board(
+    store: &Store,
+    case_id: &str,
+    board_id: Uuid,
+) -> ApiResult<(crate::model::Investigation, InvestigationBoard)> {
+    let investigation = store
+        .require_investigation(case_id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    let board = store
+        .require_board(board_id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("board not found")))?;
+    if board.investigation_id != investigation.id {
+        return Err(ApiError::not_found(color_eyre::eyre::eyre!(
+            "board not found"
+        )));
+    }
+    Ok((investigation, board))
+}
+
+fn redact_board_list(
+    boards: Vec<InvestigationBoard>,
+    ceiling: Option<Marking>,
+) -> Vec<InvestigationBoard> {
+    boards
+        .into_iter()
+        .map(|mut board| {
+            if ceiling.is_some_and(|limit| board.marking.exceeds(limit)) {
+                board.title = crate::model::REDACTED_BOARD_TEXT.to_string();
+                board.description = crate::model::REDACTED_BOARD_TEXT.to_string();
+            }
+            board
+        })
+        .collect()
+}
+
+async fn list_boards_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    Query(query): Query<BoardListQuery>,
+) -> ApiResult<Json<Vec<InvestigationBoard>>> {
+    authorize(&headers, &state.token)?;
+    let ceiling = parse_board_ceiling(&query)?;
+    let store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    if ceiling.is_some_and(|limit| investigation.marking.exceeds(limit)) {
+        return Err(ApiError::not_found(color_eyre::eyre::eyre!(
+            "investigation not found"
+        )));
+    }
+    let boards = store
+        .list_boards(investigation.id)
+        .map_err(ApiError::internal)?;
+    Ok(Json(redact_board_list(boards, ceiling)))
+}
+
+async fn create_board_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    body: Result<Json<CreateBoardBody>, JsonRejection>,
+) -> ApiResult<(StatusCode, Json<InvestigationBoard>)> {
+    authorize(&headers, &state.token)?;
+    let Json(body) = body.map_err(ApiError::malformed_json)?;
+    let marking = parse_optional_marking(body.marking.as_deref())?;
+    let viewport = match body.viewport {
+        Some(viewport) => BoardViewport::new(viewport.x, viewport.y, viewport.zoom)
+            .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error)))?,
+        None => BoardViewport::default(),
+    };
+    let mut store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    let board = store
+        .create_board(NewBoard {
+            investigation_id: investigation.id,
+            title: body.title,
+            description: body.description.unwrap_or_default(),
+            marking,
+            viewport,
+        })
+        .map_err(map_board_store_error)?;
+    Ok((StatusCode::CREATED, Json(board)))
+}
+
+async fn get_board_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path((id, board_id)): Path<(String, String)>,
+    Query(query): Query<BoardListQuery>,
+) -> ApiResult<Json<BoardSnapshot>> {
+    authorize(&headers, &state.token)?;
+    let ceiling = parse_board_ceiling(&query)?;
+    let board_id = parse_uuid_path(&board_id, "board id")?;
+    let store = state.store.lock().await;
+    let (investigation, _) = require_case_board(&store, &id, board_id)?;
+    if ceiling.is_some_and(|limit| investigation.marking.exceeds(limit)) {
+        return Err(ApiError::not_found(color_eyre::eyre::eyre!(
+            "investigation not found"
+        )));
+    }
+    let snapshot = store
+        .board_snapshot(board_id, ceiling)
+        .map_err(map_board_store_error)?;
+    Ok(Json(snapshot))
+}
+
+async fn put_board_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path((id, board_id)): Path<(String, String)>,
+    body: Result<Json<PutBoardBody>, JsonRejection>,
+) -> ApiResult<Json<BoardSnapshot>> {
+    authorize(&headers, &state.token)?;
+    let Json(body) = body.map_err(ApiError::malformed_json)?;
+    let board_id = parse_uuid_path(&board_id, "board id")?;
+    let marking = match body.marking.as_deref() {
+        Some(raw) => Some(parse_optional_marking(Some(raw))?),
+        None => None,
+    };
+    if let Some(viewport) = body.viewport {
+        BoardViewport::new(viewport.x, viewport.y, viewport.zoom)
+            .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error)))?;
+    }
+    let mut store = state.store.lock().await;
+    let (investigation, _) = require_case_board(&store, &id, board_id)?;
+    let snapshot = store
+        .replace_board(ReplaceBoard {
+            board_id,
+            investigation_id: investigation.id,
+            title: body.title,
+            description: body.description,
+            marking,
+            viewport: body.viewport,
+            nodes: body
+                .nodes
+                .into_iter()
+                .map(|node| ReplaceBoardNode {
+                    id: node.id,
+                    kind: node.kind,
+                    x: node.x,
+                    y: node.y,
+                    pinned: node.pinned,
+                    group_id: node.group_id,
+                })
+                .collect(),
+            connectors: body
+                .connectors
+                .into_iter()
+                .map(|connector| ReplaceBoardConnector {
+                    id: connector.id,
+                    from_node_id: connector.from_node_id,
+                    to_node_id: connector.to_node_id,
+                    label: connector.label,
+                    style: connector.style,
+                    confidence: connector.confidence,
+                })
+                .collect(),
+        })
+        .map_err(map_board_store_error)?;
+    Ok(Json(snapshot))
+}
+
+async fn delete_board_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path((id, board_id)): Path<(String, String)>,
+) -> ApiResult<StatusCode> {
+    authorize(&headers, &state.token)?;
+    let board_id = parse_uuid_path(&board_id, "board id")?;
+    let mut store = state.store.lock().await;
+    require_case_board(&store, &id, board_id)?;
+    let deleted = store
+        .delete_board(board_id)
+        .map_err(map_board_store_error)?;
+    if deleted {
+        Ok(StatusCode::NO_CONTENT)
+    } else {
+        Err(ApiError::not_found(color_eyre::eyre::eyre!(
+            "board not found"
+        )))
+    }
+}
+
+async fn seed_board_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path((id, board_id)): Path<(String, String)>,
+) -> ApiResult<Json<BoardSnapshot>> {
+    authorize(&headers, &state.token)?;
+    let board_id = parse_uuid_path(&board_id, "board id")?;
+    let mut store = state.store.lock().await;
+    let (investigation, _) = require_case_board(&store, &id, board_id)?;
+    let snapshot = store
+        .seed_board(investigation.id, board_id)
+        .map_err(map_board_store_error)?;
+    Ok(Json(snapshot))
 }
 
 fn authorize(headers: &HeaderMap, expected: &str) -> ApiResult<()> {

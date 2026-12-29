@@ -706,6 +706,89 @@
         }
       }
     },
+    "/v1/cases/{id}/boards": {
+      "get": {
+        "summary": "List investigation boards for a case",
+        "description": "Returns boards ordered by title then id. Optional max_marking / max_tlp redacts above-ceiling titles. Alias: /v1/investigations/{id}/boards.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "max_marking", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "max_tlp", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "InvestigationBoard array" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation or investigation above ceiling" }
+        }
+      },
+      "post": {
+        "summary": "Create an investigation board",
+        "description": "Body: title, optional description, marking, viewport. Alias: /v1/investigations/{id}/boards.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "201": { "description": "Created InvestigationBoard" },
+          "400": { "description": "Invalid title, marking, or viewport" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation" }
+        }
+      }
+    },
+    "/v1/cases/{id}/boards/{board_id}": {
+      "get": {
+        "summary": "Fetch full investigation board state",
+        "description": "Returns hydrated nodes, notes, frames, edges, and viewport. Optional TLP ceiling redacts above-ceiling titles and notes.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "board_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "BoardSnapshot" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation or board" }
+        }
+      },
+      "put": {
+        "summary": "Replace investigation board layout and items",
+        "description": "Idempotent replace of metadata, nodes, and connectors in one transaction. Appends a hash-chained board_updated audit entry.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "board_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Updated BoardSnapshot" },
+          "400": { "description": "Invalid payload, capacity, or geometry" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation or board" }
+        }
+      },
+      "delete": {
+        "summary": "Delete an investigation board",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "board_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "204": { "description": "Board deleted" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation or board" }
+        }
+      }
+    },
+    "/v1/cases/{id}/boards/{board_id}/seed": {
+      "post": {
+        "summary": "Auto-layout case entities onto an empty investigation board",
+        "description": "If the board is empty, places the top canonical entities on a deterministic grid with intra-set relationship connectors. Non-empty boards are returned unchanged.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "board_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "BoardSnapshot after seed or current snapshot if already populated" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation or board" }
+        }
+      }
+    },
     "/v1/cases/{id}/pcap/promote": {
       "post": {
         "summary": "Promote selected PCAP IOCs into the case with EXT provenance",
@@ -739,6 +822,42 @@
           "400": { "description": "Missing confirm or no matching IOCs" },
           "401": { "description": "Unauthorized" },
           "403": { "description": "Reader cannot mutate" },
+          "404": { "description": "Unknown investigation" }
+        }
+      }
+    },
+    "/v1/yara/builtin-rules": {
+      "get": {
+        "summary": "Built-in YARA-style passive signature pack",
+        "description": "Returns the built-in rule pack and sample artifact metadata. Never invokes an external yara binary.",
+        "responses": {
+          "200": { "description": "YaraBuiltinPack" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+    "/v1/cases/{id}/yara/scan": {
+      "post": {
+        "summary": "Offline YARA-style artifact scan",
+        "description": "Passive byte/string matching. JSON { filename, payload_base64, use_sample?, rules?, include_builtin? }. Caps: 16 MiB / 256 rules. Alias: /v1/investigations/{id}/yara/scan.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "YaraScanReport with matched rules, offsets, and IOCs" },
+          "400": { "description": "Oversized or invalid rules/artifact" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation" }
+        }
+      }
+    },
+    "/v1/cases/{id}/yara/promote": {
+      "post": {
+        "summary": "Promote selected YARA signatures/IOCs with EXT provenance",
+        "description": "Requires confirm: true. Creates EXT entities/sources linked to the artifact SHA-256 and appends a hash-chained yara_promote audit entry.",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "201": { "description": "Promotion report with audit_entry_id and audit_hash" },
+          "400": { "description": "Missing confirm or empty selection" },
+          "401": { "description": "Unauthorized" },
           "404": { "description": "Unknown investigation" }
         }
       }
