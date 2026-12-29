@@ -78,7 +78,7 @@ export function GraphInspectorDrawer({
 
   return (
     <aside
-      className="absolute bottom-3 left-3 z-10 w-[280px] rounded-[4px] border p-3 shadow-lg"
+      className="absolute bottom-3 left-3 z-10 max-h-[calc(100%-1.5rem)] w-[280px] overflow-auto rounded-[4px] border p-3 shadow-lg"
       style={{ borderColor: "var(--border)", background: "var(--bg-1)" }}
       data-testid="graph-inspector-drawer"
     >
