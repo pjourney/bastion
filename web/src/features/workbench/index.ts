@@ -4,6 +4,8 @@ export { WorkbenchSplitLayout } from "./WorkbenchSplitLayout";
 export { WorkbenchToolbar } from "./WorkbenchToolbar";
 export { StudioCanvas } from "./StudioCanvas";
 export type { StudioCanvasProps, CaseBundle as WorkbenchCaseBundle } from "./StudioCanvas";
+export { STUDIO_LOADERS, loadStudio, prefetchStudio, studioLoaderCoverageIsComplete } from "./studioRegistry";
+export { focusedHubStudioIds, prefetchFocusedHubStudios, scheduleIdleStudioPrefetch } from "./prefetchStudios";
 export {
   APP_VIEWS,
   DEFAULT_SPLIT_RATIO,

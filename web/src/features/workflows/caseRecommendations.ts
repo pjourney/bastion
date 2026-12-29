@@ -8,7 +8,7 @@ import type {
   Proposal,
   Relationship,
 } from "../../api/types";
-import { pendingCount } from "../proposals";
+import { pendingCount } from "../proposals/proposalSummary";
 import type { StudioId } from "./workflowCatalog";
 
 export type RecommendationPriority = "high" | "medium" | "low";

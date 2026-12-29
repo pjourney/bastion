@@ -19,7 +19,7 @@ import type {
 } from "./api/types";
 import type { PaletteItem } from "./components/CommandPalette";
 import { CommandPalette, resolveGlobalHitNavigation } from "./components/CommandPalette";
-import { globalSearchOpenTarget } from "./features/globalSearch";
+import { openHitSelection as globalSearchOpenTarget } from "./features/globalSearch/globalSearchState";
 import { EntityInspector } from "./components/EntityInspector";
 import { LeftRail } from "./components/LeftRail";
 import {
@@ -49,10 +49,10 @@ import {
   type AuthoringKind,
   type RelationshipPrefill,
 } from "./features/authoring";
-import type { OverlayFlags } from "./features/graph";
-import { pendingCount } from "./features/proposals";
+import type { OverlayFlags } from "./features/graph/state";
+import { pendingCount } from "./features/proposals/proposalSummary";
 import { resolvePreferredCaseId } from "./lib/caseSelection";
-import { type MissionControlDeepLink } from "./features/operations";
+import type { MissionControlDeepLink } from "./features/operations/MissionControlView";
 import {
   FALLBACK_LAYOUT_PRESETS,
   StudioCanvas,
@@ -78,6 +78,7 @@ import {
   type SplitWorkbenchState,
   type WorkbenchLayoutPreset,
 } from "./features/workbench";
+import { scheduleIdleStudioPrefetch } from "./features/workbench/prefetchStudios";
 
 type CaseBundle = {
   entities: Entity[];
@@ -490,6 +491,13 @@ export default function App() {
   useEffect(() => {
     writeWorkbenchSearch(split, { caseId: activeCaseId });
   }, [activeCaseId, split]);
+
+  useEffect(() => {
+    if (!client) {
+      return;
+    }
+    return scheduleIdleStudioPrefetch([split.primaryView, split.secondaryView]);
+  }, [client, split.primaryView, split.secondaryView]);
 
   const applyRecommendedPreset = useCallback(() => {
     const preset = recommendedPreset(layoutPresetsRef.current);
