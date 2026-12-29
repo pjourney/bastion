@@ -2123,18 +2123,21 @@ mod tests {
     #[test]
     fn reduced_splash_is_one_static_frame_for_150ms() {
         let mut animator = Animator::new(MotionMode::Reduced);
-        let start = Instant::now();
+        let before = Instant::now();
         animator.start_splash("acme-phish", "TLP:AMBER");
+        let after = Instant::now();
         assert!(animator.showing_splash());
         assert!(!animator.wants_timer());
         match animator.timer_need() {
             TimerNeed::Deadline(at) => {
-                let wait = at.saturating_duration_since(start);
                 assert!(
-                    wait <= SPLASH_REDUCED + Duration::from_millis(20),
-                    "splash deadline {wait:?} exceeds 150 ms"
+                    at >= before + SPLASH_REDUCED,
+                    "splash deadline {at:?} is earlier than {SPLASH_REDUCED:?} after {before:?}"
                 );
-                assert!(wait >= Duration::from_millis(100), "{wait:?}");
+                assert!(
+                    at <= after + SPLASH_REDUCED,
+                    "splash deadline {at:?} is later than {SPLASH_REDUCED:?} after {after:?}"
+                );
             }
             other => panic!("expected deadline, got {other:?}"),
         }

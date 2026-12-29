@@ -3,11 +3,17 @@ import {
   BOARD_ROUTE_PADDING,
   labelBox,
   routeBoardEdges,
+  routeBoardEdgesWithWork,
   segmentHitsRect,
   type CardRect,
   type RoutedEdge,
   type RouteEdge,
 } from "./boardRouter";
+
+const BOARD_ROUTE_EXPANSION_CAP_50 = 2500;
+const BOARD_ROUTE_GRID_POINT_CAP_50 = 80_000;
+const BOARD_ROUTE_LABEL_CANDIDATE_CAP_50 = 150_000;
+const BOARD_ROUTE_WORK_SCALE_LIMIT = 4;
 
 const CARD_WIDTH = 180;
 const CARD_HEIGHT = 72;
@@ -43,6 +49,23 @@ function polylineHitsCard(route: RoutedEdge, obstacle: CardRect, pad: number): b
     }
   }
   return false;
+}
+
+function gridBoard(cardCount: number): { cards: CardRect[]; edges: RouteEdge[] } {
+  const cards: CardRect[] = [];
+  const edges: RouteEdge[] = [];
+  for (let index = 0; index < cardCount; index += 1) {
+    const column = index % 10;
+    const row = Math.floor(index / 10);
+    cards.push(card(`n${index}`, 48 + column * 276, 48 + row * 144));
+    if (index > 0) {
+      edges.push(edge(`e${index}`, `n${index - 1}`, `n${index}`, "link"));
+    }
+    if (index >= 10) {
+      edges.push(edge(`v${index}`, `n${index - 10}`, `n${index}`, "down"));
+    }
+  }
+  return { cards, edges };
 }
 
 function isOrthogonal(route: RoutedEdge): boolean {
@@ -387,27 +410,24 @@ describe("routeBoardEdges", () => {
     }
   });
 
-  it("recomputes a 50-card board without a long pause", () => {
-    const cards: CardRect[] = [];
-    const edges: RouteEdge[] = [];
-    for (let index = 0; index < 50; index += 1) {
-      const column = index % 10;
-      const row = Math.floor(index / 10);
-      cards.push(card(`n${index}`, 48 + column * 276, 48 + row * 144));
-      if (index > 0) {
-        edges.push(edge(`e${index}`, `n${index - 1}`, `n${index}`, "link"));
-      }
-      if (index >= 10) {
-        edges.push(edge(`v${index}`, `n${index - 10}`, `n${index}`, "down"));
-      }
-    }
-    const started = performance.now();
-    const routes = routeBoardEdges({ cards, edges });
-    const elapsed = performance.now() - started;
-    expect(routes).toHaveLength(edges.length);
-    expect(elapsed).toBeLessThan(80);
-    for (const route of routes) {
-      const obstacles = cards.filter((item) => item.id !== route.fromId && item.id !== route.toId);
+  it("routes a 50-card board with bounded search work", () => {
+    const large = gridBoard(50);
+    const small = gridBoard(25);
+    const largeResult = routeBoardEdgesWithWork(large);
+    const smallResult = routeBoardEdgesWithWork(small);
+    expect(largeResult.routes).toHaveLength(large.edges.length);
+    expect(largeResult.work.searches).toBe(large.edges.length);
+    expect(largeResult.work.cellsExpanded).toBeLessThanOrEqual(BOARD_ROUTE_EXPANSION_CAP_50);
+    expect(largeResult.work.gridPoints).toBeLessThanOrEqual(BOARD_ROUTE_GRID_POINT_CAP_50);
+    expect(largeResult.work.labelCandidates).toBeLessThanOrEqual(BOARD_ROUTE_LABEL_CANDIDATE_CAP_50);
+    expect(largeResult.work.cellsExpanded).toBeLessThanOrEqual(
+      smallResult.work.cellsExpanded * BOARD_ROUTE_WORK_SCALE_LIMIT,
+    );
+    expect(largeResult.work.gridPoints).toBeLessThanOrEqual(
+      smallResult.work.gridPoints * BOARD_ROUTE_WORK_SCALE_LIMIT,
+    );
+    for (const route of largeResult.routes) {
+      const obstacles = large.cards.filter((item) => item.id !== route.fromId && item.id !== route.toId);
       for (const obstacle of obstacles) {
         expect(polylineHitsCard(route, obstacle, 0)).toBe(false);
       }

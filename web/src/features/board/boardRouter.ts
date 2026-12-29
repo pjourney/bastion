@@ -102,7 +102,57 @@ const LABEL_NUDGES: Point[] = [
   { x: 64, y: 0 },
 ];
 
+export type BoardRouteWork = {
+  searches: number;
+  cellsExpanded: number;
+  gridPoints: number;
+  labelCandidates: number;
+};
+
+let activeRouteWork: BoardRouteWork | null = null;
+
+function emptyBoardRouteWork(): BoardRouteWork {
+  return { searches: 0, cellsExpanded: 0, gridPoints: 0, labelCandidates: 0 };
+}
+
+function noteRouteSearch(xCount: number, yCount: number): void {
+  if (!activeRouteWork) {
+    return;
+  }
+  activeRouteWork.searches += 1;
+  activeRouteWork.gridPoints += xCount * yCount;
+}
+
+function noteRouteExpansion(): void {
+  if (!activeRouteWork) {
+    return;
+  }
+  activeRouteWork.cellsExpanded += 1;
+}
+
+function noteLabelCandidate(): void {
+  if (!activeRouteWork) {
+    return;
+  }
+  activeRouteWork.labelCandidates += 1;
+}
+
 export function routeBoardEdges(input: RouteBoardInput): RoutedEdge[] {
+  return routeBoardEdgesWithWork(input).routes;
+}
+
+export function routeBoardEdgesWithWork(input: RouteBoardInput): { routes: RoutedEdge[]; work: BoardRouteWork } {
+  const previous = activeRouteWork;
+  const work = emptyBoardRouteWork();
+  activeRouteWork = work;
+  try {
+    return { routes: computeBoardRoutes(input), work: { ...work } };
+  } finally {
+    activeRouteWork = previous;
+  }
+}
+
+function computeBoardRoutes(input: RouteBoardInput): RoutedEdge[] {
   const padding = input.padding ?? BOARD_ROUTE_PADDING;
   const cards = [...input.cards].sort((left, right) => left.id.localeCompare(right.id));
   const edges = [...input.edges].sort((left, right) => left.id.localeCompare(right.id));
@@ -433,6 +483,7 @@ function searchGrid(args: {
   open.push(startNode);
   const best = new Map<string, SearchNode>([[startKey, startNode]]);
   const closed = new Set<string>();
+  noteRouteSearch(xs.length, ys.length);
 
   while (open.size > 0) {
     const current = open.pop();
@@ -444,6 +495,7 @@ function searchGrid(args: {
       continue;
     }
     closed.add(currentKey);
+    noteRouteExpansion();
     if (currentKey === goalKey) {
       return reconstruct(best, currentKey);
     }
@@ -652,6 +704,7 @@ function placeLabel(
         width,
         height,
       };
+      noteLabelCandidate();
       candidates.push(candidate);
       if (!labelIsClear(candidate, cards, occupied) || !labelInsideBounds(candidate, bounds)) {
         continue;
@@ -690,6 +743,7 @@ function nearbyClearLabel(
   for (let y = search.y; y <= search.y + search.height; y += step) {
     for (let x = search.x; x <= search.x + search.width; x += step) {
       const candidate: RouteLabel = { text, x, y, width, height };
+      noteLabelCandidate();
       if (!labelIsClear(candidate, cards, occupied) || !labelInsideBounds(candidate, bounds)) {
         continue;
       }
