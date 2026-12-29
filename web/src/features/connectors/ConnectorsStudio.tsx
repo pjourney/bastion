@@ -38,6 +38,7 @@ export function ConnectorsStudio({
     try {
       const next = await client.getMcpStudio();
       setView(next);
+      setError(next.error ?? null);
       setServerName((current) => current || next.servers[0]?.name || "");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load connectors studio");
@@ -161,7 +162,7 @@ export function ConnectorsStudio({
                 </button>
               </li>
             ))}
-            {view && view.servers.length === 0 ? (
+            {view && !view.error && view.servers.length === 0 ? (
               <li className="text-[12px]" style={{ color: "var(--text-muted)" }}>
                 No MCP servers in config.toml. Add `[[mcp.servers]]` to connect.
               </li>

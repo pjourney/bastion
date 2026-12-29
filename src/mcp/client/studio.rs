@@ -11,6 +11,8 @@ use crate::config::Config;
 pub struct McpConnectorsStudioView {
     pub safety: McpStudioSafety,
     pub servers: Vec<McpStudioServerRow>,
+    /// Config parse error, when `[[mcp.servers]]` failed validation.
+    pub error: Option<String>,
 }
 
 /// Locked safety posture shown in the studio.
@@ -44,9 +46,30 @@ pub struct McpStudioToolRow {
     pub refusal_reason: Option<String>,
 }
 
+fn locked_safety() -> McpStudioSafety {
+    McpStudioSafety {
+        passive_only: true,
+        unclassified_refused: true,
+        active_refused: true,
+        no_shell: true,
+        secrets_env_only: true,
+        proposals_pending: true,
+        never_auto_merge: true,
+    }
+}
+
 /// Builds the Connectors studio. Discovery talks to configured servers only.
 pub async fn connectors_studio_view(config: &Config) -> McpConnectorsStudioView {
-    let listed = list_configured_servers(&config.mcp).unwrap_or_default();
+    let listed = match list_configured_servers(&config.mcp) {
+        Ok(listed) => listed,
+        Err(error) => {
+            return McpConnectorsStudioView {
+                safety: locked_safety(),
+                servers: Vec::new(),
+                error: Some(error.to_string()),
+            };
+        }
+    };
     let mut servers = Vec::new();
     for summary in listed {
         let discovered = discover_server(&config.mcp, &summary.name)
@@ -67,16 +90,9 @@ pub async fn connectors_studio_view(config: &Config) -> McpConnectorsStudioView 
         });
     }
     McpConnectorsStudioView {
-        safety: McpStudioSafety {
-            passive_only: true,
-            unclassified_refused: true,
-            active_refused: true,
-            no_shell: true,
-            secrets_env_only: true,
-            proposals_pending: true,
-            never_auto_merge: true,
-        },
+        safety: locked_safety(),
         servers,
+        error: None,
     }
 }
 
@@ -96,5 +112,27 @@ fn tool_row(tool: &DiscoveredTool) -> McpStudioToolRow {
             refused: true,
             refusal_reason: Some(refused.message()),
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::{Config, McpServerConfig};
+
+    #[tokio::test]
+    async fn studio_surfaces_mcp_config_parse_error() {
+        let mut config = Config::default();
+        config.mcp.servers.push(McpServerConfig {
+            name: "bad".into(),
+            transport: "stdio".into(),
+            command: "bash".into(),
+            args: vec!["-c".into(), "evil".into()],
+            ..McpServerConfig::default()
+        });
+        let view = connectors_studio_view(&config).await;
+        let error = view.error.expect("config error");
+        assert!(error.contains("shell"), "{error}");
+        assert!(view.servers.is_empty());
     }
 }

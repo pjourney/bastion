@@ -88,7 +88,7 @@ token = ""
 | `POST` | `/v1/collectors/validate-manifest` | Dry-run sidecar / custom-tool manifest validation (`{ format: "toml"\|"json", manifest_text }`). Payload cap 64 KiB. Always `zero_execution: true` and `zero_writeback: true`. Active tools, shell programs, and shell syntax are refused. Oversized payload → **400** |
 | `GET` | `/v1/mcp/servers` | Configured outbound MCP servers. Does not connect. Secrets are omitted |
 | `GET` | `/v1/mcp/servers/{name}/tools` | Discover tools on one configured server. Each tool is `passive` or `refused` |
-| `GET` | `/v1/mcp/studio` | **Connectors Studio** — servers, health, classified tools, locked passive-only posture |
+| `GET` | `/v1/mcp/studio` | **Connectors Studio** — servers, health, classified tools, locked passive-only posture; `error` carries a config parse failure |
 | `POST` | `/v1/mcp/call` | Call a tool classified `passive`. Body: `server`, `tool`, `investigation_id`, `args`, optional `entity_id`. Writes an EXT source and pending proposals. Unclassified/active → **400** |
 | `GET` | `/v1/playbooks` | **Passive Playbook catalog** — bundled (+ configured custom) playbooks with step metadata (`mode: passive`, expected provenance `COL`/`EXT`, required inputs, network flag, safety). Always `passive_only: true`. Active tools/sidecars are flagged `blocked_reason` / `executable: false` and never run |
 | `GET` | `/v1/investigations/{id}/playbooks` | Same catalog scoped to a case (unknown case → **404**) |

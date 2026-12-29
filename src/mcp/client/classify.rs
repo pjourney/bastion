@@ -12,7 +12,7 @@ pub fn classify_tool(server: &ConfiguredMcpServer, tool_name: &str) -> ToolDispo
         Err(_) => {
             return ToolDisposition::Refused(RefusedTool::new(
                 server.name.clone(),
-                ToolName::parse("invalid").expect("static tool name"),
+                ToolName::from_rejected(tool_name),
                 RefusalReason::Unclassified,
             ));
         }
@@ -95,5 +95,13 @@ mod tests {
             refuse_unclassified_or_active(&server_with(ToolActivityClass::Passive), "other")
                 .expect_err("unclassified");
         assert!(missing.contains("unclassified"), "{missing}");
+    }
+
+    #[test]
+    fn blank_discovered_name_is_refused_without_panicking() {
+        let refused = refuse_unclassified_or_active(&server_with(ToolActivityClass::Passive), "  ")
+            .expect_err("blank");
+        assert!(refused.contains("unclassified"), "{refused}");
+        assert!(refused.contains("(empty)"), "{refused}");
     }
 }

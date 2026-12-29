@@ -7,7 +7,7 @@ describe("studioRegistry", () => {
   it("covers every AppView exactly once", () => {
     expect(studioLoaderCoverageIsComplete()).toBe(true);
     expect(Object.keys(STUDIO_LOADERS).sort()).toEqual([...APP_VIEWS].sort());
-    expect(APP_VIEWS).toHaveLength(50);
+    expect(APP_VIEWS).toHaveLength(51);
   });
 
   it("loads the workspace studio through the typed registry", async () => {

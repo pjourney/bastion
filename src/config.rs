@@ -216,7 +216,6 @@ pub const DEFAULT_API_BIND: &str = "127.0.0.1:8743";
 /// results to a remote model, so AMBER and RED stay withheld unless raised.
 pub const DEFAULT_MCP_MAX_MARKING: &str = "tlp:green";
 
-
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct IdentityConfig {

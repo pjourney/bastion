@@ -913,6 +913,7 @@ export interface McpStudioSafety {
 export interface McpConnectorsStudioView {
   safety: McpStudioSafety;
   servers: McpStudioServerRow[];
+  error?: string | null;
 }
 
 export interface McpCallRecord {

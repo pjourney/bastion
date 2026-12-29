@@ -15,6 +15,7 @@ const studioView: McpConnectorsStudioView = {
     proposals_pending: true,
     never_auto_merge: true,
   },
+  error: null,
   servers: [
     {
       name: "lookup",
@@ -119,5 +120,19 @@ describe("ConnectorsStudio", () => {
     expect(screen.getByTestId("connectors-proposals")).toHaveTextContent("pending");
     await user.click(screen.getByTestId("connectors-open-review"));
     expect(onOpenReview).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the MCP config parse error instead of an empty server list", async () => {
+    const client = {
+      getMcpStudio: vi.fn().mockResolvedValue({
+        ...studioView,
+        servers: [],
+        error: 'mcp stdio command "bash" is a shell and is refused',
+      }),
+      callMcpTool: vi.fn(),
+    } as unknown as ApiClient;
+    render(<ConnectorsStudio client={client} caseId="case-1" />);
+    expect(await screen.findByTestId("connectors-error")).toHaveTextContent("shell");
+    expect(screen.queryByText(/No MCP servers in config.toml/)).not.toBeInTheDocument();
   });
 });

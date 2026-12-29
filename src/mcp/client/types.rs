@@ -45,6 +45,16 @@ impl ToolName {
         Ok(Self(trimmed.to_string()))
     }
 
+    /// Display name for a remote tool Bastion could not parse. Always succeeds.
+    pub fn from_rejected(value: &str) -> Self {
+        let trimmed = value.trim();
+        if trimmed.is_empty() {
+            Self("(empty)".into())
+        } else {
+            Self(trimmed.to_string())
+        }
+    }
+
     pub fn as_str(&self) -> &str {
         &self.0
     }
