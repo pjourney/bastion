@@ -194,7 +194,7 @@ mod tests {
     #[tokio::test]
     async fn missing_agent_becomes_a_job_error() {
         let directory = tempfile::tempdir().expect("tempdir");
-        let mut profile = AgentProfile::generic("os-int-no-such-agent");
+        let mut profile = AgentProfile::generic("bastion-no-such-agent");
         profile.timeout = Duration::from_secs(5);
         profile.args = vec!["{question}".into()];
         let request = AgentRequest {

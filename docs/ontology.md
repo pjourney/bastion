@@ -1,6 +1,6 @@
 # Ontology
 
-os-int treats an investigation as a typed graph: **objects** (entities and pages), **links** (relationships), and **Actions** (proposed mutations). Collectors still write the existing rows — `entities.fields` is the property bag, `relationships.kind` stays a snake_case string — and this registry is how those values are interpreted.
+bastion treats an investigation as a typed graph: **objects** (entities and pages), **links** (relationships), and **Actions** (proposed mutations). Collectors still write the existing rows — `entities.fields` is the property bag, `relationships.kind` stays a snake_case string — and this registry is how those values are interpreted.
 
 The product thesis is in [VISION.md](../VISION.md). Phase gates are in [PHASED_ROADMAP.md](../PHASED_ROADMAP.md). The on-disk archive is described in [ontology-exchange.md](ontology-exchange.md).
 
@@ -93,7 +93,7 @@ A **resolution bag** is a canonical entity plus the constituents absorbed into i
 
 - Manual merge: on **Entities**, `Space` marks rows, `m` proposes; the merge lands in Review. `Shift+A` then `y` writes. Esc cancels. Winner is the highlighted marked row (else the first marked).
 - Unresolve: palette **Unresolve entity** on the canonical, then `y` on the confirm overlay. Enter never writes.
-- Suggestions (advisory multi-signal): same canonical email/domain/IP/repo URL; username↔profile URL; normalized Person/Organization names; shared high-selectivity identifiers; shared non-hub neighbors. Same-kind only for name/identifier/neighbor rules. Duplicate entity pairs collapse to one suggestion with combined `MatchEvidence`. Certificates and hostnames stay distinct ontology types linked by edges (`covers` / `presents_certificate`), never merge suggestions. Palette **Resolution suggestions**. Persisted not-same pairs (`os-int resolve reject`) suppress matching suggestions. Scored only — never auto-merge.
+- Suggestions (advisory multi-signal): same canonical email/domain/IP/repo URL; username↔profile URL; normalized Person/Organization names; shared high-selectivity identifiers; shared non-hub neighbors. Same-kind only for name/identifier/neighbor rules. Duplicate entity pairs collapse to one suggestion with combined `MatchEvidence`. Certificates and hostnames stay distinct ontology types linked by edges (`covers` / `presents_certificate`), never merge suggestions. Palette **Resolution suggestions**. Persisted not-same pairs (`bastion resolve reject`) suppress matching suggestions. Scored only — never auto-merge.
 - Agent Actions `PROPOSE_RESOLVE` / `PROPOSE_UNRESOLVE` apply only after accept. Timeline: `entities_resolved` / `entities_unresolved` with actor and constituents.
 - Graph and Search Around collapse constituents onto the canonical (one node). Object View lists constituents and the union of sources, links, and findings.
 
@@ -101,9 +101,9 @@ Safe merge practices: [user guide](guide.md#entity-resolution).
 
 ## Events, time, and place
 
-A first-class **Event** (`C-n`) is an instant (`ended_at` absent) or an interval. Entities link through `event_entities`. The time lens (`t` on Evidence or Graph) overlays collection log rows (`T-n`) and Events. Nearby is a palette command. Co-occurrence (`os-int cooccur`) finds pairs that share an Event, a source, or a time window (default 24 hours). Overlay and co-occurrence follow resolution bags (`member_ids_of`).
+A first-class **Event** (`C-n`) is an instant (`ended_at` absent) or an interval. Entities link through `event_entities`. The time lens (`t` on Evidence or Graph) overlays collection log rows (`T-n`) and Events. Nearby is a palette command. Co-occurrence (`bastion cooccur`) finds pairs that share an Event, a source, or a time window (default 24 hours). Overlay and co-occurrence follow resolution bags (`member_ids_of`).
 
-Geo properties (`country`, `latitude`, `longitude`, `prefix`, `geo_source`) live on the entity field bag. `geo_source` is `collected` (RDAP / Cymru), `geo_db` (optional local JSON or MMDB), or `country_centroid` (derived fallback). Built-ins never phone home for geo. `os-int export --format geojson` writes Point and envelope Polygon features plus properties. Missing geo databases degrade; they do not crash.
+Geo properties (`country`, `latitude`, `longitude`, `prefix`, `geo_source`) live on the entity field bag. `geo_source` is `collected` (RDAP / Cymru), `geo_db` (optional local JSON or MMDB), or `country_centroid` (derived fallback). Built-ins never phone home for geo. `bastion export --format geojson` writes Point and envelope Polygon features plus properties. Missing geo databases degrade; they do not crash.
 
 Change intelligence: an observation-hash flip writes a `changed` log row and an Event (`change_intelligence=observation_hash`). Opening or clearing a collected diagnostic promotes an Event (`diagnostic_open` / `diagnostic_clear`). Agent-suggested findings still require accept.
 

@@ -3,11 +3,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use os_int::exchange;
-use os_int::mcp::server::{BastionMcp, bind_http};
-use os_int::model::{AuditKind, EntityKind, Marking, ProposalStatus, Provenance};
-use os_int::paths::AppPaths;
-use os_int::storage::Store;
+use bastion::exchange;
+use bastion::mcp::server::{BastionMcp, bind_http};
+use bastion::model::{AuditKind, EntityKind, Marking, ProposalStatus, Provenance};
+use bastion::paths::AppPaths;
+use bastion::storage::Store;
 use rmcp::ServiceExt;
 use rmcp::model::{CallToolRequestParams, ContentBlock, ReadResourceRequestParams};
 use serde_json::{Map, Value, json};
@@ -311,4 +311,13 @@ async fn http_without_token_is_unauthorized() {
         .await
         .expect("authorized");
     assert_ne!(authorized.status(), reqwest::StatusCode::UNAUTHORIZED);
+    let header = client
+        .post(format!("http://{addr}/mcp"))
+        .header("content-type", "application/json")
+        .header("X-Bastion-Token", "test-token")
+        .body("{}")
+        .send()
+        .await
+        .expect("header");
+    assert_ne!(header.status(), reqwest::StatusCode::UNAUTHORIZED);
 }

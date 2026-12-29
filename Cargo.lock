@@ -287,6 +287,56 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
+name = "bastion"
+version = "0.2.1"
+dependencies = [
+ "axum",
+ "base64 0.23.1",
+ "chrono",
+ "clap",
+ "color-eyre",
+ "crossterm",
+ "directories",
+ "ed25519-dalek",
+ "futures",
+ "getrandom 0.4.3",
+ "goblin",
+ "hex",
+ "hickory-resolver",
+ "iced-x86",
+ "infer",
+ "libc",
+ "maxminddb",
+ "md-5",
+ "ratatui",
+ "regex",
+ "reqwest",
+ "rmcp",
+ "rusqlite",
+ "rust-embed",
+ "schemars",
+ "scraper",
+ "serde",
+ "serde-yaml-rust2",
+ "serde_json",
+ "sha2 0.11.1",
+ "shlex",
+ "tempfile",
+ "tokio",
+ "tokio-rustls",
+ "tokio-util",
+ "toml",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
+ "unicode-width",
+ "url",
+ "uuid",
+ "webpki-roots",
+ "x509-parser",
+]
+
+[[package]]
 name = "bit-set"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2327,56 +2377,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7bb71e1b3fa6ca1c61f383464aaf2bb0e2f8e772a1f01d486832464de363b951"
 dependencies = [
  "num-traits",
-]
-
-[[package]]
-name = "os-int"
-version = "0.2.1"
-dependencies = [
- "axum",
- "base64 0.23.1",
- "chrono",
- "clap",
- "color-eyre",
- "crossterm",
- "directories",
- "ed25519-dalek",
- "futures",
- "getrandom 0.4.3",
- "goblin",
- "hex",
- "hickory-resolver",
- "iced-x86",
- "infer",
- "libc",
- "maxminddb",
- "md-5",
- "ratatui",
- "regex",
- "reqwest",
- "rmcp",
- "rusqlite",
- "rust-embed",
- "schemars",
- "scraper",
- "serde",
- "serde-yaml-rust2",
- "serde_json",
- "sha2 0.11.1",
- "shlex",
- "tempfile",
- "tokio",
- "tokio-rustls",
- "tokio-util",
- "toml",
- "tracing",
- "tracing-appender",
- "tracing-subscriber",
- "unicode-width",
- "url",
- "uuid",
- "webpki-roots",
- "x509-parser",
 ]
 
 [[package]]

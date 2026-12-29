@@ -4,9 +4,9 @@ use std::net::SocketAddr;
 use std::path::Path;
 
 use axum::Router;
-use os_int::api::router;
-use os_int::model::{Confidence, EntityKind, Provenance};
-use os_int::storage::Store;
+use bastion::api::router;
+use bastion::model::{Confidence, EntityKind, Provenance};
+use bastion::storage::Store;
 use serde_json::{Value, json};
 use tokio::net::TcpListener;
 use uuid::Uuid;

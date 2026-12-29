@@ -16,7 +16,7 @@ use crate::model::TargetKind;
 pub enum Activity {
     /// Ordinary lookups and fetches of public information.
     Passive,
-    /// Probe traffic. os-int refuses to run tools marked active.
+    /// Probe traffic. bastion refuses to run tools marked active.
     Active,
 }
 
@@ -96,7 +96,7 @@ impl ToolEntry {
     }
 }
 
-/// A program that os-int can use internally (git, gh, exiftool) or that is merely useful to know
+/// A program that bastion can use internally (git, gh, exiftool) or that is merely useful to know
 /// about (jq, rg).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DetectedProgram {
@@ -107,7 +107,7 @@ pub struct DetectedProgram {
 
 const DEFAULT_TIMEOUT_SECONDS: u64 = 60;
 
-/// Programs shown in the Tools screen and `os-int doctor` even when no tool definition uses them.
+/// Programs shown in the Tools screen and `bastion doctor` even when no tool definition uses them.
 const UTILITIES: [(&str, &str); 15] = [
     ("whois", "registration lookups"),
     ("dig", "DNS queries"),

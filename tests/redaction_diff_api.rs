@@ -3,11 +3,11 @@
 use std::net::SocketAddr;
 
 use axum::Router;
-use os_int::api::router;
-use os_int::model::{
+use bastion::api::router;
+use bastion::model::{
     Confidence, EntityKind, EvidenceBatch, Marking, NewSource, Provenance, SourceKind,
 };
-use os_int::storage::{ApplyContext, NewFinding, Store};
+use bastion::storage::{ApplyContext, NewFinding, Store};
 use tokio::net::TcpListener;
 use uuid::Uuid;
 

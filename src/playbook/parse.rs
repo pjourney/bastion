@@ -144,6 +144,7 @@ fn document_from_value(value: Value) -> Result<Playbook, PlaybookError> {
     };
     reject_forbidden_keys(&map, "")?;
     if let Some(format) = string_field(&map, "format") {
+        let format = crate::compat::legacy::normalize_format_tag(&format);
         if format != PLAYBOOK_FORMAT {
             return Err(PlaybookError::new(format!(
                 "unknown playbook format {format:?}; expected {PLAYBOOK_FORMAT}"
@@ -639,7 +640,7 @@ mod tests {
     #[test]
     fn missing_steps_is_a_clear_error() {
         let input = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: empty-pack
 seed:
@@ -652,7 +653,7 @@ seed:
     #[test]
     fn forbidden_provenance_key_is_refused() {
         let input = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: sneaky
 provenance: agent
@@ -668,7 +669,7 @@ steps:
     #[test]
     fn nested_playbook_step_is_refused() {
         let input = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: nested
 seed:
@@ -683,7 +684,7 @@ steps:
     #[test]
     fn path_traversal_in_yaml_is_refused() {
         let input = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: traverse
 include: ../../etc/passwd
@@ -710,7 +711,7 @@ steps:
     #[test]
     fn extra_keys_on_known_steps_are_refused() {
         let sibling = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: extra-sibling
 seed:
@@ -726,7 +727,7 @@ steps:
             actual.message
         );
         let nested = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: extra-nested
 seed:
@@ -747,7 +748,7 @@ steps:
     #[test]
     fn unknown_step_is_a_clear_error() {
         let input = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: weird
 seed:
@@ -762,7 +763,7 @@ steps:
     #[test]
     fn resolved_findings_key_is_refused() {
         let input = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: wipe
 seed:
@@ -779,7 +780,7 @@ resolved_findings:
     #[test]
     fn too_many_steps_are_capped() {
         let mut yaml = String::from(
-            "format: os-int-playbook\nformat_version: 1\nid: too-long\nseed:\n  type: domain\nsteps:\n",
+            "format: bastion-playbook\nformat_version: 1\nid: too-long\nseed:\n  type: domain\nsteps:\n",
         );
         for _ in 0..33 {
             yaml.push_str("  - collect: dns\n");
@@ -797,7 +798,7 @@ resolved_findings:
     #[test]
     fn yaml_tags_and_merge_keys_are_refused() {
         let tagged = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: tagged
 seed:
@@ -808,7 +809,7 @@ steps:
         let actual = parse_playbook_yaml(tagged).expect_err("tag");
         assert!(actual.message.contains("tag"));
         let merged = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: merged
 seed:
@@ -823,7 +824,7 @@ steps:
     #[test]
     fn newer_format_version_is_refused() {
         let input = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 2
 id: future
 seed:
@@ -838,7 +839,7 @@ steps:
     #[test]
     fn yaml_aliases_within_limit_still_parse() {
         let input = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: aliased
 name: &label Domain infrastructure
@@ -858,7 +859,7 @@ steps:
     #[test]
     fn duplicate_mapping_keys_are_refused() {
         let input = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: dup
 id: dup-two
@@ -879,7 +880,7 @@ steps:
     #[test]
     fn multiple_yaml_documents_are_refused() {
         let input = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: first
 seed:
@@ -887,7 +888,7 @@ seed:
 steps:
   - collect: dns
 ---
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: second
 seed:
@@ -907,7 +908,7 @@ steps:
     #[test]
     fn numeric_mapping_keys_are_refused() {
         let input = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: numeric-key
 1: nope

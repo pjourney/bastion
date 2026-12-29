@@ -237,7 +237,7 @@ fn insert_playbook_proposals_on(
         thread_id: Uuid::new_v4(),
         page_id: None,
         agent_name: PLAYBOOK_AGENT_NAME.into(),
-        program: "os-int".into(),
+        program: "bastion".into(),
         args: vec![playbook.id.clone(), seed.value()],
         question: format!("playbook run {}", playbook.id),
         response: format!("{} planned proposal(s)", actions.len()),

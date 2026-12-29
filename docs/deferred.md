@@ -24,7 +24,7 @@ Phase 7 ships markings, audit, roles, and shared-directory locking with last-wri
 
 ## Hosted Homebrew tap and crates.io crate
 
-**Title:** Publish a Homebrew tap and crates.io os-int crate
+**Title:** Publish a Homebrew tap and crates.io bastion crate
 
 Release artifacts and `cargo-binstall` metadata ship in Phase 9. Until crates.io, install with `cargo binstall --git https://github.com/pjourney/bastion`. Publishing a tap or a crates.io package is a maintainer action after `v1.0.0` is tagged on `main` and the draft GitHub Release is published. Do not publish from a phase pull request.
 

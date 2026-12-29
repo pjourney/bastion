@@ -502,7 +502,7 @@ fn notes_and_page_notes_persist() {
 #[test]
 fn mark_interrupted_jobs_skips_cases_the_reader_cannot_write() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let path = directory.path().join("os-int.sqlite3");
+    let path = directory.path().join("bastion.sqlite3");
     let mut owner = Store::open(&path).expect("owner");
     owner.set_identity(Identity {
         user_id: "alice".into(),
@@ -1698,7 +1698,7 @@ fn empty_members_is_single_user_owner() {
 #[test]
 fn shared_file_reader_cannot_mutate_and_analyst_can() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let path = directory.path().join("os-int.sqlite3");
+    let path = directory.path().join("bastion.sqlite3");
     let mut owner = Store::open(&path).expect("owner");
     owner.set_identity(Identity {
         user_id: "alice".into(),
@@ -1787,7 +1787,7 @@ fn object_marking_lives_in_the_property_bag() {
 #[test]
 fn last_owner_cannot_be_removed() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let path = directory.path().join("os-int.sqlite3");
+    let path = directory.path().join("bastion.sqlite3");
     let mut owner = Store::open(&path).expect("owner");
     owner.set_identity(Identity {
         user_id: "alice".into(),
@@ -1812,7 +1812,7 @@ fn last_owner_cannot_be_removed() {
 #[test]
 fn analyst_cannot_change_investigation_marking() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let path = directory.path().join("os-int.sqlite3");
+    let path = directory.path().join("bastion.sqlite3");
     let mut owner = Store::open(&path).expect("owner");
     owner.set_identity(Identity {
         user_id: "alice".into(),
@@ -1849,7 +1849,7 @@ fn analyst_cannot_change_investigation_marking() {
 #[test]
 fn reader_export_does_not_append_audit() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let path = directory.path().join("os-int.sqlite3");
+    let path = directory.path().join("bastion.sqlite3");
     let mut owner = Store::open(&path).expect("owner");
     owner.set_identity(Identity {
         user_id: "alice".into(),
@@ -1894,7 +1894,7 @@ fn update_investigation_does_not_change_marking() {
 
 fn reader_on_shared_case() -> (tempfile::TempDir, Uuid, Uuid, Store) {
     let directory = tempfile::tempdir().expect("tempdir");
-    let path = directory.path().join("os-int.sqlite3");
+    let path = directory.path().join("bastion.sqlite3");
     let mut owner = Store::open(&path).expect("owner");
     owner.set_identity(Identity {
         user_id: "alice".into(),
@@ -2001,7 +2001,7 @@ fn reader_mutations_are_refused_and_leave_rows_unchanged() {
 #[test]
 fn analyst_cannot_add_member() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let path = directory.path().join("os-int.sqlite3");
+    let path = directory.path().join("bastion.sqlite3");
     let mut owner = Store::open(&path).expect("owner");
     owner.set_identity(Identity {
         user_id: "alice".into(),
@@ -2071,7 +2071,7 @@ fn playbook_apply_writes_playbook_run_audit() {
 #[test]
 fn importer_of_a_reader_archive_becomes_owner() {
     let directory = tempfile::tempdir().expect("tempdir");
-    let path = directory.path().join("os-int.sqlite3");
+    let path = directory.path().join("bastion.sqlite3");
     let mut owner = Store::open(&path).expect("owner");
     owner.set_identity(Identity {
         user_id: "alice".into(),

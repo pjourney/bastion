@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use os_int::model::{Confidence, EntityKind, Fields, Marking, NewSource, Provenance, SourceKind};
-use os_int::paths::AppPaths;
-use os_int::storage::{NewFinding, NewSourceRecord, Store, migrations};
+use bastion::model::{Confidence, EntityKind, Fields, Marking, NewSource, Provenance, SourceKind};
+use bastion::paths::AppPaths;
+use bastion::storage::{NewFinding, NewSourceRecord, Store, migrations};
 use rusqlite::Connection;
 
 fn bin() -> Command {

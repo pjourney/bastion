@@ -226,7 +226,7 @@ impl TerminalEnv {
         Self {
             colorterm: std::env::var("COLORTERM").ok(),
             term: std::env::var("TERM").ok(),
-            no_color: std::env::var_os("NO_COLOR").is_some() || env_os_int_plain(),
+            no_color: std::env::var_os("NO_COLOR").is_some() || env_bastion_plain(),
             colorfgbg: std::env::var("COLORFGBG").ok(),
         }
     }
@@ -234,14 +234,11 @@ impl TerminalEnv {
 
 /// Presence-based like `NO_COLOR`: unset is off; empty/`1`/`yes`/`on`/`true` (and any other
 /// value) is on. Explicit false-y values (`0`, `false`, `no`, `off`, `n`) are off.
-pub fn env_os_int_plain() -> bool {
-    is_os_int_plain(crate::paths::first_env_os(&[
-        "BASTION_PLAIN",
-        "OS_INT_PLAIN",
-    ]))
+pub fn env_bastion_plain() -> bool {
+    is_bastion_plain(crate::paths::first_env_os(&["BASTION_PLAIN"]))
 }
 
-pub fn is_os_int_plain(value: Option<impl AsRef<std::ffi::OsStr>>) -> bool {
+pub fn is_bastion_plain(value: Option<impl AsRef<std::ffi::OsStr>>) -> bool {
     let Some(raw) = value else {
         return false;
     };
@@ -522,7 +519,7 @@ impl Theme {
     }
 }
 
-/// One row of `os-int theme preview`.
+/// One row of `bastion theme preview`.
 #[derive(Clone, Copy, Debug)]
 pub struct RolePreview {
     pub role: Role,
@@ -1299,17 +1296,17 @@ mod tests {
     }
 
     #[test]
-    fn os_int_plain_is_presence_based_except_falsey() {
-        assert!(!is_os_int_plain(None::<&str>));
+    fn bastion_plain_is_presence_based_except_falsey() {
+        assert!(!is_bastion_plain(None::<&str>));
         for value in ["", "1", "yes", "on", "true", "TRUE", "whatever"] {
             assert!(
-                is_os_int_plain(Some(value)),
+                is_bastion_plain(Some(value)),
                 "{value:?} should enable plain"
             );
         }
         for value in ["false", "FALSE", "0", "no", "off", "n", "No"] {
             assert!(
-                !is_os_int_plain(Some(value)),
+                !is_bastion_plain(Some(value)),
                 "{value:?} should disable plain"
             );
         }

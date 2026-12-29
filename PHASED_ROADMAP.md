@@ -1,6 +1,6 @@
-# os-int phased roadmap (enterprise-class ontology workbench)
+# bastion phased roadmap (enterprise-class ontology workbench)
 
-**North star:** os-int is a local-first investigation ontology for OSINT and cyber cases—fuse sources into objects and links, resolve identities, Search Around the graph, run playbooks, and keep humans in control of every Action (including AI). Collectors are plugins. The graph and resolution engine are the product.
+**North star:** bastion is a local-first investigation ontology for OSINT and cyber cases—fuse sources into objects and links, resolve identities, Search Around the graph, run playbooks, and keep humans in control of every Action (including AI). Collectors are plugins. The graph and resolution engine are the product.
 
 **Bar:** enterprise investigation platforms–class investigative loop (ontology, fusion, entity resolution, Search Around, temporal/geo, governed Actions, collaboration)—not recon CLI parity.
 
@@ -83,7 +83,7 @@ Make Objects, properties, link types, and Actions first-class—not only freefor
 - [x] Object View can open any entity in a real investigation and show ≥1 property group and linked objects when relationships exist.
 - [x] Link-type catalog is used when collectors emit known verbs (unknown verbs still store, but appear under “Other”).
 - [x] Unit tests cover catalog lookup, inverse registration, and migration apply/rollback or forward-only safety.
-- [x] `os-int doctor` still passes; existing investigations open without data loss.
+- [x] `bastion doctor` still passes; existing investigations open without data loss.
 - [x] Export/import round-trip still works for a fixture case (document any format bump).
 - [x] Architecture + ontology docs updated; CI green.
 
@@ -184,7 +184,7 @@ Multi-source fusion: anything an analyst has becomes ontology Objects/Links with
 
 - [x] External connector example (in-repo) produces entities/relationships via apply path without forking Rust.
 - [x] STIX and MISP sample fixtures import into a new investigation with cited sources.
-- [x] `os-int collect` on email and username yields useful graph edges without custom tools.
+- [x] `bastion collect` on email and username yields useful graph edges without custom tools.
 - [x] Subdomain expansion creates `subdomain_of` / `resolves_to` (not only `mentions`) under a configured cap.
 - [x] Active tools remain refused; SECURITY/Boundaries unchanged in spirit.
 - [x] Tests + CI green; docs updated.
@@ -208,7 +208,7 @@ Capture analyst logic as reusable, reviewable workflows: templated analysis step
 ### Features
 
 - **Playbook format** (YAML): seed object type + steps (`collect`, `search_around`, `run_tool`, `assert_finding_template`, `propose_resolve`).
-- Palette: **Run playbook**; CLI: `os-int playbook run <file> --investigation …`.
+- Palette: **Run playbook**; CLI: `bastion playbook run <file> --investigation …`.
 - Bundled playbooks: `domain-infra`, `mail-policy`, `cert-estate`, `repo-surface`.
 - **Automations v1**: schedule or manual “watch set” that re-runs a playbook’s collect steps and opens Action proposals on changes (no silent finding writes).
 - Agent playbook prompts: palette seeds a fixed question + suggested Actions for the active agent.
@@ -224,7 +224,7 @@ Capture analyst logic as reusable, reviewable workflows: templated analysis step
 
 1. Design YAML schema; implement parser + executor using existing JobManager/collectors/Search Around.
 2. Add bundled files under `playbooks/`.
-3. Wire CLI + palette + automation stub (cron-like local scheduler or `os-int watch` loop).
+3. Wire CLI + palette + automation stub (cron-like local scheduler or `bastion watch` loop).
 4. PR `phase-5: playbooks & automations`; merge on checklist.
 
 ---
@@ -316,7 +316,7 @@ Investigations larger than whole-workspace reload; ontology as an operational bu
 ### How to complete
 
 1. Profile workspace reload; implement incremental paths for hot entities.
-2. Add `os-int serve` or `os-int api` with tight bind default `127.0.0.1`.
+2. Add `bastion serve` or `bastion api` with tight bind default `127.0.0.1`.
 3. STIX exporter; mapping table in docs.
 4. PR `phase-8: scale api stix`; merge on checklist.
 

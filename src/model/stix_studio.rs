@@ -502,12 +502,12 @@ fn extract_indicator_rows(bundle: &Value, data: &InvestigationData) -> Vec<StixI
             .or_else(|| pattern.clone())
             .unwrap_or_else(|| stix_id.clone());
         let marking = object
-            .get("x_osint_marking")
+            .get("x_bastion_marking")
             .and_then(Value::as_str)
             .unwrap_or(Marking::Unmarked.as_str())
             .to_string();
         let short_ref = object
-            .get("x_osint_ref")
+            .get("x_bastion_ref")
             .and_then(Value::as_str)
             .unwrap_or_default();
         let (entity_id, provenance) = refs
@@ -517,7 +517,7 @@ fn extract_indicator_rows(bundle: &Value, data: &InvestigationData) -> Vec<StixI
                 (
                     None,
                     object
-                        .get("x_osint_provenance")
+                        .get("x_bastion_provenance")
                         .and_then(Value::as_str)
                         .unwrap_or("EXT")
                         .to_string(),
@@ -600,7 +600,7 @@ fn collect_marking_definitions(objects: &[&Value]) -> HashMap<String, Marking> {
 }
 
 fn parse_marking_definition(object: &Value) -> Option<Marking> {
-    if let Some(custom) = object.get("x_osint_marking").and_then(Value::as_str)
+    if let Some(custom) = object.get("x_bastion_marking").and_then(Value::as_str)
         && let Ok(parsed) = Marking::parse(custom)
     {
         return Some(parsed);
@@ -626,7 +626,7 @@ fn marking_from_object(
     default_marking: Marking,
 ) -> Marking {
     let mut marking = Marking::Unmarked;
-    if let Some(custom) = object.get("x_osint_marking").and_then(Value::as_str)
+    if let Some(custom) = object.get("x_bastion_marking").and_then(Value::as_str)
         && let Ok(parsed) = Marking::parse(custom)
     {
         marking = marking.restrict(parsed);

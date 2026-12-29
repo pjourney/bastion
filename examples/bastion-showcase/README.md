@@ -18,11 +18,11 @@ Opening the UI against this case immediately lights every workbench:
 
 ## Import, then open the UI
 
-From the repository root (after `os-int` is on your `PATH`, or via `cargo run --`):
+From the repository root (after `bastion` is on your `PATH`, or via `cargo run --`):
 
 ```bash
 mkdir -p /tmp/bastion-showcase
-alias bastion-showcase='os-int --data-dir /tmp/bastion-showcase --config /tmp/bastion-showcase/config.toml'
+alias bastion-showcase='bastion --data-dir /tmp/bastion-showcase --config /tmp/bastion-showcase/config.toml'
 
 bastion-showcase import examples/bastion-showcase
 bastion-showcase doctor

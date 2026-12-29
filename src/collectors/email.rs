@@ -1,6 +1,6 @@
 //! Email enrichment pack: hosted domain, local-part username, and cited graph edges.
 //!
-//! Pure from the address itself so `os-int collect email` yields useful edges without custom
+//! Pure from the address itself so `bastion collect email` yields useful edges without custom
 //! tools and without a network call. DNS and CT remain the other default collectors for email.
 
 use futures::future::BoxFuture;

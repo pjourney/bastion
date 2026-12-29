@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use os_int::model::{Confidence, EntityKind, Provenance};
-use os_int::paths::AppPaths;
-use os_int::storage::{NewFinding, Store};
+use bastion::model::{Confidence, EntityKind, Provenance};
+use bastion::paths::AppPaths;
+use bastion::storage::{NewFinding, Store};
 
 fn bin() -> Command {
     Command::new(env!("CARGO_BIN_EXE_bastion"))
@@ -294,7 +294,7 @@ fn board_show_and_export_do_not_leak_above_ceiling() {
     let mut store = Store::open(&paths.database()).expect("store");
     let investigation = store.create_investigation("Board TLP", "").expect("case");
     store
-        .set_marking(investigation.id, os_int::model::Marking::TlpRed)
+        .set_marking(investigation.id, bastion::model::Marking::TlpRed)
         .expect("marking");
     let entity_id = store
         .add_entity(

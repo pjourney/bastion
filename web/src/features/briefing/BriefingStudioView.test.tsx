@@ -154,7 +154,7 @@ function exportFixture(): DossierExportView {
   return {
     investigation_id: CASE_ID,
     format: "markdown",
-    filename: "os-int-briefing-example.md",
+    filename: "bastion-briefing-example.md",
     content_type: "text/markdown; charset=utf-8",
     payload_sha256: "deadbeefcafebabe",
     byte_length: 12,

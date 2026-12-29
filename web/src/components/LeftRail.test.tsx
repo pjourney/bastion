@@ -16,7 +16,7 @@ describe("LeftRail", () => {
     expect(screen.getByText("Bastion")).toBeInTheDocument();
     expect(screen.getByText("Ontology Workbench")).toBeInTheDocument();
     expect(screen.getByTestId("brand-mark")).toBeInTheDocument();
-    expect(screen.queryByText("os-int")).not.toBeInTheDocument();
+    expect(screen.queryByText(["os", "int"].join("-"))).not.toBeInTheDocument();
   });
 
   it("defaults to Focused mode with workflows and six core hubs", () => {

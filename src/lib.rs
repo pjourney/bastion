@@ -1,4 +1,4 @@
-//! Bastion: a local-first investigation ontology workbench (formerly os-int).
+//! Bastion: a local-first investigation ontology workbench.
 //!
 //! An investigation is a case. Pages are the subjects you are working. Collectors and
 //! external tools turn public records into sources, entities, relationships, findings, and
@@ -51,6 +51,7 @@ pub mod app;
 pub mod bastion_showcase;
 pub mod cli;
 pub mod collectors;
+pub mod compat;
 pub mod config;
 pub mod demo;
 pub mod doctor;

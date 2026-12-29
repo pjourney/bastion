@@ -357,7 +357,7 @@ impl RdapContact {
     }
 }
 
-/// The parts of an RDAP response os-int uses.
+/// The parts of an RDAP response bastion uses.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RdapSummary {
     pub object_class: String,

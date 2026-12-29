@@ -62,7 +62,9 @@ fn map_saved_view(row: &rusqlite::Row<'_>) -> rusqlite::Result<SavedView> {
         id: row.uuid(0)?,
         investigation_id: row.uuid(1)?,
         name: row.get(2)?,
-        description: row.get(3)?,
+        description: crate::compat::legacy::normalize_graph_lens_description(
+            &row.get::<_, String>(3)?,
+        ),
         query: row.get(4)?,
         default_max_marking,
         created_at: row.timestamp(6)?,

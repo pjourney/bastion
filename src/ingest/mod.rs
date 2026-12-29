@@ -46,7 +46,8 @@ pub enum IngestFormat {
 impl IngestFormat {
     pub fn parse(value: &str) -> Option<Self> {
         match value.trim().to_ascii_lowercase().as_str() {
-            "batch" | "evidence" | "evidence-batch" | "os-int-evidence-batch" => Some(Self::Batch),
+            "batch" | "evidence" | "evidence-batch" | "bastion-evidence-batch" => Some(Self::Batch),
+            other if crate::compat::legacy::is_batch_format(other) => Some(Self::Batch),
             "stix" | "stix2" | "stix2.1" => Some(Self::Stix),
             "misp" => Some(Self::Misp),
             "csv" => Some(Self::Csv),

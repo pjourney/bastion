@@ -656,7 +656,7 @@ describe("ApiClient", () => {
         );
       }
       if (url.includes("/export?")) {
-        return new Response(JSON.stringify({ format: "os-int-investigation", data: {} }), {
+        return new Response(JSON.stringify({ format: "bastion-investigation", data: {} }), {
           status: 200,
           headers: { "content-type": "application/json" },
         });
@@ -1217,7 +1217,7 @@ describe("ApiClient", () => {
     const exportBody: DossierExportView = {
       investigation_id: "case-1",
       format: "markdown",
-      filename: "os-int-briefing-example.md",
+      filename: "bastion-briefing-example.md",
       content_type: "text/markdown; charset=utf-8",
       payload_sha256: "abc123",
       byte_length: 12,
@@ -1281,7 +1281,7 @@ describe("ApiClient", () => {
       reason: "board readout",
     });
     expect(exported.payload_sha256).toBe("abc123");
-    expect(exported.filename).toBe("os-int-briefing-example.md");
+    expect(exported.filename).toBe("bastion-briefing-example.md");
   });
 
   it("downloads a dossier export payload as an in-memory blob", () => {

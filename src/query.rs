@@ -2627,7 +2627,7 @@ pub fn evaluate_watches_view(
     store.evaluate_watch_rules(investigation_id, rule_id, auto_resolve, &all_cases)
 }
 
-/// Cross-case entity overlaps (`os-int pivot overlaps` / `GET /v1/pivot/overlaps`).
+/// Cross-case entity overlaps (`bastion pivot overlaps` / `GET /v1/pivot/overlaps`).
 pub fn pivot_overlaps_view(
     store: &Store,
     case_id: Option<Uuid>,
@@ -2654,7 +2654,7 @@ pub fn pivot_overlaps_view(
     }
 }
 
-/// Cross-case entity lookup (`os-int pivot lookup` / `GET /v1/pivot/lookup`).
+/// Cross-case entity lookup (`bastion pivot lookup` / `GET /v1/pivot/lookup`).
 pub fn pivot_lookup_view(
     store: &Store,
     value: &str,
@@ -2691,7 +2691,7 @@ pub fn pivot_matrix_view(
     cross_case_matrix(&cases, &options).map_err(|error| eyre!("{error}"))
 }
 
-/// Passive collector / bi-temporal snapshot delta (`os-int diff` / `GET …/diff`).
+/// Passive collector / bi-temporal snapshot delta (`bastion diff` / `GET …/diff`).
 pub fn snapshot_delta_view(
     data: &InvestigationData,
     options: SnapshotDeltaOptions,
@@ -2914,7 +2914,7 @@ fn render_custody_release_body(
             let audit_entry_count = redacted.audit.len() as u64;
             let audit_chain_head = redacted.audit.last().map(|entry| entry.hash.clone());
             let archive = crate::exchange::ArchiveManifest {
-                format: "os-int-investigation".into(),
+                format: "bastion-investigation".into(),
                 format_version: crate::exchange::FORMAT_VERSION,
                 exported_at: crate::model::now().to_rfc3339(),
                 audit_chain_head: if audit_entry_count == 0 {
@@ -3214,7 +3214,7 @@ pub fn case_studio_view(store: &Store, ceiling: Option<Marking>) -> Result<CaseS
     })
 }
 
-/// Pure read-only Format 5 export preview with optional marking-ceiling redaction.
+/// Pure read-only Format 6 export preview with optional marking-ceiling redaction.
 pub fn archive_export_preview_view(
     store: &Store,
     investigation_id: Uuid,
@@ -3313,7 +3313,7 @@ pub fn archive_import_commit_view(
         imported.data.investigation.id,
         AuditKind::ArchiveImportCommit,
         &format!(
-            "Imported Format 5 archive into new investigation {}",
+            "Imported Format 6 archive into new investigation {}",
             imported.data.investigation.name
         ),
         details,

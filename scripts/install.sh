@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# One-liner installer for tagged os-int releases (Linux and macOS).
-# Pin the script URL and OS_INT_VERSION to the same tag, not main:
-#   OS_INT_VERSION=v0.2.1 curl -fsSL https://raw.githubusercontent.com/pjourney/bastion/v0.2.1/scripts/install.sh | bash
+# One-liner installer for tagged bastion releases (Linux and macOS).
+# Pin the script URL and BASTION_VERSION to the same tag, not main:
+#   BASTION_VERSION=v0.2.1 curl -fsSL https://raw.githubusercontent.com/pjourney/bastion/v0.2.1/scripts/install.sh | bash
 set -euo pipefail
 
-REPO="${OS_INT_REPO:-pjourney/bastion}"
-INSTALL_DIR="${OS_INT_INSTALL_DIR:-${HOME}/.local/bin}"
-VERSION="${OS_INT_VERSION:-latest}"
+REPO="${BASTION_REPO:-pjourney/bastion}"
+INSTALL_DIR="${BASTION_INSTALL_DIR:-${HOME}/.local/bin}"
+VERSION="${BASTION_VERSION:-latest}"
 
 say() {
-  printf 'os-int-install: %s\n' "$*" >&2
+  printf 'bastion-install: %s\n' "$*" >&2
 }
 
 die() {
@@ -49,11 +49,11 @@ checksum_ok() {
 fetch() {
   local url="$1"
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL -A "os-int-install" "$url"
+    curl -fsSL -A "bastion-install" "$url"
     return
   fi
   if command -v wget >/dev/null 2>&1; then
-    wget -qO- --user-agent="os-int-install" "$url"
+    wget -qO- --user-agent="bastion-install" "$url"
     return
   fi
   die "need curl or wget"
@@ -80,7 +80,7 @@ main() {
   local triple tag base archive sums work
   triple="$(target_triple)"
   tag="$(release_tag)"
-  base="os-int-${triple}"
+  base="bastion-${triple}"
   archive="${base}.tar.gz"
   sums="${archive}.sha256"
   work="$(mktemp -d)"
@@ -94,19 +94,19 @@ main() {
     tar -xzf "$archive"
   )
   mkdir -p "$INSTALL_DIR"
-  if [ -x "${work}/${base}/os-int" ]; then
-    cp "${work}/${base}/os-int" "${INSTALL_DIR}/os-int"
-  elif [ -x "${work}/os-int" ]; then
-    cp "${work}/os-int" "${INSTALL_DIR}/os-int"
+  if [ -x "${work}/${base}/bastion" ]; then
+    cp "${work}/${base}/bastion" "${INSTALL_DIR}/bastion"
+  elif [ -x "${work}/bastion" ]; then
+    cp "${work}/bastion" "${INSTALL_DIR}/bastion"
   else
-    die "archive did not contain an os-int binary"
+    die "archive did not contain an bastion binary"
   fi
-  chmod +x "${INSTALL_DIR}/os-int"
-  say "installed ${INSTALL_DIR}/os-int"
-  if ! command -v os-int >/dev/null 2>&1; then
-    say "add ${INSTALL_DIR} to PATH, then run: os-int --version && os-int doctor"
+  chmod +x "${INSTALL_DIR}/bastion"
+  say "installed ${INSTALL_DIR}/bastion"
+  if ! command -v bastion >/dev/null 2>&1; then
+    say "add ${INSTALL_DIR} to PATH, then run: bastion --version && bastion doctor"
   else
-    "${INSTALL_DIR}/os-int" --version || true
+    "${INSTALL_DIR}/bastion" --version || true
   fi
 }
 

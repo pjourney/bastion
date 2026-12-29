@@ -61,7 +61,7 @@ pub enum AuditKind {
     DossierExport,
     /// Confirmed STIX 2.1 studio import (EXT provenance; never auto-merge).
     StixImportCommit,
-    /// Confirmed Format 5 archive import into a brand-new investigation.
+    /// Confirmed Format 6 archive import into a brand-new investigation.
     ArchiveImportCommit,
     /// Investigator notebook / live citation dossier export.
     NotebookExport,

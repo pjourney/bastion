@@ -54,7 +54,7 @@ pub struct CollectorStudioSafety {
 }
 
 impl CollectorStudioSafety {
-    /// Hard invariants of `os-int`. Always the same values.
+    /// Hard invariants of `bastion`. Always the same values.
     pub fn locked() -> Self {
         Self {
             passive_only: true,

@@ -3,7 +3,7 @@
 use std::env;
 use std::fs;
 
-/// Who is operating this os-int process. Configurable; never a network identity.
+/// Who is operating this bastion process. Configurable; never a network identity.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Identity {
     pub user_id: String,

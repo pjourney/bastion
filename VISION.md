@@ -1,6 +1,6 @@
 # Vision
 
-os-int is a **local-first investigation ontology** for OSINT and cyber cases. The product is the graph and the resolution engine: fuse sources into objects and links, resolve identities, Search Around the graph, run playbooks, and keep humans in control of every Action—including those proposed by AI.
+bastion is a **local-first investigation ontology** for OSINT and cyber cases. The product is the graph and the resolution engine: fuse sources into objects and links, resolve identities, Search Around the graph, run playbooks, and keep humans in control of every Action—including those proposed by AI.
 
 The bar is an enterprise-class investigative loop, not recon CLI parity and not collector-count vanity.
 
@@ -17,7 +17,7 @@ The bar is an enterprise-class investigative loop, not recon CLI parity and not 
 
 Collectors are **plugins**. Built-in collectors stay **passive-only**: public DNS, RDAP, a single HTTP(S) fetch of a URL you specify, TLS, certificate transparency, public git metadata, and local file inspection. Tools marked `active` are refused. Everything else plugs in as an external program or an exchange-format sidecar.
 
-Data lives on the machine that runs os-int. There is no cloud requirement.
+Data lives on the machine that runs bastion. There is no cloud requirement.
 
 ## Non-goals
 

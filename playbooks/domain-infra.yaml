@@ -1,4 +1,4 @@
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: domain-infra
 name: Domain infrastructure

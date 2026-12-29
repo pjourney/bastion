@@ -1,12 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Product identifiers now use Bastion names: crate and binary `bastion`, `BASTION_*` environment variables, `X-Bastion-Token`, `bastion.sqlite3`, and `bastion-*` format tags. Archive `FORMAT_VERSION` is 6. Pre-Bastion databases and archives still open through a single compatibility module.
+
 ## 0.2.1 — 2026-10-15
 
 Bugfixes on the 0.2.0 Evidence Cockpit. Production QA (#30) and a follow-up bug hunt (#31).
 
 ### Fixed
 
-- Plain mode at 80×24 keeps Case NEXT and Graph edges. `OS_INT_PLAIN` is presence-based (`1` / `yes` / `on` / `true` work; `false` / `0` / `no` / `off` do not abort).
+- Plain mode at 80×24 keeps Case NEXT and Graph edges. `BASTION_PLAIN` is presence-based (`1` / `yes` / `on` / `true` work; `false` / `0` / `no` / `off` do not abort).
 - `--plain` / ASCII chrome: header crumbs, pane rules, review glyphs, graph seen-mark, three-dot ellipsis, and no colour.
 - `--json` on `playbook list`, `team list`, `marking get`, `cooccur`, `doctor`, `config`, and `review list` (now includes `kind`, `short_ref`, `proposal_id`).
 - Parallel CLI on one data dir no longer hits `database is locked` (skip redundant catalog backfill; 30s busy timeout).
@@ -33,12 +37,12 @@ Evidence Cockpit UI. The workbench is now a three-pane analyst cockpit: Rail, Bo
 
 - Three-pane layout with a 6-item rail: Case, Entities, Evidence, Graph, Review, Jobs (`1`–`6`).
 - Review lane: AI, playbook, and merge proposals wait here. `Shift+A` then `y` accepts. Enter never writes.
-- Five cockpit themes (Dark, Light, Mono, Phosphor, Amber) with 256/16-colour fallbacks. Preview without the TUI: `os-int theme preview` / `--all`.
+- Five cockpit themes (Dark, Light, Mono, Phosphor, Amber) with 256/16-colour fallbacks. Preview without the TUI: `bastion theme preview` / `--all`.
 - Evidence tables with filtering, sorting, and Inspector source chains on every selected object.
 - Motion modes `full`, `reduced`, and `off` (`ui.motion`). Slow sessions degrade to reduced.
 - Graph as an edge-labelled tree from the focused node (corroboration heat, not risk).
-- CLI parity: `os-int review list|accept|reject` — accept requires `--yes` or an interactive `y`.
-- `--plain` and `OS_INT_PLAIN` for screen readers: ASCII glyphs, motion off, linear Rail / Board / Inspector.
+- CLI parity: `bastion review list|accept|reject` — accept requires `--yes` or an interactive `y`.
+- `--plain` and `BASTION_PLAIN` for screen readers: ASCII glyphs, motion off, linear Rail / Board / Inspector.
 
 ### Changed
 

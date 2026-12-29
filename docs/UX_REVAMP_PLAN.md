@@ -1,6 +1,6 @@
-# os-int UX Revamp v2 — "Evidence Cockpit"
+# bastion UX Revamp v2 — "Evidence Cockpit"
 
-> **Thesis: os-int is a keyboard-first analyst cockpit where every fact shows its source and nothing gets written without a human's say-so.**
+> **Thesis: bastion is a keyboard-first analyst cockpit where every fact shows its source and nothing gets written without a human's say-so.**
 > One layout. One palette. One keymap. Three panes: Rail, Board, and an Inspector that's always there. AI suggestions don't belong in the evidence. They go to a separate Review lane and stay there until you accept them, deliberately.
 
 Status: **P1–P5 implemented.** This is the UX spec. Each phase PR updated it in place. The problem inventory (25 items, with file references) is summarised in §1.
@@ -67,7 +67,7 @@ Status: **P1–P5 implemented.** This is the UX spec. Each phase PR updated it i
 - **Rail (14 cols), 6 destinations, keys 1–6:** `1 Case` `2 Entities` `3 Evidence` `4 Graph` `5 Review` `6 Jobs`. That's all of them.
 - **Inspector is fixed at 44 cols.** Below 110 cols it becomes a bottom drawer (40% height). It is never hidden. `z` zooms the Board temporarily, and any key returns.
 - **Minimum 80×24.** Below 80 cols the Rail collapses to digits (`1`–`6`) with icons.
-- **Header:** `os-int ▸ <case> ▸ <view>  TLP:AMBER          ◆ 3 to review  ⠋ 2 jobs  agent ● codex`
+- **Header:** `bastion ▸ <case> ▸ <view>  TLP:AMBER          ◆ 3 to review  ⠋ 2 jobs  agent ● codex`
 - **No box around unfocused panes.** Panes are separated by a single `│` rule. The focused pane gets a ▌ accent bar on its title and a bold title.
 
 ## 5. Visual system: "Cockpit"
@@ -214,13 +214,13 @@ Gradients interpolate in **OKLab** between the four `heat` stops and are quantis
 
 #### Theme preview command (decided)
 
-`os-int theme preview [name|--all]` prints, without opening the TUI:
+`bastion theme preview [name|--all]` prints, without opening the TUI:
 1. a swatch row per role with hex, 256 index, 16 name and live contrast vs bg/panel;
 2. a rendered 80×12 sample (a Rail, a provenance table and a Review confirm bar) in that theme;
 3. the colour-blind ΔE table;
 4. the detected colour depth and why (`COLORTERM=truecolor`).
 
-`os-int theme preview --all` stacks all five themes. In the TUI, palette `:theme` cycles themes live, `y` saves to config, and `Esc` reverts. `Enter` does not write. This command is also the snapshot fixture for UI tests.
+`bastion theme preview --all` stacks all five themes. In the TUI, palette `:theme` cycles themes live, `y` saves to config, and `Esc` reverts. `Enter` does not write. This command is also the snapshot fixture for UI tests.
 
 
 ### Glyphs (Unicode; no Nerd Fonts; `ui.ascii = true` gives the fallback)
@@ -275,7 +275,7 @@ Deleted outright: `p` (palette moves to Ctrl+K), `v` (Enter opens), `r`, `i`, `b
 
 ### 7.1 Case (home, `1`)
 ```
- os-int ▸ acme-phish ▸ Case   TLP:AMBER                  ◆ 3 to review  ⠋ 2 jobs  agent ● codex
+ bastion ▸ acme-phish ▸ Case   TLP:AMBER                  ◆ 3 to review  ⠋ 2 jobs  agent ● codex
 ▌Case    │ TARGETS                              last collect     │ ▌Inspector · acme-login.com
  Entities│ DOM acme-login.com          ● 14     12m ✓            │ DOM acme-login.com
  Evidence│ IP  203.0.113.7             ● 3      ⠋ running        │ ● 14 facts from 6 sources
@@ -294,7 +294,7 @@ Deleted outright: `p` (palette moves to Ctrl+K), `v` (Enter opens), `r`, `i`, `b
 
 ### 7.2 Entities (`2`) with the Inspector
 ```
- os-int ▸ acme-phish ▸ Entities  TLP:AMBER               ◆ 3 to review  ✓ jobs  agent ● codex
+ bastion ▸ acme-phish ▸ Entities  TLP:AMBER               ◆ 3 to review  ✓ jobs  agent ● codex
  Case    │ /kind:dom                                 41 → 9      │ ▌Inspector · login.acme-login.com
 ▌Entities│ KIND VALUE                     PROV  SRC  SEEN        │ DOM login.acme-login.com
  Evidence│ DOM acme-login.com             ●     6    12m         │
@@ -313,7 +313,7 @@ Deleted outright: `p` (palette moves to Ctrl+K), `v` (Enter opens), `r`, `i`, `b
 
 ### 7.3 Review (`5`): the lane where AI and automation proposals wait
 ```
- os-int ▸ acme-phish ▸ Review  TLP:AMBER                  ◆ 3 to review  ✓ jobs  agent ● codex
+ bastion ▸ acme-phish ▸ Review  TLP:AMBER                  ◆ 3 to review  ✓ jobs  agent ● codex
  Case    │ AI PROPOSES ONLY · nothing is written until you accept│ ▌Will write
  Entities│                                                       │ + Finding  ◆ AI
  Evidence│ ◆ agent run R12 · codex · 14:58                       │   "acme-login.com is a phishing
@@ -335,7 +335,7 @@ Rules: Enter only expands. `A` arms, `y` writes, anything else disarms. `Space` 
 
 ### 7.4 Graph (`4`)
 ```
- os-int ▸ acme-phish ▸ Graph · acme-login.com · 2 hops · 12/200 nodes      ◆ 3  ✓  agent ●
+ bastion ▸ acme-phish ▸ Graph · acme-login.com · 2 hops · 12/200 nodes      ◆ 3  ✓  agent ●
  Case    │ KIND   DOM 6  IP 3  EML 2  ASN 1      x clear │ ▌Inspector · 203.0.113.7
  Entities│                                               │ IP 203.0.113.7
  Evidence│  DOM acme-login.com ●                         │ ● 3 facts · 2 sources
@@ -358,7 +358,7 @@ Rules: Enter only expands. `A` arms, `y` writes, anything else disarms. `Space` 
 Loading puts skeleton rows `░░░░` in the Board and a spinner tied to the job id. Errors show an inline panel with cause, remedy and `Ctrl+K doctor`, which stays until dismissed with `x`.
 
 ### 7.6 Refusals
-The palette `:tools` lists tools as `⊘ nmap  active  refused: os-int observes public information only`. There is no toggle and no "enable anyway" option.
+The palette `:tools` lists tools as `⊘ nmap  active  refused: bastion observes public information only`. There is no toggle and no "enable anyway" option.
 
 ## 8. Motion
 
@@ -401,10 +401,10 @@ The palette `:tools` lists tools as `⊘ nmap  active  refused: os-int observes 
 
 ### 8.3 Frame-by-frame
 
-**M1 Boot / splash (10 frames × 60 ms = 600 ms).** The wordmark resolves in, then the case name. Any key skips it. It's only shown on cold start with a TTY, never on `os-int open` when `ui.motion != full`.
+**M1 Boot / splash (10 frames × 60 ms = 600 ms).** The wordmark resolves in, then the case name. Any key skips it. It's only shown on cold start with a TTY, never on `bastion open` when `ui.motion != full`.
 ```
 f0-1            f2-3              f4-5               f6-7                 f8-9
- .              ░░ ░  ░           ▒▓ ▒▓▒ ▒▓          os-int               os-int
+ .              ░░ ░  ░           ▒▓ ▒▓▒ ▒▓          bastion               bastion
                                                      ──────               ──────
                                                                           ▸ acme-phish  TLP:AMBER
                                                                           passive · ◆ proposes only
@@ -500,7 +500,7 @@ The arrow is heat2. The previous two positions stay drawn as heat1 and heat0 (th
 There's still no `ui.v2` flag. Each phase replaces code in place, with snapshot tests as the safety net.
 
 **P1 · Foundation: roles, themes, registry (M, ~900 LOC)**
-Rewrite `theme.rs` as 15 roles for all five themes. Add colour-depth detection (`COLORTERM`/`TERM`/`NO_COLOR`, `ui.color` override), the 256/16 fallback tables and the glyph module (ASCII set too). Add the command registry driving the palette, context bar and generated help, and delete `HELP_TEXT`. Fix the `draw_header` width bug. Add `os-int theme preview [--all]`.
+Rewrite `theme.rs` as 15 roles for all five themes. Add colour-depth detection (`COLORTERM`/`TERM`/`NO_COLOR`, `ui.color` override), the 256/16 fallback tables and the glyph module (ASCII set too). Add the command registry driving the palette, context bar and generated help, and delete `HELP_TEXT`. Fix the `draw_header` width bug. Add `bastion theme preview [--all]`.
 *Done when:* no `Color::` outside `theme.rs` (CI grep); a CI test recomputes WCAG ratios for every text role on bg and panel (≥ 4.5:1 in Dark/Light/Phosphor/Amber) and the critical-pair colour-blind ΔE (≥ 15); `theme preview --all` output is snapshot-tested; Phosphor/Amber degrade to Mono at 16 colours with a hint.
 
 **P2 · Cockpit layout + Review lane (L, ~1.2k LOC). This is the safety phase.**

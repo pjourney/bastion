@@ -1,4 +1,4 @@
-//! Parsers for agent stdout: Claude Code stream-json, Codex exec --json, and `os-int-actions` blocks.
+//! Parsers for agent stdout: Claude Code stream-json, Codex exec --json, and `bastion-actions` blocks.
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -231,13 +231,23 @@ pub fn append_text_line(output: &mut ParsedAgentOutput, line: &str) -> StreamDel
     StreamDelta::Text(text)
 }
 
-/// Extracts `os-int-actions` JSON from an agent response. Invalid JSON is ignored (the
+/// Extracts `bastion-actions` JSON from an agent response. Invalid JSON is ignored (the
 /// surrounding text is still shown); individual actions that fail to deserialize are skipped.
+/// Retired fences are accepted through [`crate::compat::legacy`].
 pub fn parse_actions(text: &str) -> Vec<AgentAction> {
     let mut actions = Vec::new();
     let mut rest = text;
-    while let Some(start) = rest.find("```os-int-actions") {
-        let after = &rest[start + "```os-int-actions".len()..];
+    loop {
+        let current = rest.find("```bastion-actions");
+        let retired = rest.find(&format!("```{}", crate::compat::legacy::ACTIONS_FENCE));
+        let (start, marker_len) = match (current, retired) {
+            (Some(left), Some(right)) if left <= right => (left, "```bastion-actions".len()),
+            (Some(_), Some(right)) => (right, 3 + crate::compat::legacy::ACTIONS_FENCE.len()),
+            (Some(left), None) => (left, "```bastion-actions".len()),
+            (None, Some(right)) => (right, 3 + crate::compat::legacy::ACTIONS_FENCE.len()),
+            (None, None) => break,
+        };
+        let after = &rest[start + marker_len..];
         let after = after.trim_start_matches('\r').trim_start_matches('\n');
         let Some(end) = after.find("```") else {
             break;
@@ -305,7 +315,7 @@ mod tests {
     fn actions_are_parsed_from_fenced_json() {
         let input = r#"Here is a finding.
 
-```os-int-actions
+```bastion-actions
 [
   {"action":"ADD_FINDING","title":"Cloudflare fronts the site","sources":["S-31","S-32"],"confidence":"high"},
   {"action":"RUN_COLLECTOR","collector":"rdap","target":"example.com"}
@@ -324,12 +334,12 @@ mod tests {
 
     #[test]
     fn invalid_action_blocks_are_ignored() {
-        assert!(parse_actions("```os-int-actions\nnot json\n```").is_empty());
+        assert!(parse_actions("```bastion-actions\nnot json\n```").is_empty());
     }
 
     #[test]
     fn reserved_actions_are_parsed_from_fenced_json() {
-        let input = r#"```os-int-actions
+        let input = r#"```bastion-actions
 [
   {"action":"PROPOSE_RESOLVE","entities":["E-1","E-2"],"reason":"same registrant"},
   {"action":"PROPOSE_UNRESOLVE","entity":"E-3"},

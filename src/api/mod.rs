@@ -151,7 +151,7 @@ pub struct ServeOptions {
     pub token: String,
     pub ephemeral_token: bool,
     pub allow_non_loopback: bool,
-    /// Optional case id/name opened by the embedded UI (`os-int ui --case`).
+    /// Optional case id/name opened by the embedded UI (`bastion ui --case`).
     pub default_case: Option<String>,
     /// When true, print the browser URL for the embedded UI (and optionally open it).
     pub ui_mode: bool,
@@ -1382,7 +1382,7 @@ async fn export_investigation_handler(
             let audit_entry_count = data.audit.len() as u64;
             let audit_chain_head = data.audit.last().map(|entry| entry.hash.clone());
             let manifest = crate::exchange::ArchiveManifest {
-                format: "os-int-investigation".into(),
+                format: "bastion-investigation".into(),
                 format_version: crate::exchange::FORMAT_VERSION,
                 exported_at: crate::model::now().to_rfc3339(),
                 audit_chain_head: if audit_entry_count == 0 {
@@ -8279,7 +8279,7 @@ fn bearer_token(headers: &HeaderMap) -> Option<&str> {
             .or_else(|| value.strip_prefix("bearer "));
     }
     headers
-        .get("x-osint-token")
+        .get("x-bastion-token")
         .and_then(|value| value.to_str().ok())
 }
 
@@ -8627,13 +8627,13 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn x_osint_token_header_authenticates() {
+    async fn x_bastion_token_header_authenticates() {
         let store = seeded_store();
         let base = spawn_api(store, "secret-token").await;
         let client = reqwest::Client::new();
         let response = client
             .get(format!("{base}/v1/investigations"))
-            .header("X-Osint-Token", "secret-token")
+            .header("X-Bastion-Token", "secret-token")
             .send()
             .await
             .expect("send");
@@ -10719,7 +10719,7 @@ mod tests {
             body.contains("<html")
                 || body.contains("<!doctype html")
                 || body.contains("Bastion")
-                || body.contains("os-int")
+                || body.contains("bastion")
         );
     }
 

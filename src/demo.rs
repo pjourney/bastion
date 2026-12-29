@@ -92,7 +92,7 @@ pub fn demo_case_manifest() -> ArchiveManifest {
     let audit_entry_count = data.audit.len() as u64;
     let audit_chain_head = data.audit.last().map(|entry| entry.hash.clone());
     ArchiveManifest {
-        format: "os-int-investigation".into(),
+        format: "bastion-investigation".into(),
         format_version: FORMAT_VERSION,
         exported_at: "2024-06-15T12:00:00.000+00:00".into(),
         audit_chain_head,

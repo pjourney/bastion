@@ -21,4 +21,4 @@ npm test
 npm run build
 ```
 
-`npm run build` writes `dist/`, which `rust-embed` packages into the `bastion` binary (`os-int` remains a compatibility alias). CI builds the frontend before `cargo test`.
+`npm run build` writes `dist/`, which `rust-embed` packages into the `bastion` binary. CI builds the frontend before `cargo test`.

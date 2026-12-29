@@ -10,7 +10,7 @@ use crate::model::{Confidence, EntityKey, EntityKind, Provenance, relation};
 impl Store {
     /// Inserts `entity_count` domain entities and a sparse relationship chain.
     ///
-    /// Used by `os-int bench` and scale tests. Not an investigation mutation an analyst
+    /// Used by `bastion bench` and scale tests. Not an investigation mutation an analyst
     /// would run; callers still go through `assert_can_mutate`.
     pub fn seed_scale_graph(&mut self, investigation_id: Uuid, entity_count: usize) -> Result<()> {
         self.assert_can_mutate(investigation_id)?;

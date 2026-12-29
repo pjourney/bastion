@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Hello-batch sidecar: print an os-int Evidence Batch on stdout.
+"""Hello-batch sidecar: print an bastion Evidence Batch on stdout.
 
-os-int runs this as ``[[collectors.external]]``. The process is spawned with an
+bastion runs this as ``[[collectors.external]]``. The process is spawned with an
 explicit argv (no shell). Stdout must be JSON. Logs belong on stderr.
 
 This script does not touch the network. It turns the target into cited objects
@@ -17,13 +17,13 @@ import json
 import sys
 
 
-BATCH_FORMAT = "os-int-evidence-batch"
+BATCH_FORMAT = "bastion-evidence-batch"
 BATCH_FORMAT_VERSION = 1
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Emit an os-int Evidence Batch JSON document on stdout."
+        description="Emit an bastion Evidence Batch JSON document on stdout."
     )
     parser.add_argument("--target", required=True, help="Normalized investigation target")
     parser.add_argument(

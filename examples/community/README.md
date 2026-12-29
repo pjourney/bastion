@@ -1,6 +1,6 @@
 # Community plugins
 
-os-int is an open platform for **passive** ontology plugins: external collectors (Evidence Batch sidecars) and YAML playbooks. There is no separate storefront. You publish by opening a pull request that adds a connector under `examples/` or a playbook under `playbooks/`, following [docs/plugins.md](../../docs/plugins.md).
+bastion is an open platform for **passive** ontology plugins: external collectors (Evidence Batch sidecars) and YAML playbooks. There is no separate storefront. You publish by opening a pull request that adds a connector under `examples/` or a playbook under `playbooks/`, following [docs/plugins.md](../../docs/plugins.md).
 
 ## Start here
 

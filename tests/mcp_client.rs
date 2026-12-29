@@ -3,11 +3,11 @@
 use std::net::SocketAddr;
 
 use axum::Router;
-use os_int::api::router_with_ui_and_config;
-use os_int::config::Config;
-use os_int::mcp::client::{McpCallRequest, discover_server, execute_mcp_call};
-use os_int::model::{AgentAction, ProposalStatus, Provenance};
-use os_int::storage::Store;
+use bastion::api::router_with_ui_and_config;
+use bastion::config::Config;
+use bastion::mcp::client::{McpCallRequest, discover_server, execute_mcp_call};
+use bastion::model::{AgentAction, ProposalStatus, Provenance};
+use bastion::storage::Store;
 use serde_json::json;
 use tokio::net::TcpListener;
 use uuid::Uuid;

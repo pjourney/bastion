@@ -1,6 +1,6 @@
 # Example Corp demo case
 
-A portable investigation archive for the first ten minutes with os-int. It is a **documentation-range fixture** (`example.com`, `192.0.2.0/24`, `2001:db8::/32`). Nothing in this folder was collected from a live network for this snapshot.
+A portable investigation archive for the first ten minutes with bastion. It is a **documentation-range fixture** (`example.com`, `192.0.2.0/24`, `2001:db8::/32`). Nothing in this folder was collected from a live network for this snapshot.
 
 The case already contains:
 
@@ -11,14 +11,14 @@ The case already contains:
 
 ## Import this first
 
-From the repository root, after `os-int` is on your `PATH`:
+From the repository root, after `bastion` is on your `PATH`:
 
 ```bash
-mkdir -p /tmp/os-int-demo
-alias os-int-demo='os-int --data-dir /tmp/os-int-demo --config /tmp/os-int-demo/config.toml'
+mkdir -p /tmp/bastion-demo
+alias bastion-demo='bastion --data-dir /tmp/bastion-demo --config /tmp/bastion-demo/config.toml'
 
-os-int-demo import examples/demo-case
-os-int-demo open "Example Corp"
+bastion-demo import examples/demo-case
+bastion-demo open "Example Corp"
 ```
 
 Inside the workbench (no need to read `docs/ARCHITECTURE.md`):
@@ -32,9 +32,9 @@ Inside the workbench (no need to read `docs/ARCHITECTURE.md`):
 The same walkthrough from the shell:
 
 ```bash
-os-int-demo objects "Example Corp"
-os-int-demo search-around "Example Corp" E-1 --hops 2
-os-int-demo get "Example Corp" E-1
+bastion-demo objects "Example Corp"
+bastion-demo search-around "Example Corp" E-1 --hops 2
+bastion-demo get "Example Corp" E-1
 ```
 
 Rebuild the checked-in JSON from the typed snapshot (maintainers):

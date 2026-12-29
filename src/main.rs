@@ -1,4 +1,4 @@
-//! `bastion` binary entry point (`os-int` remains a compatibility alias).
+//! `bastion` binary entry point.
 
 #[tokio::main]
 async fn main() {
@@ -7,10 +7,9 @@ async fn main() {
         .install()
     {
         eprintln!("{error}");
-        std::process::exit(1);
     }
-    if let Err(error) = os_int::cli::run().await {
-        eprintln!("{}", os_int::cli::format_cli_error(&error));
+    if let Err(error) = bastion::cli::run().await {
+        eprintln!("{}", bastion::cli::format_cli_error(&error));
         std::process::exit(1);
     }
 }

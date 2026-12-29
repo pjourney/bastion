@@ -284,13 +284,13 @@ fn external_refusal_reason(config: &ExternalCollectorConfig) -> Option<String> {
 fn shell_refusal(program: &str, args: &[String]) -> Option<String> {
     if program_invokes_shell(program) {
         return Some(format!(
-            "program {:?} invokes a shell; os-int never executes a shell",
+            "program {:?} invokes a shell; bastion never executes a shell",
             program.trim()
         ));
     }
     if args.iter().any(|arg| looks_like_shell_argument(arg)) {
         return Some(
-            "manifest arguments contain shell syntax; os-int passes an explicit argv and never uses a shell"
+            "manifest arguments contain shell syntax; bastion passes an explicit argv and never uses a shell"
                 .into(),
         );
     }

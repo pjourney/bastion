@@ -34,7 +34,7 @@ type Props = {
 
 const TABS: Array<{ id: CaseArchiveTab; label: string }> = [
   { id: "portfolio", label: "Case Portfolio & Doctor" },
-  { id: "export", label: "Archive Export (Format 5)" },
+  { id: "export", label: "Archive Export (Format 6)" },
   { id: "import", label: "Archive Import (Dry-Run → Commit)" },
 ];
 
@@ -222,7 +222,7 @@ export function CaseArchiveStudio({
           Cases & Archives Studio
         </h2>
         <p className="mt-0.5 text-[12px]" style={{ color: "var(--text-muted)" }}>
-          Diagnose the local store, export TLP-redacted Format 5 archives, and
+          Diagnose the local store, export TLP-redacted Format 6 archives, and
           import only into a new case after a zero-writeback dry-run.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -292,7 +292,7 @@ export function CaseArchiveStudio({
               />
               <Kpi
                 label="Schema / Format"
-                value={`V${doctor?.schema_version ?? 17} / F${doctor?.archive_format_version ?? 5}`}
+                value={`V${doctor?.schema_version ?? 17} / F${doctor?.archive_format_version ?? 6}`}
               />
             </div>
             <div
@@ -454,7 +454,7 @@ export function CaseArchiveStudio({
                 disabled={!state.exportPreview}
                 data-testid="cases-download-archive"
               >
-                Download Format 5 JSON
+                Download Format 6 JSON
               </button>
             </div>
             {state.exportPreview && (

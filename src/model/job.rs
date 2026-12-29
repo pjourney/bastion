@@ -22,7 +22,7 @@ pub enum JobStatus {
     Succeeded,
     /// Finished with an error string the Jobs screen can show.
     Failed,
-    /// Cancelled from the Jobs screen, or cancelled because os-int shut down.
+    /// Cancelled from the Jobs screen, or cancelled because bastion shut down.
     Cancelled,
 }
 

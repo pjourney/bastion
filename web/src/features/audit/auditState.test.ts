@@ -108,7 +108,7 @@ describe("audit studio state helpers", () => {
     ]);
     expect(shortHash("GENESIS")).toBe("GENESIS");
     const certificate = formatAuditCertificateJson(view);
-    expect(certificate).toContain("os-int-audit-verification-certificate");
+    expect(certificate).toContain("bastion-audit-verification-certificate");
     expect(certificate).not.toContain("secret-red.example");
     const csv = formatAuditLedgerCsv(view);
     expect(csv).toContain("seq,timestamp,event_kind");
@@ -117,7 +117,7 @@ describe("audit studio state helpers", () => {
     expect(markdown).toContain("CHAIN VERIFIED · SHA-256");
     expect(markdown).toContain("created entity [REDACTED]");
     expect(auditExportFilename("case-1", "certificate")).toBe(
-      "os-int-audit-certificate-case-1.json",
+      "bastion-audit-certificate-case-1.json",
     );
   });
 

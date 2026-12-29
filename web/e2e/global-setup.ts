@@ -29,9 +29,7 @@ function isolatedEnv(dataDir: string, configPath: string): NodeJS.ProcessEnv {
   return {
     ...process.env,
     BASTION_DATA_DIR: dataDir,
-    OS_INT_DATA_DIR: dataDir,
     BASTION_CONFIG: configPath,
-    OS_INT_CONFIG: configPath,
     CI: process.env.CI ?? "1",
   };
 }

@@ -1,6 +1,6 @@
 {
-  "format": "os-int-investigation",
-  "format_version": 5,
+  "format": "bastion-investigation",
+  "format_version": 6,
   "exported_at": "2024-09-20T18:00:00.000+00:00",
   "audit_chain_head": "b8302cc442327fc669e317a152ab6b814bfefd3fcfbc99e6d8a2b55c702380dd",
   "audit_entry_count": 3,

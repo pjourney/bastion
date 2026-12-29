@@ -1,5 +1,5 @@
 [package]
-name = "os-int"
+name = "bastion"
 version = "0.2.1"
 edition = "2024"
 rust-version = "1.89"
@@ -21,15 +21,11 @@ pkg-url = "{ repo }/releases/download/v{ version }/{ name }-{ target }.zip"
 pkg-fmt = "zip"
 
 [lib]
-name = "os_int"
+name = "bastion"
 path = "src/lib.rs"
 
 [[bin]]
 name = "bastion"
-path = "src/main.rs"
-
-[[bin]]
-name = "os-int"
 path = "src/main.rs"
 
 [[bin]]

@@ -1,6 +1,6 @@
 # Community collector template
 
-Copy this directory when you want to publish an external collector. The program prints [Ontology Exchange](../../../docs/ontology-exchange.md) Evidence Batch JSON on stdout. os-int applies that JSON through the same `storage::apply` path as a built-in collector. You do not fork the Rust crate.
+Copy this directory when you want to publish an external collector. The program prints [Ontology Exchange](../../../docs/ontology-exchange.md) Evidence Batch JSON on stdout. bastion applies that JSON through the same `storage::apply` path as a built-in collector. You do not fork the Rust crate.
 
 Publishing steps, review bar, and playbook templates: [docs/plugins.md](../../../docs/plugins.md). Protocol and caps: [docs/connectors.md](../../../docs/connectors.md).
 
@@ -40,5 +40,5 @@ runs_by_default = false
 Then:
 
 ```bash
-os-int collect domain example.com --collector community-template --investigation "Example Corp"
+bastion collect domain example.com --collector community-template --investigation "Example Corp"
 ```

@@ -1,13 +1,13 @@
 //! Integration tests for playbook YAML on disk and transactional apply.
 
-use os_int::config::Config;
-use os_int::model::{
+use bastion::config::Config;
+use bastion::model::{
     Confidence, EntityKey, EntityKind, EvidenceBatch, NewEntity, NewRelationship, NewSource,
     PageKind, Provenance, SourceKind, Target, TargetKind, relation,
 };
-use os_int::playbook::{bundled, execute_prepared, load_playbook, parse_playbook_yaml};
-use os_int::storage::{ApplyContext, NewPage, Store};
-use os_int::tools::ToolRegistry;
+use bastion::playbook::{bundled, execute_prepared, load_playbook, parse_playbook_yaml};
+use bastion::storage::{ApplyContext, NewPage, Store};
+use bastion::tools::ToolRegistry;
 
 fn fixture_batch() -> EvidenceBatch {
     let mut batch = EvidenceBatch::new();
@@ -22,14 +22,14 @@ fn fixture_batch() -> EvidenceBatch {
     batch.entities.push(NewEntity {
         key: domain.clone(),
         label: None,
-        fields: os_int::model::Fields::new(),
+        fields: bastion::model::Fields::new(),
         sources: vec![0],
         link_to_page: true,
     });
     batch.entities.push(NewEntity {
         key: ip.clone(),
         label: None,
-        fields: os_int::model::Fields::new(),
+        fields: bastion::model::Fields::new(),
         sources: vec![0],
         link_to_page: false,
     });
@@ -85,7 +85,7 @@ fn domain_infra_fixture_is_cited_graph_with_pending_proposals_only() {
         },
         vec![fixture_batch()],
         &tools,
-        os_int::playbook::ExecuteOptions::default(),
+        bastion::playbook::ExecuteOptions::default(),
     )
     .expect("execute");
     assert!(!output.dry_run);
@@ -107,7 +107,7 @@ fn domain_infra_fixture_is_cited_graph_with_pending_proposals_only() {
     );
     assert!(data.proposals.iter().any(|proposal| proposal.action.name()
         == "ASSERT_FINDING_TEMPLATE"
-        && proposal.status == os_int::model::ProposalStatus::Pending));
+        && proposal.status == bastion::model::ProposalStatus::Pending));
     assert!(
         !data
             .findings

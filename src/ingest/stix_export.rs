@@ -98,10 +98,10 @@ pub fn export_stix_bundle_with_redaction(
         "objects": bundle_objects,
     });
     if !data.investigation.tags.is_empty() {
-        bundle["x_osint_tags"] = json!(data.investigation.tags);
+        bundle["x_bastion_tags"] = json!(data.investigation.tags);
     }
     if let Some(manifest) = redaction {
-        bundle["x_osint_redaction_manifest"] = redaction_manifest_json(manifest);
+        bundle["x_bastion_redaction_manifest"] = redaction_manifest_json(manifest);
     }
     bundle
 }
@@ -144,7 +144,7 @@ fn entity_to_stix(
                 "value": entity.value,
             });
             if entity.kind == EntityKind::Hostname {
-                object["x_osint_kind"] = json!("hostname");
+                object["x_bastion_kind"] = json!("hostname");
             }
             (stix_id, object)
         }
@@ -303,16 +303,16 @@ fn entity_to_stix(
             )
         }
         EntityKind::Unknown | EntityKind::Phone | EntityKind::Other(_) => {
-            let stix_id = sco_id("x-osint-entity", entity.id);
+            let stix_id = sco_id("x-bastion-entity", entity.id);
             (
                 stix_id.clone(),
                 json!({
-                    "type": "x-osint-entity",
+                    "type": "x-bastion-entity",
                     "spec_version": "2.1",
                     "id": stix_id,
                     "name": display_name(entity),
                     "value": entity.value,
-                    "x_osint_kind": entity.kind.as_str(),
+                    "x_bastion_kind": entity.kind.as_str(),
                 }),
             )
         }
@@ -327,18 +327,18 @@ fn finalize_entity_object(
     case: Marking,
     used: &mut BTreeSet<Marking>,
 ) -> (String, Value) {
-    object.1["x_osint_ref"] = json!(entity.short_ref().to_string());
-    object.1["x_osint_provenance"] = json!(entity.provenance.badge());
-    object.1["x_osint_kind"] = object
+    object.1["x_bastion_ref"] = json!(entity.short_ref().to_string());
+    object.1["x_bastion_provenance"] = json!(entity.provenance.badge());
+    object.1["x_bastion_kind"] = object
         .1
-        .get("x_osint_kind")
+        .get("x_bastion_kind")
         .cloned()
         .unwrap_or_else(|| json!(entity.kind.as_str()));
     if let Some(admiralty) = entity_admiralty(data, entity) {
-        object.1["x_osint_admiralty"] = json!(admiralty);
+        object.1["x_bastion_admiralty"] = json!(admiralty);
     }
     if !entity.label.trim().is_empty() {
-        object.1["x_osint_label"] = json!(entity.label);
+        object.1["x_bastion_label"] = json!(entity.label);
     }
     attach_marking(&mut object.1, case.restrict(entity.marking()), used);
     object
@@ -387,17 +387,17 @@ fn finding_to_report(
         "published": finding.created_at.to_rfc3339(),
         "report_types": ["threat-report"],
         "object_refs": object_refs,
-        "x_osint_ref": finding.short_ref().to_string(),
-        "x_osint_provenance": finding.provenance.badge(),
-        "x_osint_confidence": finding.confidence.as_str(),
-        "x_osint_source_ids": finding
+        "x_bastion_ref": finding.short_ref().to_string(),
+        "x_bastion_provenance": finding.provenance.badge(),
+        "x_bastion_confidence": finding.confidence.as_str(),
+        "x_bastion_source_ids": finding
             .source_ids
             .iter()
             .map(ToString::to_string)
             .collect::<Vec<_>>(),
     });
     if let Some(admiralty) = finding.admiralty {
-        object["x_osint_admiralty"] = json!(admiralty.as_str());
+        object["x_bastion_admiralty"] = json!(admiralty.as_str());
     }
     attach_marking(
         &mut object,
@@ -416,8 +416,8 @@ fn note_to_stix(note: &Note, case: Marking, used: &mut BTreeSet<Marking>) -> Val
         "created": note.created_at.to_rfc3339(),
         "modified": note.updated_at.to_rfc3339(),
         "content": note.body,
-        "x_osint_ref": note.short_ref().to_string(),
-        "x_osint_provenance": note.provenance.badge(),
+        "x_bastion_ref": note.short_ref().to_string(),
+        "x_bastion_provenance": note.provenance.badge(),
     });
     attach_marking(&mut object, case.restrict(note.marking), used);
     object
@@ -473,7 +473,7 @@ fn event_to_observed_data(
         "first_observed": event.started_at.to_rfc3339(),
         "number_observed": 1,
         "objects": objects,
-        "x_osint_ref": event.short_ref().to_string(),
+        "x_bastion_ref": event.short_ref().to_string(),
     });
     if let Some(ended) = event.ended_at {
         value["last_observed"] = json!(ended.to_rfc3339());
@@ -515,9 +515,9 @@ fn relationship_to_stix(
         "relationship_type": stix_type,
         "source_ref": source_ref,
         "target_ref": target_ref,
-        "x_osint_relationship": relationship.kind,
-        "x_osint_provenance": relationship.provenance.badge(),
-        "x_osint_confidence": relationship.confidence.as_str(),
+        "x_bastion_relationship": relationship.kind,
+        "x_bastion_provenance": relationship.provenance.badge(),
+        "x_bastion_confidence": relationship.confidence.as_str(),
     });
     attach_marking(&mut object, marking, used);
     Some(object)
@@ -539,7 +539,7 @@ fn attach_marking(object: &mut Value, marking: Marking, used: &mut BTreeSet<Mark
     }
     used.insert(marking);
     object["object_marking_refs"] = json!([marking_definition_id(marking)]);
-    object["x_osint_marking"] = json!(marking.as_str());
+    object["x_bastion_marking"] = json!(marking.as_str());
 }
 
 pub(crate) fn marking_definition_id(marking: Marking) -> String {
@@ -588,7 +588,7 @@ fn tlp_marking_definition(marking: Marking) -> Option<Value> {
             "definition_type": "tlp",
             "name": "TLP:WHITE",
             "definition": { "tlp": "white" },
-            "x_osint_marking": "tlp:clear",
+            "x_bastion_marking": "tlp:clear",
         }),
         Marking::TlpGreen => json!({
             "type": "marking-definition",
@@ -616,7 +616,7 @@ fn tlp_marking_definition(marking: Marking) -> Option<Value> {
             "definition_type": "statement",
             "name": "TLP:AMBER+STRICT",
             "definition": { "statement": "TLP:AMBER+STRICT" },
-            "x_osint_marking": "tlp:amber+strict",
+            "x_bastion_marking": "tlp:amber+strict",
         }),
         Marking::TlpRed => json!({
             "type": "marking-definition",
@@ -695,7 +695,7 @@ mod tests {
         assert_eq!(bundle["type"], "bundle");
         assert_eq!(bundle["spec_version"], "2.1");
         assert_eq!(bundle["id"], format!("bundle--{}", data.investigation.id));
-        assert_eq!(bundle["x_osint_tags"], json!(["ops"]));
+        assert_eq!(bundle["x_bastion_tags"], json!(["ops"]));
         assert!(bundle["objects"].as_array().expect("objects").is_empty());
     }
 
@@ -740,13 +740,13 @@ mod tests {
             .find(|object| object["type"] == "domain-name")
             .expect("domain");
         assert_eq!(domain["id"], format!("domain-name--{entity_id}"));
-        assert_eq!(domain["x_osint_provenance"], "COL");
+        assert_eq!(domain["x_bastion_provenance"], "COL");
         let report = objects
             .iter()
             .find(|object| object["type"] == "report")
             .expect("report");
-        assert_eq!(report["x_osint_provenance"], "ANL");
-        assert_eq!(report["x_osint_admiralty"], "B2");
+        assert_eq!(report["x_bastion_provenance"], "ANL");
+        assert_eq!(report["x_bastion_admiralty"], "B2");
         assert_eq!(report["spec_version"], "2.1");
         assert!(
             objects.iter().any(
@@ -808,7 +808,7 @@ mod tests {
             .find(|object| object["type"] == "domain-name")
             .expect("domain");
         assert_eq!(domain["object_marking_refs"][0], TLP_RED_ID);
-        assert_eq!(domain["x_osint_marking"], "tlp:red");
+        assert_eq!(domain["x_bastion_marking"], "tlp:red");
         let json = serde_json::to_string(&bundle).expect("json");
         let report = parse_stix(&json, "red.json").expect("parse");
         let entity = report
@@ -848,7 +848,7 @@ mod tests {
         let strict_id = amber_strict_marking_id();
         assert!(
             objects.iter().any(|object| object["id"] == strict_id
-                && object["x_osint_marking"] == "tlp:amber+strict")
+                && object["x_bastion_marking"] == "tlp:amber+strict")
         );
         assert!(objects.iter().all(|object| object["id"] != TLP_AMBER_ID));
         let domain = objects
@@ -914,7 +914,7 @@ mod tests {
             .find(|object| object["type"] == "report")
             .expect("report");
         assert_eq!(report["object_marking_refs"][0], TLP_RED_ID);
-        assert_eq!(report["x_osint_marking"], "tlp:red");
+        assert_eq!(report["x_bastion_marking"], "tlp:red");
         assert!(objects.iter().any(|object| object["id"] == TLP_RED_ID));
         assert!(objects.iter().all(|object| object["id"] != TLP_GREEN_ID));
     }
@@ -978,6 +978,6 @@ mod tests {
         assert_eq!(edge["id"], format!("relationship--{rel}"));
         assert_eq!(edge["source_ref"], format!("domain-name--{from}"));
         assert_eq!(edge["target_ref"], format!("ipv4-addr--{to}"));
-        assert_eq!(edge["x_osint_provenance"], "COL");
+        assert_eq!(edge["x_bastion_provenance"], "COL");
     }
 }

@@ -20,38 +20,38 @@ Detailed notes for install paths, the CLI, the workbench catalog, and compatibil
 - [Doctor](#doctor)
 - [Development](#development)
 
-## Compatibility names
+## Names
 
-The primary binary is `bastion`. `os-int` remains a compatibility alias and accepts the same arguments. The library crate is `os_int`. The database file is `os-int.sqlite3`. Portable archives use the `os-int-investigation` Format 5 manifest.
+The binary and library crate are `bastion`. The database file is `bastion.sqlite3`. Portable archives use the `bastion-investigation` Format 6 manifest. On first launch, a pre-Bastion data directory or database is copied into the Bastion layout; retired environment variables are ignored and print a warning that names the `BASTION_*` replacement.
 
 ## Paths and environment
 
-Override locations with `--config`, `--data-dir`, then `BASTION_*`, then `OS_INT_*`:
+Override locations with `--config`, `--data-dir`, then `BASTION_*`:
 
 | Setting | Precedence |
 | --- | --- |
-| Config file | `--config` → `BASTION_CONFIG` → `OS_INT_CONFIG` → platform config dir |
-| Data directory | `--data-dir` → `BASTION_DATA_DIR` → `OS_INT_DATA_DIR` → `storage.data_dir` → platform default |
-| API token | `--token` → `[api].token` → `BASTION_API_TOKEN` → `OS_INT_API_TOKEN` → ephemeral |
+| Config file | `--config` → `BASTION_CONFIG` → platform config dir |
+| Data directory | `--data-dir` → `BASTION_DATA_DIR` → `storage.data_dir` → platform default |
+| API token | `--token` → `[api].token` → `BASTION_API_TOKEN` → ephemeral |
 
-If a `bastion` platform directory already exists, that directory is preferred. Otherwise the default stays under `os-int`. The database file remains `os-int.sqlite3`.
+The default platform directories are under `bastion`. The database file is `bastion.sqlite3`.
 
 ## Platform directories
 
 | Platform | Config | Data |
 | --- | --- | --- |
-| Linux | `~/.config/os-int/config.toml` | `~/.local/share/os-int/` |
-| macOS | `~/Library/Application Support/os-int/config.toml` | `~/Library/Application Support/os-int/` |
-| Windows | `%APPDATA%\os-int\config.toml` | `%APPDATA%\os-int\` |
+| Linux | `~/.config/bastion/config.toml` | `~/.local/share/bastion/` |
+| macOS | `~/Library/Application Support/bastion/config.toml` | `~/Library/Application Support/bastion/` |
+| Windows | `%APPDATA%\bastion\config.toml` | `%APPDATA%\bastion\` |
 
-When a `bastion` directory already exists on that platform, Bastion uses it instead of the `os-int` path above.
+When a `bastion` directory already exists on that platform, Bastion uses it instead of the `bastion` path above.
 
 ## Install notes
 
-Linux and macOS, from a published tagged GitHub Release (checksum-verified into `~/.local/bin`). Pin both the script URL and `OS_INT_VERSION` to the same tag:
+Linux and macOS, from a published tagged GitHub Release (checksum-verified into `~/.local/bin`). Pin both the script URL and `BASTION_VERSION` to the same tag:
 
 ```bash
-OS_INT_VERSION=v0.2.1 curl -fsSL https://raw.githubusercontent.com/pjourney/bastion/v0.2.1/scripts/install.sh | bash
+BASTION_VERSION=v0.2.1 curl -fsSL https://raw.githubusercontent.com/pjourney/bastion/v0.2.1/scripts/install.sh | bash
 ```
 
 Until the crate is on crates.io:
@@ -60,7 +60,7 @@ Until the crate is on crates.io:
 cargo binstall --git https://github.com/pjourney/bastion
 ```
 
-Windows: download `os-int-x86_64-pc-windows-msvc.zip` from [Releases](https://github.com/pjourney/bastion/releases) and verify the `.sha256` file. Further install detail lives in [install.md](install.md).
+Windows: download `bastion-x86_64-pc-windows-msvc.zip` from [Releases](https://github.com/pjourney/bastion/releases) and verify the `.sha256` file. Further install detail lives in [install.md](install.md).
 
 ## First run
 
@@ -123,11 +123,11 @@ Typed bi-temporal ontology: entities, relationships, and per-property assertions
 
 Collector ids: `dns`, `rdap`, `http`, `tls`, `ct`, `ip`, `repository`, `file`, `email`, `username`, `subdomain`. Built-in playbooks: `domain-infra`, `mail-policy`, `cert-estate`, `repo-surface`.
 
-Analytical engines include the ACH matrix and sensitivity simulator, typed OQL, k-shortest paths and min-cut chokepoints, ego-network extraction, missing-edge link prediction as `ANL` leads, temporal replay, z-score anomaly detection, identifier correlation, and cross-case pivot after marking-ceiling redaction. Exchange formats: STIX 2.1, GraphML, CSV, Markdown, HTML dossier, GeoJSON, and Format 5 archives.
+Analytical engines include the ACH matrix and sensitivity simulator, typed OQL, k-shortest paths and min-cut chokepoints, ego-network extraction, missing-edge link prediction as `ANL` leads, temporal replay, z-score anomaly detection, identifier correlation, and cross-case pivot after marking-ceiling redaction. Exchange formats: STIX 2.1, GraphML, CSV, Markdown, HTML dossier, GeoJSON, and Format 6 archives.
 
 ## Schema and archives
 
-Schema **V19** stores key assumptions, assumption links, and warning indicators. V18 stores investigation boards. V17 stores the immutable `entity_merges` ledger. Format 5 archives are unchanged by those local tables.
+Schema **V19** stores key assumptions, assumption links, and warning indicators. V18 stores investigation boards. V17 stores the immutable `entity_merges` ledger. Format 6 archives are unchanged by those local tables.
 
 ## Security and provenance
 
@@ -153,7 +153,7 @@ Human-in-the-loop review: agent output lands in the review queue. Accepting a pr
   browser  ────▶ │ ui/ + web/    embedded React/TypeScript SPA │
   scripts  ────▶ │ cli/ + api/   clap commands, localhost HTTP │
                  ├─────────────────────────────────────────────┤
-                 │ os_int library                              │
+                 │ bastion library                              │
                  │   model/   ontology, provenance, tradecraft │
                  │   storage/ SQLite schema V19 (rusqlite)     │
                  │   collectors/, ingest/, playbook/, export/  │
@@ -162,13 +162,13 @@ Human-in-the-loop review: agent output lands in the review queue. Accepting a pr
 
 The UI thread does not block on I/O. Collectors return a batch; `storage::apply` writes that batch in one transaction. Collectors do not touch SQLite themselves.
 
-One process serves the CLI, the terminal workbench, the localhost HTTP API, and the embedded React/TypeScript workbench. Cases export as Format 5 investigation archives.
+One process serves the CLI, the terminal workbench, the localhost HTTP API, and the embedded React/TypeScript workbench. Cases export as Format 6 investigation archives.
 
 Further reading: [ARCHITECTURE.md](ARCHITECTURE.md), [schema.md](schema.md), [ontology.md](ontology.md), [api.md](api.md), [mcp.md](mcp.md).
 
 ## CLI reference
 
-Global flags: `--config`, `--data-dir`, `--debug`, `--plain`, `--json`, `--yes`. `bastion help <command>` prints one command. `os-int` accepts the same arguments.
+Global flags: `--config`, `--data-dir`, `--debug`, `--plain`, `--json`, `--yes`. `bastion help <command>` prints one command. `bastion` accepts the same arguments.
 
 ```text
 bastion                                      # terminal workbench
@@ -199,7 +199,7 @@ bastion release verify ./export --attestation ./export/release-attestation.json 
 bastion doctor
 ```
 
-`bastion --plain` (also `BASTION_PLAIN` / `OS_INT_PLAIN`) forces ASCII glyphs, no colour, and motion off. Day-to-day command detail lives in [guide.md](guide.md).
+`bastion --plain` (also `BASTION_PLAIN`) forces ASCII glyphs, no colour, and motion off. Day-to-day command detail lives in [guide.md](guide.md).
 
 ## MCP server
 

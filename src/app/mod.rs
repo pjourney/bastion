@@ -260,7 +260,7 @@ pub enum Overlay {
         body: String,
         scroll: u16,
     },
-    /// The same checks `os-int doctor` prints.
+    /// The same checks `bastion doctor` prints.
     Doctor,
     /// Inline `/` filter for the current table. Typing updates the board live.
     TableFilter { query: Input },

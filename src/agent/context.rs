@@ -165,7 +165,7 @@ pub fn agent_instructions() -> String {
         "Bastion agent instructions.",
         "Do not request secrets, API tokens, or files outside this investigation.",
         "When you want Bastion to make a change, append a fenced JSON block:",
-        "```os-int-actions",
+        "```bastion-actions",
         "[",
         r#"  {"action":"ADD_FINDING","title":"...","details":"...","confidence":"medium","sources":["S-1"]},"#,
         r#"  {"action":"ADD_NOTE","body":"..."},"#,
@@ -411,7 +411,7 @@ fn neutralize(body: &str, nonce: &str) -> String {
     for pattern in [
         format!("<<<END {FENCE_MARKER} nonce={nonce}>>>"),
         format!("<<<BEGIN {FENCE_MARKER}"),
-        "```os-int-actions".to_string(),
+        "```bastion-actions".to_string(),
     ] {
         if text.contains(&pattern) {
             text = text.replace(

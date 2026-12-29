@@ -28,7 +28,7 @@ macro_rules! open_enum {
         #[serde(from = "String", into = "String")]
         pub enum $name {
             $( $variant, )+
-            /// A kind that is not built into this version of os-int.
+            /// A kind that is not built into this version of bastion.
             Other(String),
         }
 

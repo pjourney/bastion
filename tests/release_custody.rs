@@ -3,12 +3,12 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use os_int::model::AuditKind;
-use os_int::paths::AppPaths;
-use os_int::storage::Store;
+use bastion::model::AuditKind;
+use bastion::paths::AppPaths;
+use bastion::storage::Store;
 
 fn bin() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_os-int"))
+    Command::new(env!("CARGO_BIN_EXE_bastion"))
 }
 
 fn sandbox() -> (tempfile::TempDir, PathBuf, PathBuf) {
@@ -30,11 +30,11 @@ fn run(config: &Path, data: &Path, args: &[&str]) -> std::process::Output {
         ])
         .args(args)
         .output()
-        .expect("os-int")
+        .expect("bastion")
 }
 
 fn run_offline(args: &[&str]) -> std::process::Output {
-    bin().args(args).output().expect("os-int")
+    bin().args(args).output().expect("bastion")
 }
 
 fn stdout(output: &std::process::Output) -> String {

@@ -1,6 +1,6 @@
 # Contributing to Bastion
 
-Thanks for considering a contribution. Bastion (formerly `os-int`) is a terminal workbench for public-information investigations. The primary CLI binary is `bastion`; `os-int` remains a compatibility alias. Changes should leave that workbench maintainable: small modules, provenance intact, and collected text treated as data.
+Thanks for considering a contribution. Bastion is a terminal workbench for public-information investigations. The CLI binary is `bastion`. Changes should leave that workbench maintainable: small modules, provenance intact, and collected text treated as data.
 
 ## Before you start
 
@@ -26,7 +26,7 @@ cargo test --all-targets
 Use a throwaway data directory so you do not mix experiments with real cases:
 
 ```bash
-cargo run -- --data-dir /tmp/os-int-dev --config /tmp/os-int-dev/config.toml
+cargo run -- --data-dir /tmp/bastion-dev --config /tmp/bastion-dev/config.toml
 ```
 
 Checks this repository expects, and that CI runs on every pull request (`.github/workflows/ci.yml`):

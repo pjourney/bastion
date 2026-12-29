@@ -1,6 +1,6 @@
 //! Collection targets and identifier normalization.
 //!
-//! Every identifier that enters os-int (from the analyst, a collector, an agent proposal, or an
+//! Every identifier that enters bastion (from the analyst, a collector, an agent proposal, or an
 //! import) is normalized here so that `Example.COM.` and `example.com` are the same entity.
 
 use std::fmt;
