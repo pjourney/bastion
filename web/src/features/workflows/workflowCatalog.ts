@@ -545,6 +545,12 @@ export const STUDIO_INTENTS: Record<StudioId, StudioIntent> = {
     keywords: ["stix", "indicators", "export", "import"],
     coreHub: "briefRelease",
   },
+  board: {
+    summary: "Persistent investigation board with pinned entities, notes, and frames.",
+    whenToUse: "Use when you need a saved link chart, analyst notes, and a briefing SVG export.",
+    keywords: ["board", "link chart", "investigation board", "sticky note", "auto-layout"],
+    coreHub: "mapGraph",
+  },
 };
 
 type IntentStudioId = keyof typeof STUDIO_INTENTS;
