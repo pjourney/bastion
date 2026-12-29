@@ -36,9 +36,20 @@ cd web && npm ci && npm run typecheck && npm test && npm run build && cd ..
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test --all-targets
+cd web && npm run e2e
 ```
 
 Frontend checks run before Cargo so `web/dist` is embedded into the binary under test. Rust-only local builds still compile when `web/dist` is missing (`build.rs` writes a placeholder). CI also runs `cargo audit`. The [phased roadmap](PHASED_ROADMAP.md) is complete; new work is ordinary pull requests against `main`, still bound by the [cross-phase rules](PHASED_ROADMAP.md#cross-phase-rules). Any pull request that adds or changes a model or storage path must include tests for that path in the same PR.
+
+## Browser end-to-end tests
+
+Playwright drives the real `bastion ui` binary and the embedded SPA in Chromium. The suite builds (or reuses) the release binary, imports [`examples/demo-case/`](examples/demo-case/) into a throwaway data directory, and never touches a real user data dir.
+
+```bash
+cd web && npm ci && npx playwright install --with-deps chromium && npm run e2e
+```
+
+`npm run e2e` rebuilds the SPA and the release binary unless `BASTION_E2E_SKIP_BUILD=1` is set. CI runs the same suite in the `e2e` job and keeps traces plus screenshots when a test fails.
 
 To publish an external collector or playbook, copy [`examples/community/`](examples/community/) and follow [docs/plugins.md](docs/plugins.md). Title the pull request `community-plugin: <id> — <one-line description>`.
 
