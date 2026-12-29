@@ -2,7 +2,8 @@
 #   cd web && npm ci && npm run typecheck && npm test && npm run build
 #   cargo fmt --all -- --check
 #   cargo clippy --all-targets -- -D warnings
-#   cargo test --all-targets
+#   cargo clippy --all-targets --features mcp-fake -- -D warnings
+#   cargo test --all-targets --features mcp-fake
 # Phase PRs must also include tests for any new or changed model/storage path
 # (see CONTRIBUTING.md and PHASED_ROADMAP.md). Do not treat collector count
 # as a success signal.
@@ -52,8 +53,26 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
+      - name: Clippy (mcp-fake)
+        run: cargo clippy --all-targets --features mcp-fake -- -D warnings
       - name: Test
-        run: cargo test --all-targets
+        run: cargo test --all-targets --features mcp-fake
+      - name: MCP client tests are not skipped
+        run: |
+          set -euo pipefail
+          listed=$(cargo test --test mcp_client --features mcp-fake -- --list)
+          echo "$listed"
+          echo "$listed" | grep -q "discovery_classifies_passive_and_refused_tools"
+      - name: Default release build omits mcp-fake
+        run: |
+          set -euo pipefail
+          cargo build --release --locked
+          test -x target/release/bastion
+          if [ -e target/release/mcp-fake ]; then
+            echo "default cargo build --release must not produce mcp-fake"
+            ls -l target/release
+            exit 1
+          fi
       - name: Colour roles stay in theme.rs
         run: |
           leaks=$(grep -R --include='*.rs' -n 'Color::' src | grep -v 'src/tui/theme.rs' || true)

@@ -1,6 +1,7 @@
-//! In-repo fake MCP server used by Bastion client tests and local Connectors demos.
+//! In-repo fake MCP server used by Bastion client tests.
 //!
-//! Speaks MCP over stdio. Never reads Bastion case data and never writes a database.
+//! Built only with `--features mcp-fake`. Speaks MCP over stdio. Never reads
+//! Bastion case data and never writes a database.
 
 use std::time::Duration;
 

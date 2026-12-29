@@ -217,7 +217,8 @@ Frontend checks run before Cargo so `web/dist` is embedded into the binary under
 cd web && npm ci && npm run typecheck && npm test && npm run build && cd ..
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
-cargo test --all-targets
+cargo clippy --all-targets --features mcp-fake -- -D warnings
+cargo test --all-targets --features mcp-fake
 ```
 
 ```bash

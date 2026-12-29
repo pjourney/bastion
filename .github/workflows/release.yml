@@ -45,7 +45,16 @@ jobs:
         with:
           key: release-${{ matrix.target }}
       - name: Build
-        run: cargo build --release --locked --target ${{ matrix.target }}
+        run: cargo build --release --locked --target ${{ matrix.target }} --bin bastion
+      - name: Release build omits mcp-fake
+        shell: bash
+        run: |
+          set -euo pipefail
+          fake="target/${{ matrix.target }}/release/mcp-fake"
+          if [ -e "$fake" ] || [ -e "${fake}.exe" ]; then
+            echo "mcp-fake must not be produced by the release build"
+            exit 1
+          fi
       - name: Package Unix
         if: matrix.archive == 'tar'
         run: |
