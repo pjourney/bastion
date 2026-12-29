@@ -606,7 +606,7 @@ max_ingest_bytes = 20971520
 # [[mcp.servers]]
 # name = "lookup"
 # transport = "stdio"
-# command = "mcp-fake"
+# command = "/usr/local/bin/lookup-mcp"
 # args = []
 # env = ["PATH"]
 # timeout_seconds = 20

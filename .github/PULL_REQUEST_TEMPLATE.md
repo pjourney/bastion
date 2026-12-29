@@ -24,7 +24,8 @@ CI runs these on every PR and they remain required:
 
 - [ ] `cargo fmt --all -- --check`
 - [ ] `cargo clippy --all-targets -- -D warnings`
-- [ ] `cargo test --all-targets`
+- [ ] `cargo clippy --all-targets --features mcp-fake -- -D warnings`
+- [ ] `cargo test --all-targets --features mcp-fake`
 
 Also:
 

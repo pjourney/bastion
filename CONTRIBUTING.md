@@ -20,7 +20,7 @@ Rust **1.89** or newer (edition 2024).
 ```bash
 git clone https://github.com/pjourney/bastion.git
 cd bastion
-cargo test --all-targets
+cargo test --all-targets --features mcp-fake
 ```
 
 Use a throwaway data directory so you do not mix experiments with real cases:
@@ -35,7 +35,8 @@ Checks this repository expects, and that CI runs on every pull request (`.github
 cd web && npm ci && npm run typecheck && npm test && npm run build && cd ..
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
-cargo test --all-targets
+cargo clippy --all-targets --features mcp-fake -- -D warnings
+cargo test --all-targets --features mcp-fake
 cd web && npm run e2e
 ```
 
@@ -126,7 +127,8 @@ Live collectors can be exercised with `bastion collect`. CI must not depend on t
 
 - [ ] `cargo fmt --all -- --check`
 - [ ] `cargo clippy --all-targets -- -D warnings`
-- [ ] `cargo test --all-targets`
+- [ ] `cargo clippy --all-targets --features mcp-fake -- -D warnings`
+- [ ] `cargo test --all-targets --features mcp-fake`
 - [ ] Tests added for any new or changed model/storage path
 - [ ] Docs updated when behavior an analyst can observe has changed (`guide.md`, and [ontology-exchange.md](docs/ontology-exchange.md) when export or `EvidenceBatch` changes)
 - [ ] New collector or tool is passive, and untrusted output is sanitized

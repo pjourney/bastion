@@ -1,4 +1,7 @@
 //! Behavior tests for the outbound MCP client against the in-repo fake server.
+//!
+//! Requires `--features mcp-fake` so Cargo builds `mcp-fake` and sets
+//! `CARGO_BIN_EXE_mcp-fake`.
 
 use std::net::SocketAddr;
 

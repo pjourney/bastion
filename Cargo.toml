@@ -28,9 +28,20 @@ path = "src/lib.rs"
 name = "bastion"
 path = "src/main.rs"
 
+# Test-only fake MCP server. `cargo install` and default builds skip it.
 [[bin]]
 name = "mcp-fake"
 path = "src/bin/mcp_fake.rs"
+required-features = ["mcp-fake"]
+
+[[test]]
+name = "mcp_client"
+path = "tests/mcp_client.rs"
+required-features = ["mcp-fake"]
+
+[features]
+# Builds the in-repo fake MCP server used by client tests. Off by default.
+mcp-fake = []
 
 [dependencies]
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "serde", "std"] }

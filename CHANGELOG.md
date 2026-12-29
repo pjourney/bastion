@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Product identifiers now use Bastion names: crate and binary `bastion`, `BASTION_*` environment variables, `X-Bastion-Token`, `bastion.sqlite3`, and `bastion-*` format tags. Archive `FORMAT_VERSION` is 6. Pre-Bastion databases and archives still open through a single compatibility module.
+- The in-repo `mcp-fake` server is test-only behind the non-default `mcp-fake` Cargo feature. Default builds, `cargo install`, and release archives ship only `bastion`.
 
 ## 0.2.1 — 2026-10-15
 

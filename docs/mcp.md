@@ -163,6 +163,8 @@ Token auth is required (`Authorization: Bearer …`).
 
 `POST /v1/mcp/call` body: `{ "server", "tool", "investigation_id", "args", "entity_id"? }`. Unclassified or active tools return **400**. A config that fails to parse returns the parse error in the studio payload (`error`) and as **400** from the list routes.
 
+The in-repo fake MCP server (`mcp-fake`) is test-only. Build it with `cargo build --features mcp-fake --bin mcp-fake`. Default `cargo build`, `cargo install`, and release archives ship only `bastion`.
+
 ### Data shape
 
 A `PassiveTool` can only be constructed from an explicit passive classification. Each successful call records a source whose collector is `mcp:{server}/{tool}` and whose fields include `mcp_server`, `mcp_tool`, `args_hash`, `response_hash`, and `called_at`. The audit kind is `mcp_call`. Accepting `RECORD_EXTERNAL_FINDING` writes a finding with `Provenance::External`. Accepting `RECORD_EXTERNAL_ENTITY` upserts by canonical key and does not merge identities.
