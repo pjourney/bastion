@@ -69,6 +69,13 @@ pub enum AgentAction {
         #[serde(default)]
         description: Option<String>,
     },
+    /// Propose a new entity. Accept writes `agent` provenance. Never merges identities.
+    CreateEntity {
+        kind: String,
+        canonical_value: String,
+        #[serde(default)]
+        label: Option<String>,
+    },
     LinkEntity {
         from: String,
         to: String,
@@ -121,6 +128,7 @@ impl AgentAction {
             AgentAction::AddFinding { .. } => "ADD_FINDING",
             AgentAction::AddNote { .. } => "ADD_NOTE",
             AgentAction::CreatePage { .. } => "CREATE_PAGE",
+            AgentAction::CreateEntity { .. } => "CREATE_ENTITY",
             AgentAction::LinkEntity { .. } => "LINK_ENTITY",
             AgentAction::RunCollector { .. } => "RUN_COLLECTOR",
             AgentAction::GenerateReport { .. } => "GENERATE_REPORT",
@@ -159,6 +167,11 @@ impl AgentAction {
                 "+ Page: {title} ({})",
                 page_type.as_deref().unwrap_or("generic")
             ),
+            AgentAction::CreateEntity {
+                kind,
+                canonical_value,
+                ..
+            } => format!("+ Entity: {kind} {canonical_value}"),
             AgentAction::LinkEntity {
                 from, to, relation, ..
             } => {
@@ -213,6 +226,11 @@ impl AgentAction {
             }
             AgentAction::AddNote { body } => body.clone(),
             AgentAction::CreatePage { title, .. } => title.clone(),
+            AgentAction::CreateEntity {
+                kind,
+                canonical_value,
+                ..
+            } => format!("{kind}\n{canonical_value}"),
             AgentAction::LinkEntity {
                 from, to, relation, ..
             } => format!("{from}\n{relation}\n{to}"),

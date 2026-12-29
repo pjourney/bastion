@@ -3492,6 +3492,19 @@ impl App {
                     target.as_deref(),
                 ))?;
             }
+            AgentAction::CreateEntity {
+                kind,
+                canonical_value,
+                label,
+            } => {
+                crate::query::apply_accepted_create_entity(
+                    &mut self.store,
+                    investigation_id,
+                    kind,
+                    canonical_value,
+                    label.as_deref(),
+                )?;
+            }
             AgentAction::LinkEntity {
                 from,
                 to,

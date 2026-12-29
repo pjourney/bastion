@@ -98,6 +98,7 @@ impl ProposalStudioKind {
             AgentAction::ProposeHypothesis { .. } => ProposalStudioKind::Hypothesis,
             AgentAction::AddNote { .. } => ProposalStudioKind::Note,
             AgentAction::CreatePage { .. } => ProposalStudioKind::Page,
+            AgentAction::CreateEntity { .. } => ProposalStudioKind::Entity,
             AgentAction::RunCollector { .. }
             | AgentAction::GenerateReport { .. }
             | AgentAction::RunPlaybook { .. } => ProposalStudioKind::Job,
@@ -654,6 +655,17 @@ fn proposal_text(proposal: &Proposal) -> String {
             parts.extend(sources.iter().cloned());
         }
         AgentAction::AddNote { body } => parts.push(body.clone()),
+        AgentAction::CreateEntity {
+            kind,
+            canonical_value,
+            label,
+        } => {
+            parts.push(kind.clone());
+            parts.push(canonical_value.clone());
+            if let Some(label) = label {
+                parts.push(label.clone());
+            }
+        }
         AgentAction::CreatePage {
             title,
             target,
@@ -881,6 +893,11 @@ fn build_diff_preview(visible: &InvestigationData, proposal: &Proposal) -> Propo
             target.as_deref(),
             description.as_deref(),
         ),
+        AgentAction::CreateEntity {
+            kind,
+            canonical_value,
+            label,
+        } => entity_diff(visible, kind, canonical_value, label.as_deref()),
         AgentAction::LinkEntity {
             from,
             to,
@@ -959,6 +976,32 @@ fn note_diff(visible: &InvestigationData, body: &str) -> ProposalDiffPreview {
         after: vec![
             field("note", body, "added"),
             field("provenance", Provenance::Agent.as_str(), "added"),
+        ],
+        writes_on_approve: true,
+    }
+}
+
+fn entity_diff(
+    visible: &InvestigationData,
+    kind: &str,
+    canonical_value: &str,
+    label: Option<&str>,
+) -> ProposalDiffPreview {
+    let exists = visible.entities.iter().any(|entity| {
+        entity.kind.as_str() == kind && entity.value.eq_ignore_ascii_case(canonical_value)
+    });
+    ProposalDiffPreview {
+        summary: format!("Approve proposes entity {kind} {canonical_value:?} with AI provenance"),
+        before: vec![field(
+            "entity",
+            if exists { canonical_value } else { "(none)" },
+            "unchanged",
+        )],
+        after: vec![
+            field("kind", kind, "added"),
+            field("value", canonical_value, "added"),
+            field("label", label.unwrap_or(""), "added"),
+            field("provenance", "agent", "added"),
         ],
         writes_on_approve: true,
     }

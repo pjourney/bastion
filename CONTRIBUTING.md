@@ -65,6 +65,7 @@ To publish an external collector or playbook, copy [`examples/community/`](examp
 | File ingest (STIX, MISP, CSV, batch) | `src/ingest/` and [docs/connectors.md](docs/connectors.md) |
 | STIX / GraphML / CSV / HTML export | `src/export/`, `src/ingest/stix_export.rs`, `bastion export --format stix\|graphml\|csv\|html` |
 | Localhost HTTP API | `src/api/`, `bastion serve`, [docs/api.md](docs/api.md) |
+| MCP server | `src/mcp/server/`, `bastion mcp serve`, [docs/mcp.md](docs/mcp.md) |
 | Embedded web UI | `web/`, `src/ui.rs`, `bastion ui` / `bastion serve` |
 | Incremental UI store / scale benches | `src/model/workspace.rs`, `src/storage/delta.rs`, [docs/scale.md](docs/scale.md) |
 | A playbook or watch set | YAML under `playbooks/`, code in `src/playbook/`, [docs/playbooks.md](docs/playbooks.md) |

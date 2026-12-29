@@ -780,6 +780,8 @@ The directory contains `investigation.osint.json` (format `os-int-investigation`
 
 `bastion serve` binds **`127.0.0.1:8743`** by default and requires a Bearer token for `/v1/…` routes. A non-loopback bind is refused unless you pass `--allow-non-loopback`. It serves Object View JSON, the embedded web UI at `/`, and accepts Action **proposals** only. Details: [api.md](api.md). Scale limits: [scale.md](scale.md).
 
+`bastion mcp serve` exposes the same investigations to MCP clients on stdio, or on Streamable HTTP with `--http`. Default release ceiling is TLP:GREEN. Details: [mcp.md](mcp.md).
+
 `bastion ui` launches the same stack on **`127.0.0.1:8787`** with the Bastion SPA selected for interactive use (`--case` pre-selects an investigation; `--no-open` skips the browser).
 
 For a case that lights **every** Bastion workbench (geo arcs, link prediction, ACH, snapshots, watches, pending proposals), import the additive showcase fixture (the Example Corp demo stays unchanged):
@@ -878,6 +880,7 @@ bastion [OPTIONS] [COMMAND]
 | `search <name> <query> [--kind entity\|source\|finding\|note\|event] [--limit N] [--cursor …]` | Case-wide FTS5 search (JSON with `--json`) |
 | `resolve suggest\|propose\|merge\|merges\|unmerge\|unresolve\|reject` | Suggestions include structured evidence; `propose` is pending; `merge [--dry-run]` / `reject` are analyst actions; `merges` lists the immutable ledger; `unmerge` safely reverses one ledger row |
 | `serve [--bind 127.0.0.1:8743]` | Localhost ontology HTTP API + embedded UI at `/` |
+| `mcp serve [--http ADDR]` | MCP server for local agents (stdio by default). See [mcp.md](mcp.md) |
 | `ui [--bind 127.0.0.1:8787] [--case NAME] [--no-open]` | Launch embedded web UI (loopback) |
 | `bench [--sizes 1000,10000,100000]` | Load/query timings for synthetic graphs |
 | `import <path> [--rename]` | Import an export directory |
@@ -1007,6 +1010,7 @@ max_ingest_bytes = 20971520
 | `identity.machine_name` | hostname / `unknown` | Machine written on audit rows |
 | `api.bind` | `127.0.0.1:8743` | `bastion serve` listen address |
 | `api.token` | empty | Bearer token; empty mints an ephemeral token at serve time |
+| `mcp.max_marking` | `tlp:green` | Highest TLP `bastion mcp serve` will release |
 
 Agent profile keys under `[agents.<id>]` or the inline `[agent]` profile:
 

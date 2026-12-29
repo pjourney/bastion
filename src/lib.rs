@@ -27,6 +27,7 @@
 //! | [`tui`] | Event loop and rendering. Drawing is a function of [`app::App`]. |
 //! | [`cli`] | Clap commands. No subcommand launches the workbench. |
 //! | [`api`] | Localhost ontology HTTP API (`bastion serve` / `bastion ui`). Read + Action propose. |
+//! | [`mcp`] | MCP server (`bastion mcp serve`) so agents can query cases. Client support lives separately. |
 //! | [`ui`] | Embedded web UI assets served with the API. |
 //! | [`query`] | Scriptable list/get/search-around/resolve helpers for CLI and API. |
 //! | [`report`] | Markdown and JSON reports. |
@@ -60,6 +61,7 @@ pub mod geo;
 pub mod ingest;
 pub mod jobs;
 pub mod logging;
+pub mod mcp;
 pub mod model;
 pub mod oql;
 pub mod paths;

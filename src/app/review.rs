@@ -532,6 +532,17 @@ fn preview_lines(action: &AgentAction, kind: ReviewKind, ascii: bool) -> Vec<Str
             format!("  {title} ({})", page_type.as_deref().unwrap_or("generic")),
             format!("  {}", target.as_deref().unwrap_or("-")),
         ],
+        AgentAction::CreateEntity {
+            kind,
+            canonical_value,
+            label,
+        } => vec![
+            format!("+ Entity  {mark} AI"),
+            format!("  {kind} {canonical_value}"),
+            format!("  {}", label.as_deref().unwrap_or("-")),
+            "  provenance agent (kept forever)".into(),
+            "  never merges identities".into(),
+        ],
         AgentAction::LinkEntity {
             from, to, relation, ..
         } => vec![

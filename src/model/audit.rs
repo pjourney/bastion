@@ -99,6 +99,8 @@ pub enum AuditKind {
     IndicatorDeleted,
     /// Selected binary IOCs promoted into the case with EXT provenance.
     BinaryIocPromoted,
+    /// Pending AI Action stored by the MCP server. Never applied by the proposal itself.
+    ActionProposed,
 }
 
 impl AuditKind {
@@ -162,6 +164,7 @@ impl AuditKind {
             AuditKind::IndicatorCreated => "indicator_created",
             AuditKind::IndicatorDeleted => "indicator_deleted",
             AuditKind::BinaryIocPromoted => "binary_ioc_promoted",
+            AuditKind::ActionProposed => "action_proposed",
         }
     }
 
@@ -249,6 +252,9 @@ impl AuditKind {
             "binary_ioc_promoted" | "binary_promote" | "binary_ioc_promote" => {
                 Ok(AuditKind::BinaryIocPromoted)
             }
+            "action_proposed" | "proposal_created" | "mcp_proposal" => {
+                Ok(AuditKind::ActionProposed)
+            }
             other => Err(format!("unknown audit kind {other:?}")),
         }
     }
@@ -313,6 +319,7 @@ impl AuditKind {
             AuditKind::IndicatorCreated => "indicator created",
             AuditKind::IndicatorDeleted => "indicator deleted",
             AuditKind::BinaryIocPromoted => "binary IOC promoted",
+            AuditKind::ActionProposed => "action proposed",
         }
     }
 }

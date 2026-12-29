@@ -1024,6 +1024,12 @@ pub const ACTION_TYPES: &[ActionType] = &[
         implemented: true,
     },
     ActionType {
+        kind: "CREATE_ENTITY",
+        label: "Create entity",
+        description: "Propose a new entity. Accept writes agent provenance and never merges identities.",
+        implemented: true,
+    },
+    ActionType {
         kind: "LINK_ENTITY",
         label: "Link entity",
         description: "Create a directed relationship between two entities.",
