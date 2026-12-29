@@ -80,7 +80,7 @@ bastion --data-dir /tmp/bastion-demo --config /tmp/bastion-demo/config.toml ui -
 
 ## Workbench catalog
 
-`bastion ui` opens the embedded workbench. The left rail starts in **Focused** mode: **Workflows** plus six task hubs. **All Tools (50)** restores the full studio catalog, grouped into six domains.
+`bastion ui` opens the embedded workbench. The left rail starts in **Focused** mode: **Workflows** plus six task hubs. **All Tools (51)** restores the full studio catalog, grouped into six domains.
 
 | Focused hub | Primary surface |
 | --- | --- |
