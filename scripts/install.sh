@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-liner installer for tagged bastion releases (Linux and macOS).
 # Pin the script URL and BASTION_VERSION to the same tag, not main:
-#   BASTION_VERSION=v0.2.1 curl -fsSL https://raw.githubusercontent.com/pjourney/bastion/v0.2.1/scripts/install.sh | bash
+#   BASTION_VERSION=v0.3.0 curl -fsSL https://raw.githubusercontent.com/pjourney/bastion/v0.3.0/scripts/install.sh | bash
 set -euo pipefail
 
 REPO="${BASTION_REPO:-pjourney/bastion}"
