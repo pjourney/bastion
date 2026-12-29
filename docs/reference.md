@@ -44,7 +44,7 @@ The default platform directories are under `bastion`. The database file is `bast
 | macOS | `~/Library/Application Support/bastion/config.toml` | `~/Library/Application Support/bastion/` |
 | Windows | `%APPDATA%\bastion\config.toml` | `%APPDATA%\bastion\` |
 
-When a `bastion` directory already exists on that platform, Bastion uses it instead of the `bastion` path above.
+On first launch, if the Bastion directory is missing and a pre-Bastion directory exists on that platform, Bastion copies that tree into the Bastion path above. The original files stay in place.
 
 ## Install notes
 

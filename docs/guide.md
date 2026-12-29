@@ -114,6 +114,8 @@ Run `bastion config` to print the paths this process will use. Resolution order:
 | macOS | `~/Library/Application Support/bastion/config.toml` | `~/Library/Application Support/bastion/` |
 | Windows | `%APPDATA%\bastion\config.toml` | `%APPDATA%\bastion\` |
 
+On first launch, if those Bastion directories are missing and a pre-Bastion layout exists, Bastion copies the old tree into the Bastion paths. The original files stay in place. Retired environment variables are ignored and print a warning that names the `BASTION_*` replacement.
+
 ```text
 <data_dir>/
   bastion.sqlite3                     structured records
