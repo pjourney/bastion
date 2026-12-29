@@ -2,11 +2,11 @@
 
 import { provenanceBadge, triggerBlobDownload } from "../../api/client";
 import { PALETTE } from "../../styles/palette";
+import { polylinePath, routeBoardEdges } from "./boardRouter";
 import {
-  edgeLabelPoint,
-  nodeCenter,
+  boardRouteCards,
+  boardRouteEdges,
   nodeSize,
-  rectBorderPoint,
   sortDraftNodes,
   type BoardDraft,
 } from "./boardState";
@@ -31,12 +31,11 @@ export function renderBoardSvg(draft: BoardDraft): string {
   const height = Math.max(200, bounds.maxY - bounds.minY + pad * 2 + 36);
   const originX = bounds.minX - pad;
   const originY = bounds.minY - pad;
-  const centers = new Map(
-    nodes.map((row) => {
-      const center = nodeCenter(row);
-      return [row.node.id, { x: center.x - originX, y: center.y - originY + 28 }] as const;
-    }),
-  );
+  const routes = routeBoardEdges({
+    cards: boardRouteCards(nodes),
+    edges: boardRouteEdges(connectors),
+  });
+  const routeById = new Map(routes.map((route) => [route.id, route]));
 
   const lines: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -46,37 +45,10 @@ export function renderBoardSvg(draft: BoardDraft): string {
   ];
 
   for (const row of connectors) {
-    const fromNode = nodes.find((node) => node.node.id === row.connector.from_node_id);
-    const toNode = nodes.find((node) => node.node.id === row.connector.to_node_id);
-    const fromCenter = centers.get(row.connector.from_node_id);
-    const toCenter = centers.get(row.connector.to_node_id);
-    if (!fromNode || !toNode || !fromCenter || !toCenter) {
+    const route = routeById.get(row.connector.id);
+    if (!route) {
       continue;
     }
-    const from = rectBorderPoint(
-      {
-        ...fromNode,
-        node: {
-          ...fromNode.node,
-          x: fromNode.node.x - originX,
-          y: fromNode.node.y - originY + 28,
-        },
-      },
-      toCenter.x,
-      toCenter.y,
-    );
-    const to = rectBorderPoint(
-      {
-        ...toNode,
-        node: {
-          ...toNode.node,
-          x: toNode.node.x - originX,
-          y: toNode.node.y - originY + 28,
-        },
-      },
-      fromCenter.x,
-      fromCenter.y,
-    );
     const stroke =
       row.connector.style === "contradicts"
         ? PALETTE.danger
@@ -86,27 +58,22 @@ export function renderBoardSvg(draft: BoardDraft): string {
     const dash = row.connector.style === "dashed" || row.connector.style === "contradicts"
       ? ' stroke-dasharray="6 4"'
       : "";
+    const shifted = route.points.map((point) => ({
+      x: point.x - originX,
+      y: point.y - originY + 28,
+    }));
     lines.push(
-      `  <line x1="${formatCoord(from.x)}" y1="${formatCoord(from.y)}" x2="${formatCoord(to.x)}" y2="${formatCoord(to.y)}" stroke="${stroke}" stroke-width="1.5"${dash}/>`,
+      `  <polyline points="${polylinePath(shifted)}" fill="none" stroke="${stroke}" stroke-width="1.5"${dash}/>`,
     );
-    if (row.connector.label.length > 0) {
-      const shiftedNodes = nodes.map((node) => ({
-        ...node,
-        node: {
-          ...node.node,
-          x: node.node.x - originX,
-          y: node.node.y - originY + 28,
-        },
-      }));
-      const shiftedFrom = shiftedNodes.find((node) => node.node.id === fromNode.node.id);
-      const shiftedTo = shiftedNodes.find((node) => node.node.id === toNode.node.id);
-      const labelPoint =
-        shiftedFrom && shiftedTo ? edgeLabelPoint(shiftedFrom, shiftedTo, shiftedNodes) : null;
-      if (labelPoint) {
-        lines.push(
-          `  <text x="${formatCoord(labelPoint.x)}" y="${formatCoord(labelPoint.y)}" font-family="sans-serif" font-size="11" fill="${PALETTE.textMuted}" text-anchor="middle">${escapeXml(row.connector.label)}</text>`,
-        );
-      }
+    if (route.label) {
+      const labelX = route.label.x - originX;
+      const labelY = route.label.y - originY + 28;
+      lines.push(
+        `  <rect x="${formatCoord(labelX - route.label.width / 2)}" y="${formatCoord(labelY - route.label.height / 2)}" width="${formatCoord(route.label.width)}" height="${formatCoord(route.label.height)}" rx="2" fill="${PALETTE.bgChrome}"/>`,
+      );
+      lines.push(
+        `  <text x="${formatCoord(labelX)}" y="${formatCoord(labelY)}" font-family="sans-serif" font-size="11" fill="${PALETTE.textMuted}" text-anchor="middle">${escapeXml(route.label.text)}</text>`,
+      );
     }
   }
 

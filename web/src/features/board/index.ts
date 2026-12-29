@@ -9,3 +9,4 @@ export {
   updateStickyNote,
 } from "./boardState";
 export { escapeXml, renderBoardSvg } from "./boardExport";
+export { routeBoardEdges } from "./boardRouter";
