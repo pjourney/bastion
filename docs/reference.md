@@ -16,6 +16,7 @@ Detailed notes for install paths, the CLI, the workbench catalog, and compatibil
 - [Security and provenance](#security-and-provenance)
 - [Architecture](#architecture)
 - [CLI reference](#cli-reference)
+- [MCP server](#mcp-server)
 - [Doctor](#doctor)
 - [Development](#development)
 
@@ -73,7 +74,7 @@ bastion --data-dir /tmp/bastion-demo --config /tmp/bastion-demo/config.toml impo
 bastion --data-dir /tmp/bastion-demo --config /tmp/bastion-demo/config.toml ui --case "Example Corp" --no-open
 ```
 
-`bastion ui` launches the embedded workbench on loopback (`127.0.0.1:8787` by default) and can select a case with `--case`. `bastion serve` binds `127.0.0.1:8743` by default and serves the same localhost API and SPA. `bastion` with no subcommand opens the terminal workbench. `bastion open "Example Corp"` opens that case in the terminal.
+`bastion ui` launches the embedded workbench on loopback (`127.0.0.1:8787` by default) and can select a case with `--case`. `bastion serve` binds `127.0.0.1:8743` by default and serves the same localhost API and SPA. `bastion mcp serve` speaks MCP on stdio, or Streamable HTTP with `--http`. `bastion` with no subcommand opens the terminal workbench. `bastion open "Example Corp"` opens that case in the terminal.
 
 [`examples/demo-case/`](../examples/demo-case/) is a documentation-range fixture (`example.com`, `192.0.2.0/24`, including `192.0.2.1`). It already contains a cited graph, a resolved hostname, playbook output, and findings that cite sources. Import does not use the network.
 
@@ -163,7 +164,7 @@ The UI thread does not block on I/O. Collectors return a batch; `storage::apply`
 
 One process serves the CLI, the terminal workbench, the localhost HTTP API, and the embedded React/TypeScript workbench. Cases export as Format 5 investigation archives.
 
-Further reading: [ARCHITECTURE.md](ARCHITECTURE.md), [schema.md](schema.md), [ontology.md](ontology.md), [api.md](api.md).
+Further reading: [ARCHITECTURE.md](ARCHITECTURE.md), [schema.md](schema.md), [ontology.md](ontology.md), [api.md](api.md), [mcp.md](mcp.md).
 
 ## CLI reference
 
@@ -173,6 +174,7 @@ Global flags: `--config`, `--data-dir`, `--debug`, `--plain`, `--json`, `--yes`.
 bastion                                      # terminal workbench
 bastion ui [--case NAME] [--no-open]         # embedded web workbench
 bastion serve [--bind ADDR] [--token TOKEN]  # localhost ontology API
+bastion mcp serve [--http ADDR] [--token TOKEN]  # MCP server (stdio by default)
 bastion new "Example Corp" -d "Public site"
 bastion collect domain example.com --investigation "Example Corp"
 bastion ingest ./bundle.json --format stix --investigation "Example Corp"
@@ -198,6 +200,10 @@ bastion doctor
 ```
 
 `bastion --plain` (also `BASTION_PLAIN` / `OS_INT_PLAIN`) forces ASCII glyphs, no colour, and motion off. Day-to-day command detail lives in [guide.md](guide.md).
+
+## MCP server
+
+`bastion mcp serve` lets Claude Desktop, Cursor, and other MCP clients query investigations. Default transport is stdio. `--http ADDR` serves Streamable HTTP on `/mcp` with the same loopback, token, and Host/Origin rules as `bastion serve`. `[mcp].max_marking` defaults to `tlp:green`. Proposal tools only enqueue pending AI review items. Setup snippets: [mcp.md](mcp.md).
 
 ## Doctor
 

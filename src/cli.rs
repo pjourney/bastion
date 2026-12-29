@@ -496,6 +496,11 @@ pub enum Command {
         #[command(subcommand)]
         command: ResolveCommand,
     },
+    /// Serve the Model Context Protocol so agents can query investigations.
+    Mcp {
+        #[command(subcommand)]
+        command: McpCommand,
+    },
     /// Serve the localhost ontology HTTP API (read + Action propose).
     Serve {
         /// Bind address. Defaults to `[api].bind` then `127.0.0.1:8743`.
@@ -559,6 +564,22 @@ pub enum Command {
     },
     /// List tools. Active tools are refused, with no enable option.
     Tools,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum McpCommand {
+    /// Speak MCP on stdio (default) or Streamable HTTP (`--http`).
+    Serve {
+        /// Bind Streamable HTTP instead of stdio, for example `127.0.0.1:8744`.
+        #[arg(long)]
+        http: Option<String>,
+        /// Bearer token. Defaults to `[api].token`, then `BASTION_API_TOKEN`, then `OS_INT_API_TOKEN`, then an ephemeral token.
+        #[arg(long)]
+        token: Option<String>,
+        /// Allow binding HTTP to a non-loopback address. Refused by default.
+        #[arg(long)]
+        allow_non_loopback: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -2065,6 +2086,7 @@ pub async fn run_with(mut cli: Cli) -> Result<()> {
         ),
         Some(Command::Entity { ref command }) => entity_command(&cli, command),
         Some(Command::Resolve { ref command }) => resolve_command(&cli, command),
+        Some(Command::Mcp { ref command }) => mcp_command(&cli, command).await,
         Some(Command::Serve {
             ref bind,
             ref token,
@@ -8168,6 +8190,28 @@ fn resolve_command(cli: &Cli, command: &ResolveCommand) -> Result<()> {
     }
 }
 
+async fn mcp_command(cli: &Cli, command: &McpCommand) -> Result<()> {
+    match command {
+        McpCommand::Serve {
+            http,
+            token,
+            allow_non_loopback,
+        } => {
+            let runtime = Runtime::load(cli)?;
+            let token = resolve_api_token(token.as_deref());
+            let mut options = crate::mcp::server::McpServeOptions::from_config(
+                &runtime.config.api,
+                &runtime.config.mcp,
+                http.as_deref(),
+                token.as_deref(),
+            )
+            .map_err(user_err)?;
+            options.allow_non_loopback = *allow_non_loopback;
+            crate::mcp::server::serve(runtime.store, options).await
+        }
+    }
+}
+
 async fn serve_command(
     cli: &Cli,
     bind: Option<&str>,
@@ -8888,6 +8932,22 @@ mod tests {
                 allow_non_loopback, ..
             }) => assert!(!allow_non_loopback),
             other => panic!("expected serve {other:?}"),
+        }
+        let mcp = Cli::try_parse_from(["bastion", "mcp", "serve", "--http", "127.0.0.1:8744"])
+            .expect("mcp serve");
+        match mcp.command {
+            Some(Command::Mcp {
+                command:
+                    McpCommand::Serve {
+                        http,
+                        allow_non_loopback,
+                        ..
+                    },
+            }) => {
+                assert_eq!(http.as_deref(), Some("127.0.0.1:8744"));
+                assert!(!allow_non_loopback);
+            }
+            other => panic!("expected mcp serve {other:?}"),
         }
         let ui = Cli::try_parse_from([
             "os-int",

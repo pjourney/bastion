@@ -73,6 +73,8 @@ pub struct Config {
     pub identity: IdentityConfig,
     /// Localhost ontology HTTP API (`os-int serve`).
     pub api: ApiConfig,
+    /// MCP server ceiling and related limits (`bastion mcp serve`).
+    pub mcp: McpConfig,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -209,6 +211,25 @@ impl Default for ApiConfig {
 }
 
 pub const DEFAULT_API_BIND: &str = "127.0.0.1:8743";
+
+/// Default MCP marking ceiling. Conservative: MCP clients may forward tool
+/// results to a remote model, so AMBER and RED stay withheld unless raised.
+pub const DEFAULT_MCP_MAX_MARKING: &str = "tlp:green";
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct McpConfig {
+    /// Highest TLP the MCP server will release. Callers may request a lower ceiling.
+    pub max_marking: String,
+}
+
+impl Default for McpConfig {
+    fn default() -> Self {
+        Self {
+            max_marking: DEFAULT_MCP_MAX_MARKING.into(),
+        }
+    }
+}
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -510,6 +531,11 @@ max_ingest_bytes = 20971520
 # [api]
 # bind = "127.0.0.1:8743"
 # token = ""
+
+# MCP server (`bastion mcp serve`). Default ceiling is TLP:GREEN so AMBER/RED
+# records stay withheld unless you raise this. Callers cannot widen past it.
+# [mcp]
+# max_marking = "tlp:green"
 "#;
 
 /// The result of loading configuration.
@@ -604,6 +630,12 @@ impl Config {
     /// Non-fatal problems worth showing to the user.
     pub fn warnings(&self) -> Vec<String> {
         let mut warnings = Vec::new();
+        if crate::model::Marking::parse(&self.mcp.max_marking).is_err() {
+            warnings.push(format!(
+                "unknown mcp.max_marking {:?}; using {DEFAULT_MCP_MAX_MARKING}",
+                self.mcp.max_marking
+            ));
+        }
         if !matches!(
             self.ui.theme.as_str(),
             "auto"

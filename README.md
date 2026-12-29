@@ -102,6 +102,7 @@ The demo case uses documentation addresses such as `example.com`. Import does no
 | [Reference](docs/reference.md) | Paths, environment, CLI, architecture, and compatibility notes |
 | [Architecture](docs/ARCHITECTURE.md) | Layers, data flow, and recorded decisions |
 | [API](docs/api.md) | Localhost HTTP API |
+| [MCP](docs/mcp.md) | MCP server for Claude Desktop, Cursor, and other agents |
 | [Ontology](docs/ontology.md) | Types, properties, and link verbs |
 
 ## Contributing

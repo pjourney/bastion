@@ -9,7 +9,7 @@ mod parse;
 mod profile;
 mod runner;
 
-pub use context::{AgentContext, ContextFocus, serialize_context};
+pub use context::{AgentContext, ContextFocus, fence, random_nonce, serialize_context};
 pub use parse::{ParsedAgentOutput, parse_actions, parse_claude_event, parse_codex_event};
 pub use profile::{AgentAdapter, AgentInput, AgentProfile, AgentWorkingDirectory, resolve_profile};
 pub use runner::{AgentOutcome, AgentRequest, run_agent};

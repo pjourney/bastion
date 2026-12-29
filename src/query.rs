@@ -944,6 +944,19 @@ fn apply_proposal_actions(
                 target.as_deref(),
             ))?;
         }
+        AgentAction::CreateEntity {
+            kind,
+            canonical_value,
+            label,
+        } => {
+            apply_create_entity(
+                store,
+                investigation_id,
+                kind,
+                canonical_value,
+                label.as_deref(),
+            )?;
+        }
         AgentAction::LinkEntity {
             from,
             to,
@@ -1027,6 +1040,45 @@ fn apply_proposal_actions(
                 proposal.action.name()
             );
         }
+    }
+    Ok(())
+}
+
+/// Accepting CREATE_ENTITY writes agent provenance. An existing `(kind, value)` row is left
+/// unchanged so collected facts are never relabelled and identities are never merged.
+pub fn apply_accepted_create_entity(
+    store: &mut Store,
+    investigation_id: Uuid,
+    kind: &str,
+    canonical_value: &str,
+    label: Option<&str>,
+) -> Result<()> {
+    apply_create_entity(store, investigation_id, kind, canonical_value, label)
+}
+
+fn apply_create_entity(
+    store: &mut Store,
+    investigation_id: Uuid,
+    kind: &str,
+    canonical_value: &str,
+    label: Option<&str>,
+) -> Result<()> {
+    let kind = EntityKind::parse(kind);
+    let value = kind.normalize_value(canonical_value);
+    if value.trim().is_empty() {
+        bail!("CREATE_ENTITY needs a canonical value");
+    }
+    let data = store.load_investigation(investigation_id)?;
+    if data
+        .entities
+        .iter()
+        .any(|entity| entity.kind == kind && entity.value == value)
+    {
+        return Ok(());
+    }
+    let entity_id = store.add_entity(investigation_id, kind, &value, Provenance::Agent, None)?;
+    if let Some(label) = label.map(str::trim).filter(|value| !value.is_empty()) {
+        store.update_entity(entity_id, label, "")?;
     }
     Ok(())
 }
