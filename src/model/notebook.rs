@@ -443,11 +443,11 @@ fn notebook_filename(case_name: &str, format: NotebookFormat, ceiling: Option<Ma
     let slug = sanitize_filename_slug(case_name);
     match ceiling {
         Some(marking) => format!(
-            "os-int-notebook-{slug}-{}.{}",
+            "bastion-notebook-{slug}-{}.{}",
             marking.as_str().replace([':', '+'], "-"),
             format.filename_extension()
         ),
-        None => format!("os-int-notebook-{slug}.{}", format.filename_extension()),
+        None => format!("bastion-notebook-{slug}.{}", format.filename_extension()),
     }
 }
 

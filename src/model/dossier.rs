@@ -892,7 +892,7 @@ pub fn dossier_filename(
         .map(|marking| marking.as_str().replace([':', '+'], "-"))
         .unwrap_or_else(|| "full".into());
     format!(
-        "os-int-briefing-{case_slug}-{ceiling_slug}.{}",
+        "bastion-briefing-{case_slug}-{ceiling_slug}.{}",
         format.filename_extension()
     )
 }

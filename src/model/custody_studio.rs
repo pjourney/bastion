@@ -272,7 +272,7 @@ pub fn case_exceeds_release_ceiling(data: &InvestigationData, ceiling: Marking) 
 pub fn release_filename(case_name: &str, ceiling: Marking, format: CustodyReleaseFormat) -> String {
     let case_slug = sanitize_filename_slug(case_name);
     format!(
-        "os-int-release-{case_slug}-{}.{ext}",
+        "bastion-release-{case_slug}-{}.{ext}",
         ceiling.as_str().replace([':', '+'], "-"),
         ext = format.filename_extension()
     )
@@ -599,7 +599,7 @@ mod tests {
             Marking::TlpGreen,
             CustodyReleaseFormat::Html,
         );
-        assert!(name.starts_with("os-int-release-custody-case-"));
+        assert!(name.starts_with("bastion-release-custody-case-"));
         assert!(name.ends_with(".html"));
         assert!(!name.contains('!'));
     }

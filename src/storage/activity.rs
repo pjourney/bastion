@@ -12,7 +12,7 @@ const JOB_COLUMNS: &str = "id, investigation_id, seq, kind, label, description, 
      started_at, finished_at, progress, log, stderr, result, error, page_id";
 const RUN_COLUMNS: &str = "id, investigation_id, seq, thread_id, page_id, agent_name, program, args, question, response, \
      status, error, focus, context_artifact_id, job_id, model, cost_usd, created_at, finished_at";
-const INTERRUPTED_MESSAGE: &str = "interrupted: os-int exited while this job was running";
+const INTERRUPTED_MESSAGE: &str = "interrupted: bastion exited while this job was running";
 
 fn next_job_seq(connection: &Connection, investigation_id: Option<Uuid>) -> rusqlite::Result<i64> {
     connection.query_row(
@@ -441,7 +441,7 @@ impl Store {
             thread_id: Uuid::new_v4(),
             page_id: None,
             agent_name: origin.to_string(),
-            program: "os-int".into(),
+            program: "bastion".into(),
             args: Vec::new(),
             question: format!("pending Actions from {origin}"),
             response: String::new(),

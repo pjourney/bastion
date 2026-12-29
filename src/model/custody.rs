@@ -22,7 +22,7 @@ pub const SCHEMA_VERSION: u32 = 1;
 /// Signing algorithm identifier embedded in every attestation.
 pub const ALGORITHM: &str = "ed25519-sha256";
 /// Domain separation prefix hashed/signed with the canonical payload.
-pub const DOMAIN_PREFIX: &[u8] = b"os-int-release-attestation-v1\n";
+pub const DOMAIN_PREFIX: &[u8] = b"bastion-release-attestation-v1\n";
 /// Default attestation filename when signing a directory.
 pub const DEFAULT_ATTESTATION_NAME: &str = "release-attestation.json";
 /// Prefix for [`key_fingerprint`].
@@ -70,7 +70,7 @@ pub struct ReleaseAttestation {
     pub signature_hex: String,
 }
 
-/// Private signing key material written by `os-int release keygen`.
+/// Private signing key material written by `bastion release keygen`.
 ///
 /// Never print `secret_key_hex` to stdout, stderr, audit details, or error messages.
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -551,8 +551,17 @@ pub fn verify_signed_payload(
 ) -> Result<(), CustodyError> {
     let signature = decode_signature_hex(signature_hex)?;
     let verifying_key = verifying_key_from_hex(public_key_hex)?;
-    verifying_key
+    if verifying_key
         .verify(&domain_separated_message(payload), &signature)
+        .is_ok()
+    {
+        return Ok(());
+    }
+    verifying_key
+        .verify(
+            &domain_separated_message_with(payload, crate::compat::legacy::RELEASE_DOMAIN_PREFIX),
+            &signature,
+        )
         .map_err(|_| CustodyError::Crypto("ed25519 signature verification failed".into()))
 }
 
@@ -730,8 +739,12 @@ fn sort_json_value(value: serde_json::Value) -> serde_json::Value {
 }
 
 fn domain_separated_message(canonical: &[u8]) -> Vec<u8> {
-    let mut message = Vec::with_capacity(DOMAIN_PREFIX.len() + canonical.len());
-    message.extend_from_slice(DOMAIN_PREFIX);
+    domain_separated_message_with(canonical, DOMAIN_PREFIX)
+}
+
+fn domain_separated_message_with(canonical: &[u8], prefix: &[u8]) -> Vec<u8> {
+    let mut message = Vec::with_capacity(prefix.len() + canonical.len());
+    message.extend_from_slice(prefix);
     message.extend_from_slice(canonical);
     message
 }

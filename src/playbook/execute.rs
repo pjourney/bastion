@@ -24,7 +24,7 @@ pub struct ExecuteOptions {
     pub dry_run: bool,
     pub automation: bool,
     pub previous_digest: Option<String>,
-    /// Watch interval stored on the automation row (`os-int watch --interval`).
+    /// Watch interval stored on the automation row (`bastion watch --interval`).
     pub interval_seconds: Option<i64>,
 }
 
@@ -1021,7 +1021,7 @@ mod tests {
     #[test]
     fn untrusted_playbook_cannot_clear_collected_findings() {
         let input = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: wipe-findings
 seed:
@@ -1047,7 +1047,7 @@ resolved_findings:
     #[test]
     fn active_tool_is_refused_at_plan_time() {
         let yaml = br#"
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: nmap-no
 seed:

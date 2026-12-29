@@ -3,13 +3,13 @@
 use std::path::Path;
 use std::process::Command;
 
-use os_int::demo::{demo_case_data, demo_case_manifest, demo_domain_id};
-use os_int::exchange::{self, FORMAT_VERSION};
-use os_int::ingest::parse_batch_json;
-use os_int::model::{Provenance, SearchAroundQuery, TimelineKind, Workspace, search_around};
-use os_int::paths::AppPaths;
-use os_int::playbook::parse_playbook_yaml;
-use os_int::storage::{ApplyContext, Store};
+use bastion::demo::{demo_case_data, demo_case_manifest, demo_domain_id};
+use bastion::exchange::{self, FORMAT_VERSION};
+use bastion::ingest::parse_batch_json;
+use bastion::model::{Provenance, SearchAroundQuery, TimelineKind, Workspace, search_around};
+use bastion::paths::AppPaths;
+use bastion::playbook::parse_playbook_yaml;
+use bastion::storage::{ApplyContext, Store};
 
 fn demo_archive_path() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/demo-case/investigation.osint.json")
@@ -20,7 +20,7 @@ fn checked_in_demo_archive_matches_builder() {
     let text = std::fs::read_to_string(demo_archive_path()).expect("demo archive");
     let file: exchange::ArchiveManifest = serde_json::from_str(&text).expect("parse archive");
     let built = demo_case_manifest();
-    assert_eq!(file.format, "os-int-investigation");
+    assert_eq!(file.format, "bastion-investigation");
     assert_eq!(file.format_version, FORMAT_VERSION);
     assert_eq!(file.data, built.data);
 }
@@ -72,7 +72,7 @@ fn import_demo_case_shows_graph_search_around_and_cited_findings() {
         "Search Around should show connected infra, got {}",
         around.uncapped_node_count
     );
-    let view = os_int::model::ObjectView::for_entity(&workspace, domain);
+    let view = bastion::model::ObjectView::for_entity(&workspace, domain);
     assert!(
         view.groups
             .iter()
@@ -188,7 +188,7 @@ fn install_and_release_docs_cover_one_liners() {
     );
     assert!(
         release.contains(r#"Compress-Archive -Path "dist/$name""#),
-        "Windows zip must nest os-int-<target>/os-int.exe"
+        "Windows zip must nest bastion-<target>/bastion.exe"
     );
     assert!(!release.contains(r#"Compress-Archive -Path "dist/$name/*""#));
     assert!(release.contains("needs: build"));
@@ -233,7 +233,9 @@ fn install_and_release_docs_cover_one_liners() {
     assert!(readme.contains("cargo install --git https://github.com/pjourney/bastion"));
     assert!(readme.contains("docs/reference.md"));
     assert!(readme.contains("docs/images/hero.png"));
-    assert!(!readme.to_ascii_lowercase().contains("os-int"));
+    assert!(readme.contains("Bastion"));
+    let retired = ["os", "-", "int"].concat();
+    assert!(!readme.to_ascii_lowercase().contains(&retired));
     assert!(!readme.contains("/main/scripts/install.sh"));
     assert!(!readme.contains("93.184.216.34"));
     let reference = std::fs::read_to_string(root.join("docs/reference.md")).expect("reference.md");
@@ -258,7 +260,7 @@ fn interpolate_binstall_pkg_url(template: &str, target: &str) -> String {
     template
         .replace("{ repo }", "https://github.com/pjourney/bastion")
         .replace("{ version }", "0.2.1")
-        .replace("{ name }", "os-int")
+        .replace("{ name }", "bastion")
         .replace("{ target }", target)
         .replace("{ archive-suffix }", ".tgz")
 }
@@ -306,6 +308,7 @@ fn assert_actions_pinned(workflow: &str) {
 fn repository_omits_retired_brand_strings() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let needles = retired_brand_needles();
+    let allow = compat_allowlist(root);
     let mut stack = vec![root.to_path_buf()];
     while let Some(directory) = stack.pop() {
         for entry in std::fs::read_dir(&directory).expect("read directory") {
@@ -315,10 +318,21 @@ fn repository_omits_retired_brand_strings() {
                 .and_then(|value| value.to_str())
                 .unwrap_or_default();
             if path.is_dir() {
-                if matches!(name, ".git" | "target" | "node_modules" | "dist") {
+                if matches!(
+                    name,
+                    ".git"
+                        | "target"
+                        | "node_modules"
+                        | "dist"
+                        | "playwright-report"
+                        | "test-results"
+                ) {
                     continue;
                 }
                 stack.push(path);
+                continue;
+            }
+            if allow.contains(&path) {
                 continue;
             }
             assert!(
@@ -338,17 +352,25 @@ fn repository_omits_retired_brand_strings() {
     }
 }
 
-fn retired_brand_needles() -> [String; 5] {
+fn compat_allowlist(root: &Path) -> [std::path::PathBuf; 1] {
+    [root.join("src/compat/legacy.rs")]
+}
+
+fn retired_brand_needles() -> [String; 9] {
     [
         ["pal", "antir"].concat(),
         ["goth", "am"].concat(),
         ["osint", "-", "rat"].concat(),
         ["os", "-", "int", "-", "rat"].concat(),
         ["osint", "_", "rat"].concat(),
+        ["os", "-", "int"].concat(),
+        ["os", "_", "int"].concat(),
+        ["x", "-", "osint"].concat(),
+        ["x", "_", "osint"].concat(),
     ]
 }
 
-fn contains_retired_brand(haystack: &str, needles: &[String; 5]) -> bool {
+fn contains_retired_brand(haystack: &str, needles: &[String; 9]) -> bool {
     let lowered = haystack.to_ascii_lowercase();
     needles.iter().any(|needle| lowered.contains(needle))
 }

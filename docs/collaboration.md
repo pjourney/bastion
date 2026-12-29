@@ -1,21 +1,21 @@
 # Collaboration, markings, and audit
 
-os-int is local-first. A single analyst on one machine is the default. Phase 7 adds **markings**, an **append-only audit log**, and an optional **shared data directory** with `owner` / `analyst` / `reader` roles. There is no cloud service and no requirement to be online.
+bastion is local-first. A single analyst on one machine is the default. Phase 7 adds **markings**, an **append-only audit log**, and an optional **shared data directory** with `owner` / `analyst` / `reader` roles. There is no cloud service and no requirement to be online.
 
-Threat model: the trust boundary is the people who can read the data directory (or an exported archive). os-int does not encrypt the SQLite file, does not authenticate over a network, and does not stop someone with filesystem access from copying the case. Roles are a coordination aid for a small cell sharing a disk or mount, not a DRM system.
+Threat model: the trust boundary is the people who can read the data directory (or an exported archive). bastion does not encrypt the SQLite file, does not authenticate over a network, and does not stop someone with filesystem access from copying the case. Roles are a coordination aid for a small cell sharing a disk or mount, not a DRM system.
 
 ## Markings
 
-Each investigation has a Traffic Light Protocol marking: `unmarked`, `TLP:CLEAR`, `TLP:GREEN`, `TLP:AMBER`, `TLP:AMBER+STRICT`, or `TLP:RED`. It is shown on Case, in the title bar, in `os-int list`, and on `investigation` inside `investigation.osint.json`.
+Each investigation has a Traffic Light Protocol marking: `unmarked`, `TLP:CLEAR`, `TLP:GREEN`, `TLP:AMBER`, `TLP:AMBER+STRICT`, or `TLP:RED`. It is shown on Case, in the title bar, in `bastion list`, and on `investigation` inside `investigation.osint.json`.
 
-Objects may carry an optional marking in `entities.fields.marking` (`os-int marking set … --entity E-1`). Missing means unmarked. Palette **Set marking** changes the investigation label only; object markings are CLI-only on purpose.
+Objects may carry an optional marking in `entities.fields.marking` (`bastion marking set … --entity E-1`). Missing means unmarked. Palette **Set marking** changes the investigation label only; object markings are CLI-only on purpose.
 
 Only the **owner** can change the investigation marking. Analysts may set object markings.
 
 ```bash
-os-int marking get "Example Corp"
-os-int marking set "Example Corp" TLP:AMBER
-os-int marking set "Example Corp" TLP:GREEN --entity E-4
+bastion marking get "Example Corp"
+bastion marking set "Example Corp" TLP:AMBER
+bastion marking set "Example Corp" TLP:GREEN --entity E-4
 ```
 
 The palette command **Set marking** cycles the same labels.
@@ -27,18 +27,18 @@ The palette command **Set marking** cycles the same labels.
 | Kind | When |
 | --- | --- |
 | `entities_merged` / `entities_unresolved` | Manual or accepted merge / split |
-| `resolution_rejected` | Analyst not-same decision (`os-int resolve reject`) |
+| `resolution_rejected` | Analyst not-same decision (`bastion resolve reject`) |
 | `action_accepted` | An analyst accepts an Action proposal |
 | `playbook_run` | A playbook apply (not dry-run) |
 | `export` | Recorded after a successful archive write (writers only; readers may still export the existing slice) |
 | `marking_changed` | Investigation or object marking |
 | `member_added` / `member_role_changed` / `member_removed` | Team changes |
 
-Each row stores `actor` (`[identity] user_id`) and `machine` (`[identity] machine_name`). Export includes `data.audit`. The Audit screen and `os-int audit` list it. This log is **not** the investigative Timeline.
+Each row stores `actor` (`[identity] user_id`) and `machine` (`[identity] machine_name`). Export includes `data.audit`. The Audit screen and `bastion audit` list it. This log is **not** the investigative Timeline.
 
 ```bash
-os-int audit "Example Corp"
-os-int audit "Example Corp" --kind export
+bastion audit "Example Corp"
+bastion audit "Example Corp" --kind export
 ```
 
 ## Identity
@@ -53,9 +53,9 @@ Empty values fall back to `$USER` / `$USERNAME` and the hostname (`local` / `unk
 
 ## Shared data directory
 
-Point two workbenches at the same `--data-dir` (or `storage.data_dir` / `OS_INT_DATA_DIR`). SQLite WAL plus a 5 second busy timeout serializes writers. **Conflict policy: last-write-wins with audit** (`model::CONFLICT_POLICY`). Concurrent updates to different rows both land. Concurrent updates to the same row: the later commit wins; both attempts that succeeded are visible in the audit log if they were audited operations.
+Point two workbenches at the same `--data-dir` (or `storage.data_dir` / `BASTION_DATA_DIR`). SQLite WAL plus a 5 second busy timeout serializes writers. **Conflict policy: last-write-wins with audit** (`model::CONFLICT_POLICY`). Concurrent updates to different rows both land. Concurrent updates to the same row: the later commit wins; both attempts that succeeded are visible in the audit log if they were audited operations.
 
-There is no sync server. Copying `os-int.sqlite3` plus `investigations/` is the same as sharing the directory. **Export as handoff** is the offline path: `os-int export` writes markings and the audit slice; `os-int import` loads them. Format version **4**.
+There is no sync server. Copying `bastion.sqlite3` plus `investigations/` is the same as sharing the directory. **Export as handoff** is the offline path: `bastion export` writes markings and the audit slice; `bastion import` loads them. Format version **6**.
 
 ### Roles
 
@@ -65,13 +65,13 @@ There is no sync server. Copying `os-int.sqlite3` plus `investigations/` is the 
 | `analyst` | yes | yes | no |
 | `reader` | yes | no | no |
 
-An investigation with **no members** treats every local identity as owner (single-user path). The first `os-int team add` seeds the current identity as owner, then adds the new member.
+An investigation with **no members** treats every local identity as owner (single-user path). The first `bastion team add` seeds the current identity as owner, then adds the new member.
 
 ```bash
-os-int team list "Example Corp"
-os-int team add "Example Corp" bob --role analyst
-os-int team set-role "Example Corp" bob --role reader
-os-int team remove "Example Corp" bob
+bastion team list "Example Corp"
+bastion team add "Example Corp" bob --role analyst
+bastion team set-role "Example Corp" bob --role reader
+bastion team remove "Example Corp" bob
 ```
 
 Unlisted users on a case that already has members are **readers**. Importing a case that already lists members always makes the current identity an **owner** of that copy (insert or promote), so a reader who exports and imports into another data directory can work the copy.

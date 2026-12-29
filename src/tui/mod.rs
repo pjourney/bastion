@@ -20,7 +20,7 @@ pub use motion::{Animator, MotionMode, TICK, TICK_MS, TimerNeed};
 pub use preview::render_preview;
 pub use table::relative_time_from;
 pub use theme::{
-    ColorDepth, ColorMode, TerminalEnv, Theme, ThemeName, env_os_int_plain, is_os_int_plain,
+    ColorDepth, ColorMode, TerminalEnv, Theme, ThemeName, env_bastion_plain, is_bastion_plain,
 };
 
 use std::time::Duration;
@@ -1903,7 +1903,7 @@ mod tests {
                             screen.contains("Welcome")
                                 || screen.contains("New investigation")
                                 || screen.contains("Bastion")
-                                || screen.contains("os-int"),
+                                || screen.contains("bastion"),
                             "{theme} {color} {motion} {width}x{height} missing Welcome\n{screen}"
                         );
                     }

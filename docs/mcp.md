@@ -24,8 +24,8 @@ bastion --data-dir /tmp/bastion-demo mcp serve --http 127.0.0.1:8744
 HTTP follows the same rules as `bastion serve`:
 
 - The bind address must be loopback unless you pass `--allow-non-loopback`.
-- Every request needs `Authorization: Bearer <token>` (or `X-Osint-Token`).
-- The token is `--token`, then `[api].token`, then `BASTION_API_TOKEN`, then `OS_INT_API_TOKEN`. If all are empty, Bastion mints an ephemeral token and prints it once on stderr.
+- Every request needs `Authorization: Bearer <token>` (or `X-Bastion-Token`).
+- The token is `--token`, then `[api].token`, then `BASTION_API_TOKEN`. If all are empty, Bastion mints an ephemeral token and prints it once on stderr.
 - `Host` and `Origin` must name a loopback host unless `--allow-non-loopback` is set. That blocks DNS-rebinding against a local listener.
 
 The MCP endpoint is `POST /mcp`.

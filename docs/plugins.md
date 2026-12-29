@@ -1,13 +1,13 @@
 # Plugin marketplace (open platform)
 
-os-int treats collectors as plugins. The “marketplace” is this repository plus pull requests: there is no separate store, account, or paid listing. You publish an **external collector** (Evidence Batch sidecar) or a **YAML playbook**. Built-in collectors stay in Rust and stay passive.
+bastion treats collectors as plugins. The “marketplace” is this repository plus pull requests: there is no separate store, account, or paid listing. You publish an **external collector** (Evidence Batch sidecar) or a **YAML playbook**. Built-in collectors stay in Rust and stay passive.
 
 ## What you can publish
 
 | Plugin | Contract | In-tree starting point |
 | --- | --- | --- |
 | External collector | Sidecar prints [Evidence Batch](ontology-exchange.md#evidence-batch-collector--future-connector-payload) JSON on stdout | [`examples/community/template-collector/`](../examples/community/template-collector/) and [`examples/connectors/hello-batch/`](../examples/connectors/hello-batch/) |
-| Playbook | `format: os-int-playbook`, `format_version: 1` | [`examples/community/template-playbook.yaml`](../examples/community/template-playbook.yaml) and [`playbooks/`](../playbooks/) |
+| Playbook | `format: bastion-playbook`, `format_version: 1` | [`examples/community/template-playbook.yaml`](../examples/community/template-playbook.yaml) and [`playbooks/`](../playbooks/) |
 
 Protocol, caps, and `[[collectors.external]]`: [connectors.md](connectors.md). Playbook schema: [playbooks.md](playbooks.md).
 
@@ -31,13 +31,13 @@ Title the pull request `community-plugin: <id> — <one-line description>` and c
 4. Add a test that runs the program (or a checked-in stdout fixture) and applies the batch.
 5. Open the pull request. Maintainers review the bar above; they do not run active probes to “try it”.
 
-`os-int collect … --collector <id>` against a **release binary** is the compatibility target. The sidecar contract is the Evidence Batch envelope (`format_version` 1), not a Rust trait in your process.
+`bastion collect … --collector <id>` against a **release binary** is the compatibility target. The sidecar contract is the Evidence Batch envelope (`format_version` 1), not a Rust trait in your process.
 
 ## How to publish a playbook
 
 1. Copy `examples/community/template-playbook.yaml`.
 2. Use a unique `id` (snake-case). Nested playbooks, `resolved_findings`, and provenance overrides are refused by the parser.
-3. Bundled playbooks live under `playbooks/` and are listed by `os-int playbook`. Community experiments can stay under `examples/community/` until they are reviewed into the bundle.
+3. Bundled playbooks live under `playbooks/` and are listed by `bastion playbook`. Community experiments can stay under `examples/community/` until they are reviewed into the bundle.
 4. Finding templates and `propose_resolve` stay pending. Automations may only propose.
 
 ## What will be declined

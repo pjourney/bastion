@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use os_int::paths::AppPaths;
-use os_int::storage::Store;
+use bastion::paths::AppPaths;
+use bastion::storage::Store;
 
 fn bin() -> Command {
     Command::new(env!("CARGO_BIN_EXE_bastion"))
@@ -57,7 +57,7 @@ fn seed_pending_review(config: &Path, data: &Path) {
     paths.ensure_dirs().expect("dirs");
     let mut store = Store::open(&paths.database()).expect("store");
     let investigation = store.create_investigation("Case", "").expect("case");
-    let mut run = os_int::model::AgentRun {
+    let mut run = bastion::model::AgentRun {
         id: "11111111-1111-4111-8111-111111111111"
             .parse()
             .expect("run id"),
@@ -72,15 +72,15 @@ fn seed_pending_review(config: &Path, data: &Path) {
         args: Vec::new(),
         question: "Propose a finding".into(),
         response: String::new(),
-        status: os_int::model::JobStatus::Succeeded,
+        status: bastion::model::JobStatus::Succeeded,
         error: None,
         focus: None,
         context_artifact_id: None,
         job_id: None,
         model: None,
         cost_usd: None,
-        created_at: os_int::model::now(),
-        finished_at: Some(os_int::model::now()),
+        created_at: bastion::model::now(),
+        finished_at: Some(bastion::model::now()),
     };
     store.insert_agent_run(&mut run).expect("run");
     store
@@ -88,13 +88,13 @@ fn seed_pending_review(config: &Path, data: &Path) {
             investigation.id,
             run.id,
             vec![(
-                os_int::model::AgentAction::AddFinding {
+                bastion::model::AgentAction::AddFinding {
                     title: "pending gate".into(),
                     details: "must stay pending until --yes".into(),
                     confidence: Some("medium".into()),
                     sources: Vec::new(),
                 },
-                os_int::model::ProposalStatus::Pending,
+                bastion::model::ProposalStatus::Pending,
                 None,
             )],
         )
@@ -128,11 +128,11 @@ fn import_demo(config: &Path, data: &Path) {
 }
 
 #[test]
-fn os_int_alias_still_prints_help() {
-    let output = Command::new(env!("CARGO_BIN_EXE_os-int"))
+fn bastion_alias_still_prints_help() {
+    let output = Command::new(env!("CARGO_BIN_EXE_bastion"))
         .arg("--help")
         .output()
-        .expect("os-int alias");
+        .expect("bastion alias");
     assert!(output.status.success(), "{}", stderr(&output));
     let text = stdout(&output);
     assert!(text.contains("Bastion"), "{text}");
@@ -221,23 +221,23 @@ fn review_accept_without_yes_is_refused_on_a_pipe() {
 }
 
 #[test]
-fn os_int_plain_env_is_presence_based() {
+fn bastion_plain_env_is_presence_based() {
     let (_dir, config, data) = sandbox();
     seed_case(&config, &data);
     for value in ["1", "", "yes", "on"] {
-        let output = run_env(&config, &data, &["list"], "OS_INT_PLAIN", value);
+        let output = run_env(&config, &data, &["list"], "BASTION_PLAIN", value);
         assert!(
             output.status.success(),
-            "OS_INT_PLAIN={value:?} must not clap-error: {}",
+            "BASTION_PLAIN={value:?} must not clap-error: {}",
             stderr(&output)
         );
         let err = stderr(&output);
         assert!(
             !err.contains("invalid value") && !err.contains("possible values"),
-            "OS_INT_PLAIN={value:?} clap bool parse leaked: {err}"
+            "BASTION_PLAIN={value:?} clap bool parse leaked: {err}"
         );
     }
-    let off = run_env(&config, &data, &["list"], "OS_INT_PLAIN", "false");
+    let off = run_env(&config, &data, &["list"], "BASTION_PLAIN", "false");
     assert!(off.status.success(), "{}", stderr(&off));
     let bastion_plain = run_env(&config, &data, &["list"], "BASTION_PLAIN", "1");
     assert!(
@@ -453,9 +453,9 @@ fn marking_set_entity_uuid_stays_in_named_investigation() {
     let entity_id = store
         .add_entity(
             alpha.id,
-            os_int::model::EntityKind::Domain,
+            bastion::model::EntityKind::Domain,
             "example.com",
-            os_int::model::Provenance::Analyst,
+            bastion::model::Provenance::Analyst,
             None,
         )
         .expect("entity");
@@ -482,7 +482,7 @@ fn marking_set_entity_uuid_stays_in_named_investigation() {
         .iter()
         .find(|entity| entity.id == entity_id)
         .expect("entity");
-    assert_eq!(entity.marking(), os_int::model::Marking::Unmarked);
+    assert_eq!(entity.marking(), bastion::model::Marking::Unmarked);
 }
 
 #[test]
@@ -591,20 +591,20 @@ fn watch_rules_evaluate_and_alerts_triage_round_trip() {
         .find_investigation("Case")
         .expect("lookup")
         .expect("case");
-    let mut batch = os_int::model::EvidenceBatch::new();
-    let source = batch.add_source(os_int::model::NewSource::collected(
-        os_int::model::SourceKind::Dns,
+    let mut batch = bastion::model::EvidenceBatch::new();
+    let source = batch.add_source(bastion::model::NewSource::collected(
+        bastion::model::SourceKind::Dns,
         "dns",
         "DNS",
     ));
     batch.entity(
-        os_int::model::EntityKind::Domain,
+        bastion::model::EntityKind::Domain,
         "example.com",
         Some(source),
     );
     store
         .apply_batch(
-            os_int::storage::ApplyContext {
+            bastion::storage::ApplyContext {
                 investigation_id: investigation.id,
                 page_id: None,
                 job_id: None,
@@ -843,15 +843,15 @@ fn seed_queued_job(config: &Path, data: &Path) {
     paths.ensure_dirs().expect("dirs");
     let store = Store::open(&paths.database()).expect("store");
     let investigation = store.create_investigation("Case", "").expect("case");
-    let timestamp = os_int::model::now();
-    let mut job = os_int::model::JobRecord {
+    let timestamp = bastion::model::now();
+    let mut job = bastion::model::JobRecord {
         id: uuid::Uuid::new_v4(),
         investigation_id: Some(investigation.id),
         seq: 0,
         kind: "collector:dns".into(),
         label: "DNS".into(),
         description: "queued".into(),
-        status: os_int::model::JobStatus::Queued,
+        status: bastion::model::JobStatus::Queued,
         program: None,
         args: Vec::new(),
         created_at: timestamp,
@@ -889,27 +889,27 @@ fn schema_set_validate_max_marking_and_doctor() {
     let investigation = store
         .create_investigation("Schema Case", "")
         .expect("investigation");
-    let mut batch = os_int::model::EvidenceBatch::new();
-    let source = batch.add_source(os_int::model::NewSource::collected(
-        os_int::model::SourceKind::Dns,
+    let mut batch = bastion::model::EvidenceBatch::new();
+    let source = batch.add_source(bastion::model::NewSource::collected(
+        bastion::model::SourceKind::Dns,
         "dns",
         "DNS",
     ));
     let domain = batch.entity(
-        os_int::model::EntityKind::Domain,
+        bastion::model::EntityKind::Domain,
         "example.com",
         Some(source),
     );
-    let ip = batch.entity(os_int::model::EntityKind::Ip, "192.0.2.1", Some(source));
+    let ip = batch.entity(bastion::model::EntityKind::Ip, "192.0.2.1", Some(source));
     batch.relate(
         &domain,
-        os_int::model::relation::RESOLVES_TO,
+        bastion::model::relation::RESOLVES_TO,
         &ip,
         Some(source),
     );
     store
         .apply_batch(
-            os_int::storage::ApplyContext {
+            bastion::storage::ApplyContext {
                 investigation_id: investigation.id,
                 page_id: None,
                 job_id: None,
@@ -927,12 +927,12 @@ fn schema_set_validate_max_marking_and_doctor() {
     store
         .assert_property(
             investigation.id,
-            os_int::model::NewPropertyAssertion {
+            bastion::model::NewPropertyAssertion {
                 entity_id: entity.id,
                 key: "score".into(),
                 value: "not-an-int".into(),
-                provenance: os_int::model::Provenance::Analyst,
-                confidence: os_int::model::Confidence::High,
+                provenance: bastion::model::Provenance::Analyst,
+                confidence: bastion::model::Confidence::High,
                 source_id: None,
                 asserted_by: "tester".into(),
                 asserted_at: None,
@@ -943,7 +943,7 @@ fn schema_set_validate_max_marking_and_doctor() {
         )
         .expect("assert");
     store
-        .set_entity_marking(entity.id, os_int::model::Marking::TlpRed)
+        .set_entity_marking(entity.id, bastion::model::Marking::TlpRed)
         .expect("mark");
     drop(store);
     let schema_path = dir.path().join("schema.json");

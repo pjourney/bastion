@@ -52,7 +52,7 @@ impl Collector for CtCollector {
     }
 }
 
-/// One logged certificate reduced to the fields os-int keeps.
+/// One logged certificate reduced to the fields bastion keeps.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CtCertificate {
     pub serial: String,

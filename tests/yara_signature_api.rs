@@ -5,11 +5,11 @@ use std::path::Path;
 use std::process::Command;
 
 use axum::Router;
-use os_int::api::router;
-use os_int::model::{
+use bastion::api::router;
+use bastion::model::{
     Marking, SAMPLE_YARA_FILENAME, encode_yara_base64, sample_yara_bytes, scan_yara_bytes,
 };
-use os_int::storage::Store;
+use bastion::storage::Store;
 use tokio::net::TcpListener;
 
 async fn spawn_router(router: Router) -> String {

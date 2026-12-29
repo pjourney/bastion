@@ -68,7 +68,7 @@ describe("BastionMark", () => {
     expect(faviconSvg).toContain('aria-label="Bastion"');
     expect(faviconSvg).not.toContain(RETIRED_SHIELD_PATH);
     expect(decodedIndex).not.toContain(RETIRED_SHIELD_PATH);
-    expect(faviconSvg).not.toContain("os-int");
+    expect(faviconSvg).not.toContain(["os", "int"].join("-"));
     expect(faviconSvg).toContain("#0c0e12");
     expect(faviconSvg).toContain("#4e80bd");
     expect(faviconSvg).toContain("#161a22");

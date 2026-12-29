@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an enhancement to os-int
+about: Suggest an enhancement to bastion
 title: ""
 labels: enhancement
 ---
@@ -13,7 +13,7 @@ Which investigation step is awkward or missing? A short "today I have to…" des
 
 What should the analyst be able to do, and where: the workbench, a collector, the command line, a report, or configuration?
 
-Keep the tool observational. os-int records public information and local evidence. Proposals for remote access, exploitation, credential attacks, or active probes will be declined.
+Keep the tool observational. bastion records public information and local evidence. Proposals for remote access, exploitation, credential attacks, or active probes will be declined.
 
 ## How it fits
 

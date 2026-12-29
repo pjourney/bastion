@@ -1,5 +1,5 @@
 {
-  "format": "os-int-evidence-batch",
+  "format": "bastion-evidence-batch",
   "format_version": 1,
   "batch": {
     "sources": [

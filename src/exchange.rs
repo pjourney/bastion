@@ -15,14 +15,16 @@ use crate::model::{InvestigationData, Marking, RedactionManifest, now, redact_in
 use crate::paths::{is_safe_relative_path, sanitize_filename};
 use crate::storage::Store;
 
-/// On-disk investigation archive version (`os-int-investigation`).
+/// On-disk investigation archive version (`bastion-investigation`).
 ///
 /// Import rejects any archive whose `format_version` is greater than this value.
+/// Version 6 renamed the `format` tag to `bastion-investigation`.
 /// Version 5 adds `data.property_assertions` (per-property provenance and history).
 /// Version 4 added `data.audit`, `data.members`, and `investigation.marking`.
 /// Version 3 added `data.events`. Version 2 added `data.resolutions`.
 /// Bump rules: `docs/ontology-exchange.md`.
-pub const FORMAT_VERSION: u32 = 5;
+pub const FORMAT_VERSION: u32 = 6;
+pub const ARCHIVE_FORMAT: &str = "bastion-investigation";
 pub const MANIFEST_NAME: &str = "investigation.osint.json";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -47,7 +49,7 @@ impl ArchiveManifest {
         Self::from_data(data, redaction, now().to_rfc3339())
     }
 
-    /// Builds a Format 5 manifest. `exported_at` is caller-supplied so studio previews can
+    /// Builds a Format 6 manifest. `exported_at` is caller-supplied so studio previews can
     /// hash a canonical payload without a wall-clock field changing the digest.
     pub fn from_data(
         data: InvestigationData,
@@ -57,7 +59,7 @@ impl ArchiveManifest {
         let audit_entry_count = data.audit.len() as u64;
         let audit_chain_head = data.audit.last().map(|entry| entry.hash.clone());
         Self {
-            format: "os-int-investigation".into(),
+            format: ARCHIVE_FORMAT.into(),
             format_version: FORMAT_VERSION,
             exported_at,
             audit_chain_head: if audit_entry_count == 0 {
@@ -77,17 +79,18 @@ impl ArchiveManifest {
 /// Rejects malformed JSON, unsupported `format_version`, a missing/unknown `format`
 /// identifier, and unsafe artifact / snapshot paths. Does not touch SQLite.
 pub fn parse_archive_json(text: &str) -> Result<ArchiveManifest> {
-    let manifest: ArchiveManifest =
+    let mut manifest: ArchiveManifest =
         serde_json::from_str(text).wrap_err("investigation archive is not valid JSON")?;
-    if manifest.format != "os-int-investigation" {
+    manifest.format = crate::compat::legacy::normalize_format_tag(&manifest.format).to_string();
+    if manifest.format != ARCHIVE_FORMAT {
         bail!(
-            "unsupported archive format {:?}; expected os-int-investigation",
+            "unsupported archive format {:?}; expected {ARCHIVE_FORMAT}",
             manifest.format
         );
     }
     if manifest.format_version > FORMAT_VERSION {
         bail!(
-            "this archive uses format version {}, but os-int understands up to {FORMAT_VERSION}",
+            "this archive uses format version {}, but bastion understands up to {FORMAT_VERSION}",
             manifest.format_version
         );
     }
@@ -98,7 +101,7 @@ pub fn parse_archive_json(text: &str) -> Result<ArchiveManifest> {
     Ok(manifest)
 }
 
-/// Serializes a manifest as pretty Format 5 JSON.
+/// Serializes a manifest as pretty Format 6 JSON.
 pub fn serialize_archive_manifest(manifest: &ArchiveManifest) -> Result<String> {
     serde_json::to_string_pretty(manifest).wrap_err("could not serialize investigation")
 }
@@ -248,7 +251,7 @@ pub fn import_investigation(
         serde_json::from_str(&text).wrap_err("investigation archive is not valid JSON")?;
     if manifest.format_version > FORMAT_VERSION {
         bail!(
-            "this archive uses format version {}, but os-int understands up to {FORMAT_VERSION}",
+            "this archive uses format version {}, but bastion understands up to {FORMAT_VERSION}",
             manifest.format_version
         );
     }
@@ -354,7 +357,7 @@ fn locate_archive(path: &Path) -> Result<(PathBuf, PathBuf)> {
     if manifest.exists() {
         return Ok((manifest, path.join("files")));
     }
-    bail!("{} is not an os-int investigation archive", path.display())
+    bail!("{} is not an bastion investigation archive", path.display())
 }
 
 fn validate_paths(data: &InvestigationData) -> Result<()> {
@@ -777,7 +780,7 @@ mod tests {
         )
         .expect("parse");
         assert_eq!(manifest.format_version, FORMAT_VERSION);
-        assert_eq!(FORMAT_VERSION, 5);
+        assert_eq!(FORMAT_VERSION, 6);
         assert_eq!(manifest.data.hypotheses.len(), 1);
         let mut target = Store::open_in_memory().expect("target");
         let paths = crate::paths::AppPaths::new(
@@ -795,7 +798,7 @@ mod tests {
             imported.sources[0].id
         );
         let older = serde_json::json!({
-            "format": "os-int-investigation",
+            "format": ARCHIVE_FORMAT,
             "format_version": 5,
             "exported_at": stamp.to_rfc3339(),
             "data": {
@@ -855,7 +858,7 @@ mod tests {
         )
         .expect("parse");
         assert_eq!(manifest.format_version, FORMAT_VERSION);
-        assert_eq!(FORMAT_VERSION, 5);
+        assert_eq!(FORMAT_VERSION, 6);
         assert_eq!(manifest.data.saved_views.len(), 1);
         let mut target = Store::open_in_memory().expect("target");
         let paths = crate::paths::AppPaths::new(
@@ -873,7 +876,7 @@ mod tests {
             Some(Marking::TlpGreen)
         );
         let older = serde_json::json!({
-            "format": "os-int-investigation",
+            "format": ARCHIVE_FORMAT,
             "format_version": 5,
             "exported_at": stamp.to_rfc3339(),
             "data": {
@@ -946,7 +949,7 @@ mod tests {
         )
         .expect("parse");
         assert_eq!(manifest.format_version, FORMAT_VERSION);
-        assert_eq!(FORMAT_VERSION, 5);
+        assert_eq!(FORMAT_VERSION, 6);
         assert!(manifest.data.ontology_schema.is_some());
         let mut target = Store::open_in_memory().expect("target");
         let paths = crate::paths::AppPaths::new(
@@ -960,7 +963,7 @@ mod tests {
         assert_eq!(schema.mode, SchemaMode::StrictLinks);
         assert_eq!(schema.object_types[0].name, "domain");
         let older = serde_json::json!({
-            "format": "os-int-investigation",
+            "format": ARCHIVE_FORMAT,
             "format_version": 5,
             "exported_at": stamp.to_rfc3339(),
             "data": {
@@ -1057,7 +1060,7 @@ mod tests {
         )
         .expect("parse");
         assert_eq!(manifest.format_version, FORMAT_VERSION);
-        assert_eq!(FORMAT_VERSION, 5);
+        assert_eq!(FORMAT_VERSION, 6);
         assert_eq!(manifest.data.watch_rules.len(), 1);
         assert_eq!(manifest.data.alerts.len(), 1);
         let mut target = Store::open_in_memory().expect("target");
@@ -1074,7 +1077,7 @@ mod tests {
         assert_eq!(imported.alerts[0].provenance, Provenance::Analytical);
         assert_eq!(imported.alerts[0].rule_id, imported.watch_rules[0].id);
         let older = serde_json::json!({
-            "format": "os-int-investigation",
+            "format": ARCHIVE_FORMAT,
             "format_version": 5,
             "exported_at": stamp.to_rfc3339(),
             "data": {
@@ -1166,7 +1169,7 @@ mod tests {
         let text = fs::read_to_string(export_dir.join(MANIFEST_NAME)).expect("manifest");
         let manifest: ArchiveManifest = serde_json::from_str(&text).expect("parse");
         assert_eq!(manifest.format_version, FORMAT_VERSION);
-        assert_eq!(FORMAT_VERSION, 5);
+        assert_eq!(FORMAT_VERSION, 6);
         assert!(manifest.data.resolutions.is_empty());
         assert!(manifest.data.events.is_empty());
         assert!(manifest.data.audit.is_empty());
@@ -1475,7 +1478,7 @@ mod tests {
         .expect("export");
         let text = fs::read_to_string(export_dir.join(MANIFEST_NAME)).expect("manifest");
         let manifest: ArchiveManifest = serde_json::from_str(&text).expect("parse");
-        assert_eq!(manifest.format_version, 5);
+        assert_eq!(manifest.format_version, FORMAT_VERSION);
         assert_eq!(
             manifest.data.investigation.marking,
             crate::model::Marking::TlpAmber
@@ -1601,7 +1604,7 @@ mod tests {
             .expect("export");
         let text = fs::read_to_string(export_dir.join(MANIFEST_NAME)).expect("manifest");
         let manifest: ArchiveManifest = serde_json::from_str(&text).expect("parse");
-        assert_eq!(manifest.format_version, 5);
+        assert_eq!(manifest.format_version, FORMAT_VERSION);
         assert_eq!(manifest.data.property_assertions.len(), 2);
         let mut target = Store::open_in_memory().expect("target");
         let paths = crate::paths::AppPaths::new(
@@ -1696,7 +1699,7 @@ mod tests {
             .expect("export");
         let text = fs::read_to_string(export_dir.join(MANIFEST_NAME)).expect("manifest");
         let manifest: ArchiveManifest = serde_json::from_str(&text).expect("parse");
-        assert_eq!(manifest.format_version, 5);
+        assert_eq!(manifest.format_version, FORMAT_VERSION);
         let exported_rel = manifest
             .data
             .relationships
@@ -1908,7 +1911,7 @@ mod tests {
             resolution_rejections: Vec::new(),
         };
         let manifest = ArchiveManifest {
-            format: "os-int-investigation".into(),
+            format: ARCHIVE_FORMAT.into(),
             format_version: 4,
             exported_at: stamp.to_rfc3339(),
             audit_chain_head: None,
@@ -2016,7 +2019,7 @@ mod tests {
             },
         ];
         let manifest = ArchiveManifest {
-            format: "os-int-investigation".into(),
+            format: ARCHIVE_FORMAT.into(),
             format_version: 5,
             exported_at: later.to_rfc3339(),
             audit_chain_head: None,
@@ -2090,7 +2093,7 @@ mod tests {
         });
         // Build JSON with an invalid provenance string that serde cannot map onto the enum.
         let mut value = serde_json::to_value(ArchiveManifest {
-            format: "os-int-investigation".into(),
+            format: ARCHIVE_FORMAT.into(),
             format_version: 5,
             exported_at: stamp.to_rfc3339(),
             audit_chain_head: None,

@@ -29,11 +29,11 @@ Hot paths now merge a `WorkspaceDelta`:
 Command (writes JSON; creates throwaway investigations in the data dir):
 
 ```bash
-os-int bench
-os-int bench --sizes 1000,10000
+bastion bench
+bastion bench --sizes 1000,10000
 ```
 
-Measured on the Phase 8 development VM (Linux 6.12, 4 vCPU Intel Xeon, 16 GB RAM, bundled SQLite, **release** `os-int`). Numbers are order-of-magnitude guides, not SLAs.
+Measured on the Phase 8 development VM (Linux 6.12, 4 vCPU Intel Xeon, 16 GB RAM, bundled SQLite, **release** `bastion`). Numbers are order-of-magnitude guides, not SLAs.
 
 | Entities | Load snapshot (ms) | Build `Workspace` index (ms) | Search Around 2 hops (ms) | Incremental finding patch (ms) | Full reload (ms) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -41,7 +41,7 @@ Measured on the Phase 8 development VM (Linux 6.12, 4 vCPU Intel Xeon, 16 GB RAM
 | 10k | 13 | 2.4 | 1.8 | 0.005 | 12 |
 | 100k | 127 | 46 | 28 | 0.011 | 127 |
 
-Re-run `os-int bench` on your hardware and paste the JSON if you are filing a scale issue. Fields:
+Re-run `bastion bench` on your hardware and paste the JSON if you are filing a scale issue. Fields:
 
 | Key | Meaning |
 | --- | --- |
@@ -57,7 +57,7 @@ Synthetic graph: domains `n{i}.scale.test` with `associated_with` every third no
 
 ## What is still a full snapshot
 
-- Opening an investigation (TUI, `os-int get`, HTTP Object View).
+- Opening an investigation (TUI, `bastion get`, HTTP Object View).
 - `Store::search_around` on the CLI/API (loads the case, then the same pure algorithm as the Graph screen).
 - `Store::search_case` (FTS5 `search_index`) stays on SQLite; it does not load the full workspace.
 - Merge / unresolve, playbook apply, ingest of a large file, report generation.

@@ -129,7 +129,7 @@ export function formatBlueprintCatalogJson(view: BlueprintStudioView): string {
 }
 
 export function blueprintCatalogExportFilename(): string {
-  return "os-int-investigation-blueprints.json";
+  return "bastion-investigation-blueprints.json";
 }
 
 export function downloadBlueprintCatalogExport(view: BlueprintStudioView): void {

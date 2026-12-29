@@ -5,7 +5,7 @@ import type { Entity, Marking, ProvenanceBadgeCode, SavedView } from "../../api/
 import type { LayoutKind } from "./layout";
 
 /** Envelope marker stored in SavedView.description (backward-compatible). */
-export const GRAPH_LENS_ENVELOPE_PREFIX = "os-int:graph-lens-v1:";
+export const GRAPH_LENS_ENVELOPE_PREFIX = "bastion:graph-lens-v1:";
 
 /** Valid OQL tautology so save_view accepts the row without a schema bump. */
 export const GRAPH_LENS_OQL_PLACEHOLDER = "degree >= 0";

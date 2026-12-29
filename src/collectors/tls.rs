@@ -1,7 +1,7 @@
 //! TLS certificate metadata.
 //!
 //! The handshake uses a verifier that runs normal WebPKI validation (Mozilla roots), records
-//! the verdict, and then accepts the certificate anyway. That lets os-int report on expired,
+//! the verdict, and then accepts the certificate anyway. That lets bastion report on expired,
 //! self-signed, or mismatched certificates. No application data is sent on the connection.
 
 use std::net::IpAddr;

@@ -18,8 +18,9 @@ const PATTERN: &str = r#"(?i)\[(?:[a-z0-9-]+):(?:value|name|number)\s*=\s*['"]([
 
 /// Parses a STIX 2.1 bundle (or a single SDOs object) into an evidence batch.
 pub fn parse_stix(text: &str, origin: &str) -> Result<IngestReport, IngestError> {
-    let value: Value = serde_json::from_str(text)
+    let mut value: Value = serde_json::from_str(text)
         .map_err(|error| IngestError::new(format!("STIX JSON is invalid: {error}")))?;
+    crate::compat::legacy::normalize_stix_value(&mut value);
     let objects = stix_objects(&value)?;
     let mut report = IngestReport::new(EvidenceBatch::new());
     let mut source = NewSource::external(
@@ -240,7 +241,7 @@ fn ingest_identity(
     } else {
         EntityKind::Organization
     };
-    if let Some(override_kind) = string(object, "x_osint_kind") {
+    if let Some(override_kind) = string(object, "x_bastion_kind") {
         kind = EntityKind::parse(&override_kind);
     }
     let key = report.batch.entity(kind, &name, Some(source));
@@ -278,7 +279,7 @@ fn ingest_relationship(
     };
     let mapped =
         map_stix_relationship(string(object, "relationship_type").as_deref().unwrap_or(""));
-    let custom = string(object, "x_osint_relationship");
+    let custom = string(object, "x_bastion_relationship");
     let kind = custom
         .as_deref()
         .map(str::trim)
@@ -304,7 +305,7 @@ fn collect_marking_definitions(objects: &[&Value]) -> HashMap<String, Marking> {
 }
 
 fn parse_marking_definition(object: &Value) -> Option<Marking> {
-    if let Some(custom) = string(object, "x_osint_marking")
+    if let Some(custom) = string(object, "x_bastion_marking")
         && let Ok(parsed) = Marking::parse(&custom)
     {
         return Some(parsed);
@@ -329,7 +330,7 @@ fn parse_marking_definition(object: &Value) -> Option<Marking> {
 
 fn marking_from_refs(object: &Value, defs: &HashMap<String, Marking>) -> Marking {
     let mut marking = Marking::Unmarked;
-    if let Some(custom) = string(object, "x_osint_marking")
+    if let Some(custom) = string(object, "x_bastion_marking")
         && let Ok(parsed) = Marking::parse(&custom)
     {
         marking = marking.restrict(parsed);
@@ -440,7 +441,7 @@ fn sco_to_entity(object: &Value, source: usize, report: &mut IngestReport) -> Op
         ),
         _ => return None,
     };
-    if let Some(override_kind) = string(object, "x_osint_kind") {
+    if let Some(override_kind) = string(object, "x_bastion_kind") {
         kind = EntityKind::parse(&override_kind);
     }
     Some(report.batch.entity(kind, &raw, Some(source)))
@@ -699,16 +700,16 @@ mod tests {
           "spec_version": "2.1",
           "objects": [
             {"type": "domain-name", "id": "domain-name--1", "value": "example.com",
-             "x_osint_kind": "domain"},
+             "x_bastion_kind": "domain"},
             {"type": "ipv4-addr", "id": "ipv4-addr--1", "value": "192.0.2.10"},
             {"type": "hostname", "id": "hostname--1", "value": "ns1.example.net",
-             "x_osint_kind": "hostname"},
+             "x_bastion_kind": "hostname"},
             {"type": "relationship", "id": "relationship--1",
              "source_ref": "domain-name--1", "target_ref": "ipv4-addr--1",
-             "relationship_type": "resolves-to", "x_osint_relationship": "resolves_to"},
+             "relationship_type": "resolves-to", "x_bastion_relationship": "resolves_to"},
             {"type": "relationship", "id": "relationship--2",
              "source_ref": "domain-name--1", "target_ref": "hostname--1",
-             "relationship_type": "related-to", "x_osint_relationship": "uses_nameserver"}
+             "relationship_type": "related-to", "x_bastion_relationship": "uses_nameserver"}
           ]
         }"#;
         let actual = parse_stix(input, "scos.json").expect("parse");

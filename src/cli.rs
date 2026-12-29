@@ -45,13 +45,13 @@ use uuid::Uuid;
     long_about = "\
 Bastion keeps an investigation in the terminal: pages, public records, notes, and a local agent CLI.
 
-With no subcommand it opens the workbench on the last investigation, or the welcome screen when you have none. `bastion help <command>` prints one command. The user guide is docs/guide.md. The `os-int` binary remains a compatibility alias."
+With no subcommand it opens the workbench on the last investigation, or the welcome screen when you have none. `bastion help <command>` prints one command. The user guide is docs/guide.md."
 )]
 pub struct Cli {
-    /// Path to config.toml. Overrides BASTION_CONFIG, then OS_INT_CONFIG, then the platform config directory.
+    /// Path to config.toml. Overrides BASTION_CONFIG, then the platform config directory.
     #[arg(long, global = true)]
     pub config: Option<PathBuf>,
-    /// Data directory. Overrides BASTION_DATA_DIR, then OS_INT_DATA_DIR, then storage.data_dir, then the platform default.
+    /// Data directory. Overrides BASTION_DATA_DIR, then storage.data_dir, then the platform default.
     #[arg(long, global = true)]
     pub data_dir: Option<PathBuf>,
     /// Write debug logs to the daily log file. Does not print logs into the workbench.
@@ -59,7 +59,7 @@ pub struct Cli {
     pub debug: bool,
     /// ASCII glyphs, no colour, and motion off. Use with a screen reader or a dumb terminal.
     ///
-    /// `BASTION_PLAIN` and `OS_INT_PLAIN` are presence-based like `NO_COLOR`: `1`, empty, `yes`, and `on` enable them.
+    /// `BASTION_PLAIN` is presence-based like `NO_COLOR`: `1`, empty, `yes`, and `on` enable them.
     /// `false`, `0`, `no`, `off`, and `n` disable them.
     #[arg(long, global = true)]
     pub plain: bool,
@@ -506,7 +506,7 @@ pub enum Command {
         /// Bind address. Defaults to `[api].bind` then `127.0.0.1:8743`.
         #[arg(long)]
         bind: Option<String>,
-        /// Bearer token. Defaults to `[api].token`, then `BASTION_API_TOKEN`, then `OS_INT_API_TOKEN`, then an ephemeral token.
+        /// Bearer token. Defaults to `[api].token`, then `BASTION_API_TOKEN`, then an ephemeral token.
         #[arg(long)]
         token: Option<String>,
         /// Allow binding to a non-loopback address. Refused by default.
@@ -521,7 +521,7 @@ pub enum Command {
         /// Investigation name, UUID, or unique UUID prefix to select on launch.
         #[arg(long)]
         case: Option<String>,
-        /// Bearer token. Defaults to `[api].token`, then `BASTION_API_TOKEN`, then `OS_INT_API_TOKEN`, then an ephemeral token.
+        /// Bearer token. Defaults to `[api].token`, then `BASTION_API_TOKEN`, then an ephemeral token.
         #[arg(long)]
         token: Option<String>,
         /// Do not open a system browser.
@@ -1755,7 +1755,7 @@ pub enum McpCommand {
         /// Bind Streamable HTTP instead of stdio, for example `127.0.0.1:8744`.
         #[arg(long)]
         http: Option<String>,
-        /// Bearer token. Defaults to `[api].token`, then `BASTION_API_TOKEN`, then `OS_INT_API_TOKEN`, then an ephemeral token.
+        /// Bearer token. Defaults to `[api].token`, then `BASTION_API_TOKEN`, then an ephemeral token.
         #[arg(long)]
         token: Option<String>,
         /// Allow binding HTTP to a non-loopback address. Refused by default.
@@ -1829,6 +1829,9 @@ impl Runtime {
         )?;
         let paths = AppPaths::new(loaded.path, data_dir);
         paths.ensure_dirs()?;
+        if let Some(notice) = crate::compat::legacy::migrate_data_dir(&paths)? {
+            eprintln!("{notice}");
+        }
         let log =
             crate::logging::init(&paths, cli.debug).wrap_err("could not initialize logging")?;
         let mut store = Store::open(&paths.database())?;
@@ -1880,7 +1883,8 @@ pub async fn run() -> Result<()> {
 
 /// Entry used by tests that parse argv themselves.
 pub async fn run_with(mut cli: Cli) -> Result<()> {
-    if crate::tui::env_os_int_plain() {
+    crate::compat::legacy::warn_legacy_env();
+    if crate::tui::env_bastion_plain() {
         cli.plain = true;
     }
     match cli.command {
@@ -8654,11 +8658,11 @@ mod tests {
 
     #[test]
     fn parses_geojson_and_cooccur_and_export_format() {
-        let geojson = Cli::try_parse_from(["os-int", "geojson", "Case", "-o", "out.geojson"])
+        let geojson = Cli::try_parse_from(["bastion", "geojson", "Case", "-o", "out.geojson"])
             .expect("geojson");
         assert!(matches!(geojson.command, Some(Command::Geojson { .. })));
         let cooccur =
-            Cli::try_parse_from(["os-int", "cooccur", "Case", "--window", "12"]).expect("cooccur");
+            Cli::try_parse_from(["bastion", "cooccur", "Case", "--window", "12"]).expect("cooccur");
         assert!(matches!(
             cooccur.command,
             Some(Command::Cooccur {
@@ -8667,7 +8671,7 @@ mod tests {
             })
         ));
         let export = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "export",
             "Case",
             "--format",
@@ -8680,22 +8684,23 @@ mod tests {
             Some(Command::Export { format, .. }) => assert_eq!(format, "geojson"),
             other => panic!("expected export {other:?}"),
         }
-        let stix = Cli::try_parse_from(["os-int", "export", "Case", "--format", "stix"])
+        let stix = Cli::try_parse_from(["bastion", "export", "Case", "--format", "stix"])
             .expect("stix export");
         match stix.command {
             Some(Command::Export { format, .. }) => assert_eq!(format, "stix"),
             other => panic!("expected export {other:?}"),
         }
-        let get = Cli::try_parse_from(["os-int", "get", "Case", "E-1"]).expect("get");
+        let get = Cli::try_parse_from(["bastion", "get", "Case", "E-1"]).expect("get");
         assert!(matches!(get.command, Some(Command::Get { .. })));
-        let around = Cli::try_parse_from(["os-int", "search-around", "Case", "E-1", "--hops", "2"])
-            .expect("search-around");
+        let around =
+            Cli::try_parse_from(["bastion", "search-around", "Case", "E-1", "--hops", "2"])
+                .expect("search-around");
         assert!(matches!(
             around.command,
             Some(Command::SearchAround { hops: Some(2), .. })
         ));
         let graph_path = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "graph",
             "path",
             "Case",
@@ -8720,7 +8725,7 @@ mod tests {
             })
         ));
         let graph_bridges =
-            Cli::try_parse_from(["os-int", "graph", "bridges", "Case"]).expect("graph bridges");
+            Cli::try_parse_from(["bastion", "graph", "bridges", "Case"]).expect("graph bridges");
         assert!(matches!(
             graph_bridges.command,
             Some(Command::Graph {
@@ -8728,7 +8733,7 @@ mod tests {
             })
         ));
         let graph_predict = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "graph",
             "predict",
             "Case",
@@ -8752,7 +8757,7 @@ mod tests {
             }) if entity == "E-1"
         ));
         let graph_centrality = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "graph",
             "centrality",
             "Case",
@@ -8775,7 +8780,7 @@ mod tests {
             }) if marking == "tlp-green"
         ));
         let graph_communities =
-            Cli::try_parse_from(["os-int", "graph", "communities", "Case", "--min-size", "2"])
+            Cli::try_parse_from(["bastion", "graph", "communities", "Case", "--min-size", "2"])
                 .expect("graph communities");
         assert!(matches!(
             graph_communities.command,
@@ -8787,7 +8792,7 @@ mod tests {
             })
         ));
         let graph_pol = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "graph",
             "pattern-of-life",
             "Case",
@@ -8817,7 +8822,7 @@ mod tests {
             }) if entity == "E-1" && (z - 2.5).abs() < f64::EPSILON && marking == "tlp-green"
         ));
         let graph_co = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "graph",
             "co-occurrence",
             "Case",
@@ -8841,7 +8846,7 @@ mod tests {
             })
         ));
         let graph_motifs = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "graph",
             "motifs",
             "Case",
@@ -8868,7 +8873,7 @@ mod tests {
             }) if marking == "tlp-green"
         ));
         let graph_cycles = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "graph",
             "cycles",
             "Case",
@@ -8891,7 +8896,7 @@ mod tests {
             })
         ));
         let graph_ego = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "graph",
             "ego-diff",
             "Case",
@@ -8917,7 +8922,7 @@ mod tests {
             }) if axis == "valid_time"
         ));
         let pivot_lookup = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "pivot",
             "lookup",
             "EXAMPLE.COM.",
@@ -8938,7 +8943,7 @@ mod tests {
             }) if kind == "domain" && marking == "tlp-green"
         ));
         let pivot_overlaps = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "pivot",
             "overlaps",
             "--case",
@@ -8966,7 +8971,7 @@ mod tests {
             }) if case == "Case" && kind == "domain" && marking == "tlp:amber"
         ));
         let search = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "search",
             "Case",
             "example.com",
@@ -9007,7 +9012,7 @@ mod tests {
                 ..
             }) if kind == "entity"
         ));
-        let conflicts = Cli::try_parse_from(["os-int", "entity", "conflicts", "Case", "E-1"])
+        let conflicts = Cli::try_parse_from(["bastion", "entity", "conflicts", "Case", "E-1"])
             .expect("conflicts");
         assert!(matches!(
             conflicts.command,
@@ -9015,7 +9020,7 @@ mod tests {
                 command: EntityCommand::Conflicts { .. }
             })
         ));
-        let suggest = Cli::try_parse_from(["os-int", "--json", "resolve", "suggest", "Case"])
+        let suggest = Cli::try_parse_from(["bastion", "--json", "resolve", "suggest", "Case"])
             .expect("suggest");
         assert!(suggest.json);
         assert!(matches!(
@@ -9025,7 +9030,7 @@ mod tests {
             })
         ));
         let dry_merge = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "--json",
             "resolve",
             "merge",
@@ -9042,7 +9047,7 @@ mod tests {
             other => panic!("expected dry-run merge {other:?}"),
         }
         let serve =
-            Cli::try_parse_from(["os-int", "serve", "--bind", "127.0.0.1:0"]).expect("serve");
+            Cli::try_parse_from(["bastion", "serve", "--bind", "127.0.0.1:0"]).expect("serve");
         match serve.command {
             Some(Command::Serve {
                 allow_non_loopback, ..
@@ -9066,7 +9071,7 @@ mod tests {
             other => panic!("expected mcp serve {other:?}"),
         }
         let ui = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "ui",
             "--bind",
             "127.0.0.1:8787",
@@ -9090,9 +9095,9 @@ mod tests {
             }
             other => panic!("expected ui {other:?}"),
         }
-        let plain = Cli::try_parse_from(["os-int", "--plain"]).expect("plain");
+        let plain = Cli::try_parse_from(["bastion", "--plain"]).expect("plain");
         assert!(plain.plain);
-        let review = Cli::try_parse_from(["os-int", "--yes", "review", "accept", "Case", "X-1"])
+        let review = Cli::try_parse_from(["bastion", "--yes", "review", "accept", "Case", "X-1"])
             .expect("review accept");
         assert!(review.yes);
         match review.command {
@@ -9101,11 +9106,11 @@ mod tests {
             }) => assert_eq!(reference, "X-1"),
             other => panic!("expected review accept {other:?}"),
         }
-        let case = Cli::try_parse_from(["os-int", "--json", "case", "Case"]).expect("case");
+        let case = Cli::try_parse_from(["bastion", "--json", "case", "Case"]).expect("case");
         assert!(case.json);
         assert!(matches!(case.command, Some(Command::Case { .. })));
         let preview =
-            Cli::try_parse_from(["os-int", "theme", "preview", "--all"]).expect("preview");
+            Cli::try_parse_from(["bastion", "theme", "preview", "--all"]).expect("preview");
         match preview.command {
             Some(Command::Theme {
                 command: ThemeCommand::Preview { all, name },
@@ -9116,7 +9121,7 @@ mod tests {
             other => panic!("expected theme preview {other:?}"),
         }
         let named =
-            Cli::try_parse_from(["os-int", "theme", "preview", "phosphor"]).expect("named theme");
+            Cli::try_parse_from(["bastion", "theme", "preview", "phosphor"]).expect("named theme");
         match named.command {
             Some(Command::Theme {
                 command: ThemeCommand::Preview { name, all },
@@ -9127,7 +9132,7 @@ mod tests {
             other => panic!("expected theme preview {other:?}"),
         }
         for name in ["unknown", "default", "high-contrast"] {
-            let cli = Cli::try_parse_from(["os-int", "theme", "preview", name]).expect("parse");
+            let cli = Cli::try_parse_from(["bastion", "theme", "preview", name]).expect("parse");
             let error = match &cli.command {
                 Some(Command::Theme { command }) => theme_command(&cli, command).expect_err(name),
                 other => panic!("expected theme {other:?}"),
@@ -9138,7 +9143,7 @@ mod tests {
             assert!(text.contains("phosphor"), "{text}");
         }
         let exposed = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "serve",
             "--bind",
             "0.0.0.0:8743",
@@ -9307,7 +9312,7 @@ mod tests {
         let config = directory.path().join("config.toml");
         let data = directory.path().join("data");
         let cli = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "--config",
             config.to_str().expect("utf-8"),
             "--data-dir",
@@ -9356,7 +9361,7 @@ mod tests {
         assert_eq!(parse_watch_interval(30).expect("ok"), 30);
         assert_eq!(parse_watch_interval(0).expect("zero becomes 1"), 1);
         let cli = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "watch",
             "playbook",
             "--playbook",
@@ -9378,7 +9383,7 @@ mod tests {
     #[test]
     fn parses_watch_add_and_alerts_triage() {
         let add = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "watch",
             "add",
             "--name",
@@ -9400,7 +9405,7 @@ mod tests {
             })
         ));
         let both = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "watch",
             "add",
             "--name",
@@ -9413,7 +9418,7 @@ mod tests {
         ]);
         assert!(both.is_err(), "conditions must be mutually exclusive");
         let triage = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "alerts",
             "triage",
             "11111111-1111-4111-8111-111111111111",
@@ -9435,7 +9440,7 @@ mod tests {
 
     #[test]
     fn confirm_write_refuses_without_yes_when_stdin_is_not_a_tty() {
-        let cli = Cli::try_parse_from(["os-int", "review", "accept", "Case", "X-1"]).expect("cli");
+        let cli = Cli::try_parse_from(["bastion", "review", "accept", "Case", "X-1"]).expect("cli");
         assert!(!cli.yes);
         let error = confirm_write(&cli, "Accept AI item?").expect_err("non-tty");
         let text = error.to_string();
@@ -9500,11 +9505,11 @@ mod tests {
     #[test]
     fn json_flag_is_accepted_on_playbook_team_marking_cooccur_and_doctor() {
         for args in [
-            ["os-int", "--json", "playbook", "list"].as_slice(),
-            ["os-int", "--json", "team", "list", "Case"].as_slice(),
-            ["os-int", "--json", "marking", "get", "Case"].as_slice(),
-            ["os-int", "--json", "cooccur", "Case"].as_slice(),
-            ["os-int", "--json", "doctor"].as_slice(),
+            ["bastion", "--json", "playbook", "list"].as_slice(),
+            ["bastion", "--json", "team", "list", "Case"].as_slice(),
+            ["bastion", "--json", "marking", "get", "Case"].as_slice(),
+            ["bastion", "--json", "cooccur", "Case"].as_slice(),
+            ["bastion", "--json", "doctor"].as_slice(),
         ] {
             let cli = Cli::try_parse_from(args).unwrap_or_else(|error| panic!("{args:?}: {error}"));
             assert!(cli.json, "{args:?}");
@@ -9529,7 +9534,7 @@ mod tests {
         assert!(text.contains('*'), "{text}");
         assert!(!text.contains('◇'), "{text}");
         assert!(!text.contains('X'), "{text}");
-        let cli = Cli::try_parse_from(["os-int", "--plain", "case", "Case"]).expect("plain");
+        let cli = Cli::try_parse_from(["bastion", "--plain", "case", "Case"]).expect("plain");
         assert!(cli.plain);
         let theme = cli_theme(&cli);
         assert!(theme.glyphs.ascii);
@@ -9549,7 +9554,7 @@ mod tests {
 
     #[test]
     fn json_flag_is_accepted_on_config() {
-        let cli = Cli::try_parse_from(["os-int", "--json", "config"]).expect("config json");
+        let cli = Cli::try_parse_from(["bastion", "--json", "config"]).expect("config json");
         assert!(cli.json);
         assert!(matches!(cli.command, Some(Command::Config)));
     }
@@ -9584,7 +9589,7 @@ mod tests {
         let config = directory.path().join("config.toml");
         let data = directory.path().join("data");
         std::fs::create_dir_all(&data).expect("data dir");
-        let database = data.join("os-int.sqlite3");
+        let database = data.join("bastion.sqlite3");
         let mut store = Store::open(&database).expect("store");
         let investigation = store
             .create_investigation("Conflict Case", "")
@@ -9634,7 +9639,7 @@ mod tests {
         let config_path = config.to_str().expect("utf-8");
         let data_path = data.to_str().expect("utf-8");
         let suggest = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "--config",
             config_path,
             "--data-dir",
@@ -9654,7 +9659,7 @@ mod tests {
         .expect("suggest");
 
         let dry = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "--config",
             config_path,
             "--data-dir",
@@ -9680,7 +9685,7 @@ mod tests {
         .expect("dry-run");
 
         let merge = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "--config",
             config_path,
             "--data-dir",
@@ -9706,7 +9711,7 @@ mod tests {
         .expect("merge");
 
         let merges_cli = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "--config",
             config_path,
             "--data-dir",
@@ -9734,7 +9739,7 @@ mod tests {
         };
 
         let conflicts = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "--config",
             config_path,
             "--data-dir",
@@ -9763,7 +9768,7 @@ mod tests {
         drop(store);
 
         let unmerge = Cli::try_parse_from([
-            "os-int",
+            "bastion",
             "--config",
             config_path,
             "--data-dir",

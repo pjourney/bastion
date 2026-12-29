@@ -16,7 +16,7 @@ CI runs `cargo audit` on every pull request. Dependabot opens weekly PRs for Car
 
 ## What Bastion does
 
-Bastion (formerly `os-int`) is a local investigation notebook for observation, monitoring, and diagnosis. It:
+Bastion is a local investigation notebook for observation, monitoring, and diagnosis. It:
 
 - stores data on the machine that runs it
 - fetches public URLs, DNS and RDAP records, and certificate-transparency search results the analyst asks it to fetch

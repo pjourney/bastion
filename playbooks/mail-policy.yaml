@@ -1,4 +1,4 @@
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: mail-policy
 name: Mail policy

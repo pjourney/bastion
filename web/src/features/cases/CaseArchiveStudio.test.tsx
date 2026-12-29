@@ -210,7 +210,7 @@ describe("CaseArchiveStudio", () => {
     expect(onActivateCase).toHaveBeenCalledWith(CASE_ID);
   });
 
-  it("previews a TLP-redacted Format 5 export and dry-runs import", async () => {
+  it("previews a TLP-redacted Format 6 export and dry-runs import", async () => {
     const user = userEvent.setup();
     const client = {
       caseStudio: vi.fn(async () => studioFixture()),

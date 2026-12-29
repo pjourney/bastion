@@ -6,11 +6,11 @@ Built-in collectors stay **passive-only**. Sidecars and tools marked `active` ar
 
 ## Evidence Batch envelope
 
-Sidecar stdout (and `os-int ingest --format batch`) is JSON:
+Sidecar stdout (and `bastion ingest --format batch`) is JSON:
 
 ```json
 {
-  "format": "os-int-evidence-batch",
+  "format": "bastion-evidence-batch",
   "format_version": 1,
   "batch": {
     "sources": [],
@@ -26,7 +26,7 @@ Sidecar stdout (and `os-int ingest --format batch`) is JSON:
 }
 ```
 
-A raw batch object (no envelope) is accepted. `format_version` newer than **1** is refused. An `os-int-investigation` archive is refused here — use `os-int import`. The investigation archive `FORMAT_VERSION` (currently **5**) is a different constant and is not used on this envelope. Optional `batch.events` (instants or intervals) is additive and does not bump this envelope.
+A raw batch object (no envelope) is accepted. `format_version` newer than **1** is refused. A `bastion-investigation` archive is refused here — use `bastion import`. The investigation archive `FORMAT_VERSION` (currently **6**) is a different constant and is not used on this envelope. Optional `batch.events` (instants or intervals) is additive and does not bump this envelope.
 
 Field meanings, `SourceKey` indexes, upsert keys, and duplicate-source behaviour: [Ontology Exchange Format](ontology-exchange.md). Re-ingest of identical collector + title + URL + content hash is idempotent.
 
@@ -44,7 +44,7 @@ UTF-8 (BOM stripped) and UTF-16 (LE/BE BOM) are accepted.
 
 ## `[[collectors.external]]`
 
-A sidecar program. os-int spawns it through `exec/` with an explicit argv (no shell). Stdout is parsed as an Evidence Batch.
+A sidecar program. bastion spawns it through `exec/` with an explicit argv (no shell). Stdout is parsed as an Evidence Batch.
 
 ```toml
 [[collectors.external]]
@@ -72,11 +72,11 @@ In-repo example: [`examples/connectors/hello-batch/`](../examples/connectors/hel
 ## Built-in file ingest
 
 ```bash
-os-int ingest path/to/bundle.json --format stix --investigation "Example Corp"
-os-int ingest event.json --format misp
-os-int ingest observables.csv --format csv --map kind=type,value=indicator
-os-int ingest observables.json --format json --kind domain
-os-int ingest batch.json --format batch
+bastion ingest path/to/bundle.json --format stix --investigation "Example Corp"
+bastion ingest event.json --format misp
+bastion ingest observables.csv --format csv --map kind=type,value=indicator
+bastion ingest observables.json --format json --kind domain
+bastion ingest batch.json --format batch
 ```
 
 `--format` is `stix`, `misp`, `csv`, `json`, or `batch`. When omitted, the file name is guessed (`stix` / `misp` in the name, `.csv`, `batch` / `.osint.json`, otherwise `.json` as observables). `--kind` is the default entity kind for a single-column CSV. `--map` is `kind=COLUMN,value=COLUMN` (names or 0-based indexes).
@@ -94,11 +94,11 @@ Every imported source and finding is cited on the objects and links it produced.
 
 ### STIX 2.1 export
 
-`os-int export CASE --format stix -o bundle.json` writes a STIX 2.1 bundle (not the investigation archive; `FORMAT_VERSION` is unchanged). Re-ingest with `os-int ingest bundle.json --format stix` into a second empty case.
+`bastion export CASE --format stix -o bundle.json` writes a STIX 2.1 bundle (not the investigation archive; `FORMAT_VERSION` is unchanged). Re-ingest with `bastion ingest bundle.json --format stix` into a second empty case.
 
-| os-int | STIX 2.1 | Notes |
+| bastion | STIX 2.1 | Notes |
 | --- | --- | --- |
-| Domain / hostname | `domain-name` | Hostname sets `x_osint_kind=hostname` so import can restore the kind |
+| Domain / hostname | `domain-name` | Hostname sets `x_bastion_kind=hostname` so import can restore the kind |
 | IP | `ipv4-addr` / `ipv6-addr` | Colon in the value selects IPv6 |
 | Email / URL / username | `email-addr` / `url` / `user-account` | Repository also exports as `url` |
 | ASN | `autonomous-system` | |
@@ -107,17 +107,17 @@ Every imported source and finding is cited on the objects and links it produced.
 | Person / organization | `identity` | `identity_class` individual / organization |
 | Unknown with `stix_type=malware` | `malware` | |
 | Location | `location` | |
-| Phone / other custom kinds | `x-osint-entity` | Custom SCO fallback |
+| Phone / other custom kinds | `x-bastion-entity` | Custom SCO fallback |
 | Finding | `report` | `report_types: ["threat-report"]`; `object_refs` cite related exported entities when sources link them |
 | Note | `note` | Analyst notes |
 | Event with entity links | `observed-data` | `first_observed` / `last_observed` |
-| Relationship | `relationship` | Id `relationship--<rel.id>`; `resolves_to` → `resolves-to`; others `related-to` plus `x_osint_relationship` |
-| TLP on the case or object | `marking-definition` + `object_marking_refs` | Official OASIS TLP UUIDs. Each SDO/SCO/relationship gets `max(case, entity)`. TLP:CLEAR maps to TLP:WHITE. TLP:AMBER+STRICT is a statement marking with `x_osint_marking`. Import restores object markings. |
-| Provenance / Admiralty / tags | `x_osint_provenance` / `x_osint_admiralty` / `x_osint_tags` | Provenance uses COL/EXT/ANL/AI badges. Redaction releases add counts-only `x_osint_redaction_manifest` on the bundle. |
+| Relationship | `relationship` | Id `relationship--<rel.id>`; `resolves_to` → `resolves-to`; others `related-to` plus `x_bastion_relationship` |
+| TLP on the case or object | `marking-definition` + `object_marking_refs` | Official OASIS TLP UUIDs. Each SDO/SCO/relationship gets `max(case, entity)`. TLP:CLEAR maps to TLP:WHITE. TLP:AMBER+STRICT is a statement marking with `x_bastion_marking`. Import restores object markings. |
+| Provenance / Admiralty / tags | `x_bastion_provenance` / `x_bastion_admiralty` / `x_bastion_tags` | Provenance uses COL/EXT/ANL/AI badges. Redaction releases add counts-only `x_bastion_redaction_manifest` on the bundle. |
 
-STIX object ids are deterministic `<stix-type>--<os-int-uuid>` (entity / finding / relationship ids). Absorbed resolution constituents are omitted. Export also accepts `--max-marking` / `--as-of` via the shared `src/export/` pipeline (same as GraphML/CSV/HTML).
+STIX object ids are deterministic `<stix-type>--<bastion-uuid>` (entity / finding / relationship ids). Absorbed resolution constituents are omitted. Export also accepts `--max-marking` / `--as-of` via the shared `src/export/` pipeline (same as GraphML/CSV/HTML).
 
-**Documented gaps (acceptable fidelity):** pages, artifacts, jobs, proposals, resolution bags, audit, members, and per-source collector provenance do not have first-class STIX equivalents. Re-import stores one `SourceKind::Stix` source with provenance `external` (ingest rule); exported `report` / `note` SDOs are not rehydrated as findings/notes today. `x_osint_kind` on observables and identities, `x_osint_relationship` on links, and `x_osint_marking` / `object_marking_refs` are restored; other `x_osint_*` properties stay in the JSON only. Case-level TLP is not written onto the destination investigation row (objects carry the restriction).
+**Documented gaps (acceptable fidelity):** pages, artifacts, jobs, proposals, resolution bags, audit, members, and per-source collector provenance do not have first-class STIX equivalents. Re-import stores one `SourceKind::Stix` source with provenance `external` (ingest rule); exported `report` / `note` SDOs are not rehydrated as findings/notes today. `x_bastion_kind` on observables and identities, `x_bastion_relationship` on links, and `x_bastion_marking` / `object_marking_refs` are restored; other `x_bastion_*` properties stay in the JSON only. Case-level TLP is not written onto the destination investigation row (objects carry the restriction).
 
 Sample fixtures: [`tests/fixtures/ingest/`](../tests/fixtures/ingest/).
 
@@ -155,7 +155,7 @@ Built-in ids: `urlscan` (search), `otx` (indicator general). Unknown ids are ski
 
 ## Resolution bags
 
-Ingest upserts entities on `(kind, canonical value)`. A merge bag is not rewritten. Sources attach to the existing row (the canonical when that value was the winner). Object View still unions constituent sources. Unresolve restores property/source writes; `os-int doctor` / `PRAGMA foreign_key_check` stay clean. Identical re-ingest does not duplicate the source.
+Ingest upserts entities on `(kind, canonical value)`. A merge bag is not rewritten. Sources attach to the existing row (the canonical when that value was the winner). Object View still unions constituent sources. Unresolve restores property/source writes; `bastion doctor` / `PRAGMA foreign_key_check` stay clean. Identical re-ingest does not duplicate the source.
 
 ## See also
 

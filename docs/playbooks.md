@@ -1,13 +1,13 @@
 # Playbooks and automations
 
-A **playbook** is a YAML document: a seed object type plus ordered steps (`collect`, `search_around`, `run_tool`, `assert_finding_template`, `propose_resolve`). os-int runs the collect and tool steps, Search Around is a graph query, and finding templates / merges become **pending proposals**. Nothing from a template is written until you accept it. Automations re-run collect steps and propose Actions on changes; they do not silently write findings.
+A **playbook** is a YAML document: a seed object type plus ordered steps (`collect`, `search_around`, `run_tool`, `assert_finding_template`, `propose_resolve`). bastion runs the collect and tool steps, Search Around is a graph query, and finding templates / merges become **pending proposals**. Nothing from a template is written until you accept it. Automations re-run collect steps and propose Actions on changes; they do not silently write findings.
 
 Built-in collectors stay **passive-only**. Tools marked `active` are refused. Nested playbooks are refused. `RUN_PLAYBOOK` from an agent may only name a bundled id.
 
 ## YAML
 
 ```yaml
-format: os-int-playbook
+format: bastion-playbook
 format_version: 1
 id: domain-infra
 name: Domain infrastructure
@@ -27,7 +27,7 @@ steps:
       reason: Same registrable domain or hostname
 ```
 
-`format` must be `os-int-playbook`. `format_version` newer than **1** is refused. This version is **not** the investigation archive `FORMAT_VERSION` (currently **5**).
+`format` must be `bastion-playbook`. `format_version` newer than **1** is refused. This version is **not** the investigation archive `FORMAT_VERSION` (currently **6**).
 
 | Step | What happens |
 | --- | --- |
@@ -53,14 +53,14 @@ Checked in under [`playbooks/`](../playbooks/) and compiled into the binary:
 ## CLI
 
 ```bash
-os-int playbook list
-os-int playbook validate domain-infra
-os-int playbook validate path/to/custom.yaml
-os-int playbook run domain-infra --investigation "Example Corp" --target example.com
-os-int playbook run domain-infra --investigation "Example Corp" --target example.com --dry-run
-os-int watch playbook --playbook domain-infra --investigation "Example Corp" --target example.com --dry-run
-os-int watch playbook --playbook domain-infra --investigation "Example Corp" --target example.com --once
-os-int watch playbook --playbook domain-infra --investigation "Example Corp" --interval 3600
+bastion playbook list
+bastion playbook validate domain-infra
+bastion playbook validate path/to/custom.yaml
+bastion playbook run domain-infra --investigation "Example Corp" --target example.com
+bastion playbook run domain-infra --investigation "Example Corp" --target example.com --dry-run
+bastion watch playbook --playbook domain-infra --investigation "Example Corp" --target example.com --dry-run
+bastion watch playbook --playbook domain-infra --investigation "Example Corp" --target example.com --once
+bastion watch playbook --playbook domain-infra --investigation "Example Corp" --interval 3600
 ```
 
 `--dry-run` prints planned Actions and applies nothing. It does not create an investigation or investigation directories; the case must already exist (missing names are an error). `--once` runs one watch pass. `--interval` loops until Ctrl+C (cancellation is observed during a pass, not only between intervals). Collect batches apply in **one SQLite transaction** after the steps finish; a cancelled or failed collect applies nothing.

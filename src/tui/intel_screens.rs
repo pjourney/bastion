@@ -19,7 +19,7 @@ pub fn draw_ach(frame: &mut Frame, area: Rect, app: &App, theme: &Theme, focused
         lines.extend(empty_state(
             "No hypotheses yet",
             "Add competing hypotheses, then link evidence with a stance.",
-            "palette: ACH matrix · os-int hypothesis add",
+            "palette: ACH matrix · bastion hypothesis add",
             theme,
         ));
         frame.render_widget(Paragraph::new(lines), area);

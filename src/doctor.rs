@@ -1,4 +1,4 @@
-//! Environment checks used by `os-int doctor` and the welcome screen.
+//! Environment checks used by `bastion doctor` and the welcome screen.
 
 use serde::Serialize;
 

@@ -1,21 +1,21 @@
 # Ontology Exchange Format
 
-Two related payloads move investigation data in and out of os-int:
+Two related payloads move investigation data in and out of bastion:
 
-1. **Investigation archive** — the on-disk export written by `os-int export` (`investigation.osint.json` plus a `files/` tree). This is format `os-int-investigation`, version **`4`**.
-2. **Evidence batch** — the in-memory and connector payload collectors and ingest return. `storage::apply` writes it in one transaction. On disk / sidecar stdout it uses envelope `format` `os-int-evidence-batch`, `format_version` **1** (`ingest::BATCH_FORMAT_VERSION`). That constant is not the archive `FORMAT_VERSION`.
-3. **STIX 2.1 bundle** — `os-int export --format stix` / `os-int ingest --format stix`. A separate envelope (`type: bundle`, `spec_version: 2.1`). It does **not** bump archive `FORMAT_VERSION`. Mapping and gaps: [connectors.md](connectors.md#stix-21).
-4. **GraphML / CSV / HTML dossier** — `os-int export --format graphml|csv|csv-nodes|csv-edges|html` (and API `?format=`). Pure serializers in `src/export/`; shared marking-ceiling + `as_of` pipeline; no archive `FORMAT_VERSION` change.
+1. **Investigation archive** — the on-disk export written by `bastion export` (`investigation.osint.json` plus a `files/` tree). This is format `bastion-investigation`, version **`6`**.
+2. **Evidence batch** — the in-memory and connector payload collectors and ingest return. `storage::apply` writes it in one transaction. On disk / sidecar stdout it uses envelope `format` `bastion-evidence-batch`, `format_version` **1** (`ingest::BATCH_FORMAT_VERSION`). That constant is not the archive `FORMAT_VERSION`.
+3. **STIX 2.1 bundle** — `bastion export --format stix` / `bastion ingest --format stix`. A separate envelope (`type: bundle`, `spec_version: 2.1`). It does **not** bump archive `FORMAT_VERSION`. Mapping and gaps: [connectors.md](connectors.md#stix-21).
+4. **GraphML / CSV / HTML dossier** — `bastion export --format graphml|csv|csv-nodes|csv-edges|html` (and API `?format=`). Pure serializers in `src/export/`; shared marking-ceiling + `as_of` pipeline; no archive `FORMAT_VERSION` change.
 
-This page describes **today’s** shapes from [`src/exchange.rs`](../src/exchange.rs), [`src/model/batch.rs`](../src/model/batch.rs), and [`docs/schema.md`](schema.md), then reserved later-version extension points and the rules for bumping `FORMAT_VERSION`. Version 2 ships **resolution bags** as `data.resolutions`. Version 3 ships **first-class Event objects** as `data.events`. Version 4 ships **structured markings** on `investigation.marking`, **`data.audit`**, and **`data.members`**. Version 5 ships **`data.property_assertions`** (per-property provenance and supersede history; `entities.fields` remains the projection). Playbook YAML is a **separate** envelope (`os-int-playbook`, `PLAYBOOK_FORMAT_VERSION` 1) and is not this archive. Do not emit reserved keys that are not listed as implemented.
+This page describes **today’s** shapes from [`src/exchange.rs`](../src/exchange.rs), [`src/model/batch.rs`](../src/model/batch.rs), and [`docs/schema.md`](schema.md), then reserved later-version extension points and the rules for bumping `FORMAT_VERSION`. Version 2 ships **resolution bags** as `data.resolutions`. Version 3 ships **first-class Event objects** as `data.events`. Version 4 ships **structured markings** on `investigation.marking`, **`data.audit`**, and **`data.members`**. Version 5 ships **`data.property_assertions`** (per-property provenance and supersede history; `entities.fields` remains the projection). Playbook YAML is a **separate** envelope (`bastion-playbook`, `PLAYBOOK_FORMAT_VERSION` 1) and is not this archive. Do not emit reserved keys that are not listed as implemented.
 
 The product thesis is in [VISION.md](../VISION.md). Phase gates are in [PHASED_ROADMAP.md](../PHASED_ROADMAP.md).
 
 ---
 
-## Investigation archive (format version 5)
+## Investigation archive (format version 6)
 
-`os-int export` writes a directory:
+`bastion export` writes a directory:
 
 ```text
 <destination>/
@@ -23,7 +23,7 @@ The product thesis is in [VISION.md](../VISION.md). Phase gates are in [PHASED_R
   files/                      # copy of the investigation directory (if it exists)
 ```
 
-`exchange::MANIFEST_NAME` is `investigation.osint.json`. `exchange::FORMAT_VERSION` is `5`. Version 1–4 archives still import (`events` / `audit` / `members` / `property_assertions` default to empty; `investigation.marking` defaults to `unmarked`; format ≤4 synthesizes active assertions from `entities.fields` on import). Suggested directory name: `<sanitized-investigation-name>-<32 hex digits>` (`exchange::suggested_export_name` uses `Uuid::simple()`, no hyphens).
+`exchange::MANIFEST_NAME` is `investigation.osint.json`. `exchange::FORMAT_VERSION` is `6`. Version 6 renamed the `format` tag to `bastion-investigation`. Version 1–5 archives still import, including archives that still carry the retired format tag (normalized on import). Version 1–4 archives omit later collections (`events` / `audit` / `members` / `property_assertions` default to empty; `investigation.marking` defaults to `unmarked`; format ≤4 synthesizes active assertions from `entities.fields` on import). Suggested directory name: `<sanitized-investigation-name>-<32 hex digits>` (`exchange::suggested_export_name` uses `Uuid::simple()`, no hyphens).
 
 Import accepts either the directory or a path to the JSON file. When the path is a file, `files/` is taken as a sibling of that file.
 
@@ -33,8 +33,8 @@ Import accepts either the directory or a path to the JSON file. When the path is
 
 | Field | Type | Today |
 | --- | --- | --- |
-| `format` | string | Always `os-int-investigation`. |
-| `format_version` | `u32` | `5` (`exchange::FORMAT_VERSION`). Readers accept any version ≤ 5. |
+| `format` | string | Always `bastion-investigation`. |
+| `format_version` | `u32` | `6` (`exchange::FORMAT_VERSION`). Readers accept any version ≤ 6. |
 | `exported_at` | RFC 3339 timestamp | Set at export time (`model::now()`, millisecond UTC). |
 | `audit_chain_head` | string (optional) | Hex SHA-256 of the last `data.audit` row. Omitted when the audit log is empty or on older archives. |
 | `audit_entry_count` | `u64` (optional) | Length of `data.audit`. Omitted on older archives (`#[serde(default)]`). |
@@ -75,7 +75,7 @@ Paths inside `data` stay **relative** to the investigation directory. Export doe
 | `watch_rules` | Declarative passive watch rules. Empty / omitted on older Format-5 archives (`#[serde(default, skip_serializing_if = "Vec::is_empty")]`). Does **not** bump `FORMAT_VERSION`. |
 | `alerts` | Deterministic analytical alerts from watch evaluation. Empty / omitted on older Format-5 archives (`#[serde(default, skip_serializing_if = "Vec::is_empty")]`). Does **not** bump `FORMAT_VERSION`. |
 
-**Not exported:** `ui_state` (last view, last page, agent thread), `playbook_runs`, `automations`, and `resolution_rejections`. Those are local workbench chrome, not case evidence. Playbook YAML lives under [`playbooks/`](../playbooks/) or a path you pass to `os-int playbook run`; it is not packed into the archive.
+**Not exported:** `ui_state` (last view, last page, agent thread), `playbook_runs`, `automations`, and `resolution_rejections`. Those are local workbench chrome, not case evidence. Playbook YAML lives under [`playbooks/`](../playbooks/) or a path you pass to `bastion playbook run`; it is not packed into the archive.
 
 Every investigation-scoped row has `id` (UUID, stable across export/import), `investigation_id`, and `seq` (per-table short reference: `P-1`, `S-12`, `E-4`, …), with two exceptions: `page_entities` is only `{ page_id, entity_id }` (no `id`, `investigation_id`, or `seq`), and `JobRecord.investigation_id` is `Option<Uuid>`. Short refs are not unique across tables.
 
@@ -153,7 +153,7 @@ Object-level markings are optional keys on `entities.fields` (`marking`). They d
 
 ### Marking-ceiling release
 
-`os-int export CASE --max-marking tlp-green` (and `os-int report … --max-marking …`, plus `GET /v1/investigations/{id}/export?max_marking=` / `…/report?max_marking=`) run the pure redactor in `model/redaction.rs` before writing. Effective marking is `investigation.marking.restrict(object_marking)` (Unmarked objects inherit the case marking). Records above the ceiling are removed (including hypotheses whose marking exceeds the ceiling, and hypothesis evidence that points at stripped hypotheses or stripped evidence); dangling foreign keys on survivors are cleared; remaining audit rows are resealed so import + `audit verify` succeed. Schema is **V11** (hypotheses); archive `FORMAT_VERSION` stays at **5**.
+`bastion export CASE --max-marking tlp-green` (and `bastion report … --max-marking …`, plus `GET /v1/investigations/{id}/export?max_marking=` / `…/report?max_marking=`) run the pure redactor in `model/redaction.rs` before writing. Effective marking is `investigation.marking.restrict(object_marking)` (Unmarked objects inherit the case marking). Records above the ceiling are removed (including hypotheses whose marking exceeds the ceiling, and hypothesis evidence that points at stripped hypotheses or stripped evidence); dangling foreign keys on survivors are cleared; remaining audit rows are resealed so import + `audit verify` succeed. Schema is **V11** (hypotheses); archive `FORMAT_VERSION` stays at **6**.
 
 ### `data.property_assertions` (format version 5)
 
@@ -197,10 +197,10 @@ Collectors do not write SQLite. They return an `EvidenceBatch` (`src/model/batch
 This is the ingest shape connectors emit as JSON. It is **not** `investigation.osint.json`. The public sidecar / file envelope is:
 
 ```json
-{ "format": "os-int-evidence-batch", "format_version": 1, "batch": { … } }
+{ "format": "bastion-evidence-batch", "format_version": 1, "batch": { … } }
 ```
 
-`ingest::BATCH_FORMAT_VERSION` is **1**. A raw batch object (no envelope) is accepted. Versions greater than 1 are refused. An `os-int-investigation` archive is refused here (`os-int import` is the archive path). Do not overload the archive `FORMAT_VERSION` (currently **5**). Protocol, caps, and examples: [connectors.md](connectors.md). Optional `events` on a batch is additive (`#[serde(default)]`) and does not bump the batch envelope.
+`ingest::BATCH_FORMAT_VERSION` is **1**. A raw batch object (no envelope) is accepted. Versions greater than 1 are refused. A `bastion-investigation` archive is refused here (`bastion import` is the archive path). Do not overload the archive `FORMAT_VERSION` (currently **6**). Protocol, caps, and examples: [connectors.md](connectors.md). Optional `events` on a batch is additive (`#[serde(default)]`) and does not bump the batch envelope.
 
 | Field | Role |
 | --- | --- |
@@ -255,7 +255,7 @@ Reserved **`EvidenceBatch` keys** for a future connector protocol: `objects`, `l
 
 ## `FORMAT_VERSION` bump rules
 
-`FORMAT_VERSION` lives in `src/exchange.rs` and is **`5`**. Phase 3 added `resolutions` (1 → 2). Phase 6 added `events` (2 → 3). Phase 7 added markings, `data.audit`, and `data.members` (3 → 4). Property assertions added `data.property_assertions` (4 → 5) so history and per-property provenance survive round-trip. Version-1–4 archives still import (`resolutions` / `events` / `audit` / `members` / `property_assertions` default to empty; `marking` defaults to unmarked; ≤4 synthesizes assertions from fields). Import still rejects any archive whose `format_version` is **greater** than the running binary.
+`FORMAT_VERSION` lives in `src/exchange.rs` and is **`6`**. Phase 3 added `resolutions` (1 → 2). Phase 6 added `events` (2 → 3). Phase 7 added markings, `data.audit`, and `data.members` (3 → 4). Property assertions added `data.property_assertions` (4 → 5) so history and per-property provenance survive round-trip. Version 6 renamed the format tag to `bastion-investigation`. Version-1–5 archives still import (`resolutions` / `events` / `audit` / `members` / `property_assertions` default to empty; `marking` defaults to unmarked; ≤4 synthesizes assertions from fields). Import still rejects any archive whose `format_version` is **greater** than the running binary.
 
 Checked-in proof: `tests/fixtures/archives/v1-minimal/investigation.osint.json` (no `decided_by`, no `resolutions`, no `events`, no `audit`) plus `export_then_import_round_trips`, `export_import_preserves_resolution_bags`, `export_import_preserves_events_and_rename_remaps_them`, and `export_import_preserves_marking_and_audit_and_rename_remaps_them`. `--rename` remaps every record UUID, including `events.id`, `audit.id`, and `audit.target_ids`.
 
@@ -263,7 +263,7 @@ Cross-phase rule (roadmap): a format bump **and** import compatibility notes lan
 
 ### Must bump
 
-Bump `FORMAT_VERSION` (1 → 2 → 3 → 4 → 5, never reuse a number) when any of the following is true:
+Bump `FORMAT_VERSION` (1 → 2 → 3 → 4 → 5 → 6, never reuse a number) when any of the following is true:
 
 1. A required field is added, removed, renamed, or retyped on the manifest or on `InvestigationData` (or a nested record that has no default).
 2. A new first-class collection must survive export → import (resolution bags, audit, first-class Event objects, structured markings). Silent drop by a v1 reader is not acceptable — the higher version makes old binaries refuse the file instead of losing data.
@@ -277,7 +277,7 @@ Bump `FORMAT_VERSION` (1 → 2 → 3 → 4 → 5, never reuse a number) when any
 - Additive open-enum keys (`EntityKind::Other`, new relationship verbs). Unknown kind strings already round-trip.
 - Documentation-only or TUI-only changes.
 - `EvidenceBatch` field additions that are not part of the archive. The batch file/sidecar envelope has its **own** version constant (`ingest::BATCH_FORMAT_VERSION`, currently 1). Bump that constant — not archive `FORMAT_VERSION` — when the envelope gains a required field.
-- Playbook YAML (`os-int-playbook`, `PLAYBOOK_FORMAT_VERSION` 1) and SQLite `playbook_runs` / `automations` tables. Those are not archive collections. Newer playbook YAML is refused by the playbook parser; it does not bump investigation `FORMAT_VERSION`.
+- Playbook YAML (`bastion-playbook`, `PLAYBOOK_FORMAT_VERSION` 1) and SQLite `playbook_runs` / `automations` tables. Those are not archive collections. Newer playbook YAML is refused by the playbook parser; it does not bump investigation `FORMAT_VERSION`.
 
 If an optional field is load-bearing (resolution, markings that must not be stripped, audit), bump anyway so a down-level binary does not import a silent subset and re-export it as complete.
 
@@ -294,7 +294,7 @@ In the same PR:
 
 - Do not set `#[serde(deny_unknown_fields)]` on `ArchiveManifest` or `InvestigationData` while version 1 is current; that blocks the optional-field path.
 - Do not bump the version for vanity or for a field that is not read on import.
-- Do not name or imply a third-party investigation-platform product in the format string. The format name stays `os-int-investigation`.
+- Do not name or imply a third-party investigation-platform product in the format string. The format name stays `bastion-investigation`.
 
 ---
 

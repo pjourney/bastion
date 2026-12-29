@@ -23,7 +23,7 @@ use super::temporal::{TemporalQuery, snapshot_as_of};
 use super::workspace::InvestigationData;
 
 /// Envelope prefix stored in [`SavedView::description`] for Graph Canvas lenses.
-pub const GRAPH_LENS_ENVELOPE_PREFIX: &str = "os-int:graph-lens-v1:";
+pub const GRAPH_LENS_ENVELOPE_PREFIX: &str = "bastion:graph-lens-v1:";
 
 /// Maximum sample matches attached to a studio library row.
 pub const MAX_STUDIO_SAMPLE_MATCHES: usize = 8;
@@ -816,7 +816,7 @@ mod tests {
             2,
             "canvas",
             "degree >= 0",
-            "os-int:graph-lens-v1:{}",
+            "bastion:graph-lens-v1:{}",
             None,
         ));
         let lenses = build_views_studio(

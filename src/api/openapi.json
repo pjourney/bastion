@@ -3,7 +3,7 @@
   "info": {
     "title": "Bastion Local API",
     "version": "0.1.0",
-    "description": "Bastion Local API. Localhost read + Action propose API. Actions stay pending until an analyst accepts them in the workbench. Bind defaults to 127.0.0.1. Send Authorization: Bearer <token> (or X-Osint-Token)."
+    "description": "Bastion Local API. Localhost read + Action propose API. Actions stay pending until an analyst accepts them in the workbench. Bind defaults to 127.0.0.1. Send Authorization: Bearer <token> (or X-Bastion-Token)."
   },
   "servers": [
     { "url": "http://127.0.0.1:8743" }
@@ -161,7 +161,7 @@
     "/v1/portfolio/matrix": {
       "get": {
         "summary": "Multi-case portfolio analytics matrix",
-        "description": "Read-only store-wide operations matrix: per-case health, pairwise canonical-entity overlap + Jaccard, TLP distribution, SHA-256 audit-chain integrity, pending AI proposals, watchlist alerts, and shared-entity hotspots. Optional max_marking omits above-ceiling investigations entirely (counted only in redacted_case_count; names/IDs/counts never leak) and redacts each visible case before counts and overlap math. Optional q filters case names; sort is risk|entities|alerts|proposals|name (default risk). Invalid marking or sort → 400. No schema or Format 5 bump.",
+        "description": "Read-only store-wide operations matrix: per-case health, pairwise canonical-entity overlap + Jaccard, TLP distribution, SHA-256 audit-chain integrity, pending AI proposals, watchlist alerts, and shared-entity hotspots. Optional max_marking omits above-ceiling investigations entirely (counted only in redacted_case_count; names/IDs/counts never leak) and redacts each visible case before counts and overlap math. Optional q filters case names; sort is risk|entities|alerts|proposals|name (default risk). Invalid marking or sort → 400. No schema or Format 6 bump.",
         "parameters": [
           { "name": "max_marking", "in": "query", "required": false, "schema": { "type": "string" } },
           { "name": "q", "in": "query", "required": false, "schema": { "type": "string" } },
@@ -177,7 +177,7 @@
     "/v1/cases/studio": {
       "get": {
         "summary": "Case Portfolio, Archive Interop & Diagnostics Studio",
-        "description": "System doctor (schema 19, Format 5, FTS5 health, audit-chain integrity, locked safety posture) plus deterministically sorted portfolio rows. Optional max_marking omits above-ceiling cases and redacts counts. Invalid marking → 400. No schema or Format 5 bump.",
+        "description": "System doctor (schema 19, Format 6, FTS5 health, audit-chain integrity, locked safety posture) plus deterministically sorted portfolio rows. Optional max_marking omits above-ceiling cases and redacts counts. Invalid marking → 400. No schema or Format 6 bump.",
         "parameters": [
           { "name": "max_marking", "in": "query", "required": false, "schema": { "type": "string" } }
         ],
@@ -190,7 +190,7 @@
     },
     "/v1/investigations/{id}/archive/preview": {
       "post": {
-        "summary": "Read-only Format 5 archive export preview (zero_writeback: true)",
+        "summary": "Read-only Format 6 archive export preview (zero_writeback: true)",
         "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
         "requestBody": {
           "required": false,
@@ -213,7 +213,7 @@
     },
     "/v1/cases/archive/import/preview": {
       "post": {
-        "summary": "Read-only Format 5 archive import dry-run (zero_writeback, never overwrites)",
+        "summary": "Read-only Format 6 archive import dry-run (zero_writeback, never overwrites)",
         "requestBody": {
           "required": true,
           "content": {
@@ -238,7 +238,7 @@
     },
     "/v1/cases/archive/import/commit": {
       "post": {
-        "summary": "Confirmed Format 5 archive import into a brand-new investigation",
+        "summary": "Confirmed Format 6 archive import into a brand-new investigation",
         "requestBody": {
           "required": true,
           "content": {
@@ -548,7 +548,7 @@
     "/v1/investigations/{id}/triage/batch": {
       "post": {
         "summary": "Bulk Triage & Multi-Entity Batch Operations Studio",
-        "description": "Dry-run (default) or audited apply of a multi-entity triage batch. Payload cap 32 KiB. entity_ids must be 1..=100 distinct UUIDs. Invalid UUID, missing, or above-ceiling entity_id returns generic 404. Investigation above ceiling or missing returns 404 investigation not found. dry_run defaults true and writes nothing. Apply requires a non-empty reason and appends one SHA-256 bulk_triage audit event. Never rewrites entity provenance. Stay on schema V17; archive Format 5 unchanged.",
+        "description": "Dry-run (default) or audited apply of a multi-entity triage batch. Payload cap 32 KiB. entity_ids must be 1..=100 distinct UUIDs. Invalid UUID, missing, or above-ceiling entity_id returns generic 404. Investigation above ceiling or missing returns 404 investigation not found. dry_run defaults true and writes nothing. Apply requires a non-empty reason and appends one SHA-256 bulk_triage audit event. Never rewrites entity provenance. Stay on schema V17; archive Format 6 unchanged.",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
         ],
@@ -2646,7 +2646,7 @@
     "/v1/investigations/{id}/audit/studio": {
       "get": {
         "summary": "Audit Trail, Tamper-Evidence & Forensic Custody Explorer Studio",
-        "description": "Read-only SHA-256 hash-chain verification, TLP-redacted forensic ledger, and deterministic telemetry. marking_ceiling (max_marking alias) hides above-ceiling entity/evidence/link/hypothesis labels as [REDACTED] before q matching so search cannot oracle-probe hidden objects. Unknown or above-ceiling investigation returns 404 with no existence leak. Invalid RFC3339, event_kind, marking, or limit (valid 1..=1000, default 200) returns 400. Never writes SQLite. Schema V17 / Format 5 unchanged.",
+        "description": "Read-only SHA-256 hash-chain verification, TLP-redacted forensic ledger, and deterministic telemetry. marking_ceiling (max_marking alias) hides above-ceiling entity/evidence/link/hypothesis labels as [REDACTED] before q matching so search cannot oracle-probe hidden objects. Unknown or above-ceiling investigation returns 404 with no existence leak. Invalid RFC3339, event_kind, marking, or limit (valid 1..=1000, default 200) returns 400. Never writes SQLite. Schema V17 / Format 6 unchanged.",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
           { "name": "marking_ceiling", "in": "query", "schema": { "type": "string" } },
@@ -2942,7 +2942,7 @@
     "/v1/blueprints/studio": {
       "get": {
         "summary": "Investigation Blueprints & Guided Onboarding Studio catalog",
-        "description": "Returns the four curated passive OSINT blueprints with passive_only, no_active_collectors, and no_ai_writeback locked true. Optional investigation_id annotates every schema/watchlist/view/hypothesis item as new vs already_present after TLP ceiling filtering (marking_ceiling alias max_marking). Unknown investigation or above-ceiling case → 404. Invalid marking → 400. Read-only; Schema V17 / Format 5 unchanged.",
+        "description": "Returns the four curated passive OSINT blueprints with passive_only, no_active_collectors, and no_ai_writeback locked true. Optional investigation_id annotates every schema/watchlist/view/hypothesis item as new vs already_present after TLP ceiling filtering (marking_ceiling alias max_marking). Unknown investigation or above-ceiling case → 404. Invalid marking → 400. Read-only; Schema V17 / Format 6 unchanged.",
         "parameters": [
           { "name": "investigation_id", "in": "query", "schema": { "type": "string" } },
           { "name": "max_marking", "in": "query", "schema": { "type": "string" } },
@@ -3234,7 +3234,7 @@
               "type": "string",
               "enum": ["archive", "stix", "graphml", "csv_nodes", "csv_edges", "html"]
             },
-            "description": "archive (default Format 5 JSON), stix, graphml, csv_nodes, csv_edges, or html."
+            "description": "archive (default Format 6 JSON), stix, graphml, csv_nodes, csv_edges, or html."
           },
           {
             "name": "max_marking",

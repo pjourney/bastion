@@ -1,4 +1,4 @@
-//! Subprocess execution. Every external program os-int runs (tools, git, agents) goes through
+//! Subprocess execution. Every external program bastion runs (tools, git, agents) goes through
 //! `run`, which:
 //!
 //! * never uses a shell — the program and each argument are passed verbatim,
@@ -33,7 +33,7 @@ pub struct CommandSpec {
     pub program: String,
     /// Arguments, already rendered. Placeholders have been substituted by the caller.
     pub args: Vec<String>,
-    /// Working directory. `None` inherits the os-int process directory.
+    /// Working directory. `None` inherits the bastion process directory.
     pub cwd: Option<PathBuf>,
     /// Extra environment variables. The rest of the environment is inherited.
     pub env: Vec<(String, String)>,
@@ -476,7 +476,7 @@ mod tests {
     #[tokio::test]
     async fn missing_programs_are_reported() {
         let spec = CommandSpec::new(
-            "os-int-definitely-missing-program",
+            "bastion-definitely-missing-program",
             Vec::new(),
             Duration::from_secs(5),
         );

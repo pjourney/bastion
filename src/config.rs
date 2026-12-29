@@ -33,7 +33,7 @@ pub fn require_timeout_seconds(seconds: u64, field: &str) -> Result<()> {
 }
 
 pub const DEFAULT_USER_AGENT: &str = concat!(
-    "os-int/",
+    "bastion/",
     env!("CARGO_PKG_VERSION"),
     " (+https://github.com/pjourney/bastion)"
 );
@@ -71,7 +71,7 @@ pub struct Config {
     pub tools: ToolsConfig,
     /// Local actor recorded on audit rows. Empty values fall back to the environment.
     pub identity: IdentityConfig,
-    /// Localhost ontology HTTP API (`os-int serve`).
+    /// Localhost ontology HTTP API (`bastion serve`).
     pub api: ApiConfig,
     /// MCP server ceiling and outbound servers Bastion may call.
     pub mcp: McpConfig,
@@ -195,9 +195,9 @@ impl Default for NetworkConfig {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ApiConfig {
-    /// Bind address. Defaults to loopback. `os-int serve` uses this unless `--bind` is set.
+    /// Bind address. Defaults to loopback. `bastion serve` uses this unless `--bind` is set.
     pub bind: String,
-    /// Bearer token. Empty means `os-int serve` mints an ephemeral token and prints it.
+    /// Bearer token. Empty means `bastion serve` mints an ephemeral token and prints it.
     pub token: String,
 }
 
@@ -257,7 +257,7 @@ pub struct CollectorConfig {
     pub max_subdomains: u32,
     /// Cap on public profile URL checks in the username pack.
     pub max_username_profiles: u32,
-    /// Largest STIX / MISP / CSV / batch file `os-int ingest` will read.
+    /// Largest STIX / MISP / CSV / batch file `bastion ingest` will read.
     pub max_ingest_bytes: u64,
     /// Sidecar programs that print Evidence Batch JSON on stdout.
     pub external: Vec<ExternalCollectorConfig>,
@@ -284,7 +284,7 @@ impl Default for CollectorConfig {
     }
 }
 
-/// A sidecar that prints `os-int-evidence-batch` JSON on stdout.
+/// A sidecar that prints `bastion-evidence-batch` JSON on stdout.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ExternalCollectorConfig {
@@ -516,8 +516,8 @@ history_turns = 4
 # input = "argument"
 
 [network]
-# Defaults to "os-int/<version> (+https://github.com/pjourney/bastion)".
-# user_agent = "os-int"
+# Defaults to "bastion/<version> (+https://github.com/pjourney/bastion)".
+# user_agent = "bastion"
 request_timeout_seconds = 20
 connect_timeout_seconds = 10
 # Maximum bytes kept from a single HTTP response body.
@@ -542,7 +542,7 @@ max_username_profiles = 8
 max_ingest_bytes = 20971520
 # Optional local geo database. JSON `{ "records": [{ "network", "country", "latitude", "longitude" }] }`
 # or an MMDB file. Lookups stay on disk; missing files degrade without crashing.
-# geo_db_path = "/var/lib/os-int/GeoLite2-City.mmdb"
+# geo_db_path = "/var/lib/bastion/GeoLite2-City.mmdb"
 
 # Sidecar that prints Evidence Batch JSON on stdout. See docs/connectors.md.
 # [[collectors.external]]

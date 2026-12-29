@@ -1,7 +1,7 @@
 //! Interoperability exporters: STIX 2.1, GraphML, CSV graph views, offline HTML dossiers.
 //!
 //! Pure serializers over a prepared investigation snapshot. No SQLite I/O, no schema migration,
-//! and no archive Format 5 changes. Every format shares the same pre-export pipeline:
+//! and no archive Format 6 changes. Every format shares the same pre-export pipeline:
 //! optional bi-temporal `as_of`, optional marking-ceiling redaction, absorbed-entity exclusion,
 //! deterministic ordering, and graph analytics enrichment.
 

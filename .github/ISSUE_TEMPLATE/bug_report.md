@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in os-int did not work as expected
+about: Something in bastion did not work as expected
 title: ""
 labels: bug
 ---
@@ -21,13 +21,13 @@ A synthetic target (`example.com`, a file under `/tmp`) is ideal. Leave real inv
 
 ## Environment
 
-`os-int doctor` output, with home-directory paths trimmed if you prefer:
+`bastion doctor` output, with home-directory paths trimmed if you prefer:
 
 ```text
 
 ```
 
-- os-int version (`os-int --version`):
+- bastion version (`bastion --version`):
 - OS:
 - Terminal and size (minimum 80×24; Inspector becomes a drawer below 110 columns):
 - Install method: `cargo install --path .` / `cargo install --git` / other
@@ -35,11 +35,11 @@ A synthetic target (`example.com`, a file under `/tmp`) is ideal. Leave real inv
 
 ## Logs
 
-Logs are daily files under the data directory. `os-int config` prints the log directory (`~/.local/share/os-int/logs` on Linux).
+Logs are daily files under the data directory. `bastion config` prints the log directory (`~/.local/share/bastion/logs` on Linux).
 
 Paste the relevant lines, or attach the file. Redact tokens, cookies, and personal data first. Pass `--debug` and retry once if the default log does not show the failure.
 
 ## Checklist
 
 - [ ] I searched existing issues for the same failure
-- [ ] This is a defect in os-int, not a question about a third-party OSINT result
+- [ ] This is a defect in bastion, not a question about a third-party OSINT result

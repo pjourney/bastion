@@ -1,6 +1,6 @@
 # Bastion user guide
 
-This is the complete guide to using Bastion (formerly `os-int`): the workbench, the collectors, the agent, the command line, and the configuration file. The primary CLI binary is `bastion`; `os-int` remains a compatibility alias. For a shorter introduction, start with the [README](../README.md). **New users:** [install](install.md), then import [`examples/demo-case/`](../examples/demo-case/) and press `g` then `s`. For copy-paste sessions, see [examples](examples.md). For how the code is put together, see [ARCHITECTURE.md](ARCHITECTURE.md).
+This is the complete guide to using Bastion: the workbench, the collectors, the agent, the command line, and the configuration file. The CLI binary is `bastion`. For a shorter introduction, start with the [README](../README.md). **New users:** [install](install.md), then import [`examples/demo-case/`](../examples/demo-case/) and press `g` then `s`. For copy-paste sessions, see [examples](examples.md). For how the code is put together, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Contents
 
@@ -104,20 +104,22 @@ Collectors record relationships with a small set of verbs. Any snake_case phrase
 Run `bastion config` to print the paths this process will use. Resolution order:
 
 1. `--config` / `--data-dir` on the command line
-2. `BASTION_CONFIG` / `BASTION_DATA_DIR`, then `OS_INT_CONFIG` / `OS_INT_DATA_DIR`
+2. `BASTION_CONFIG` / `BASTION_DATA_DIR`
 3. `storage.data_dir` in the config file (data directory only)
-4. The platform default (`os-int` directories, unless a `bastion` directory already exists)
+4. The platform default (`bastion` directories)
 
 | Platform | Config file | Data directory |
 | --- | --- | --- |
-| Linux | `~/.config/os-int/config.toml` | `~/.local/share/os-int/` |
-| macOS | `~/Library/Application Support/os-int/config.toml` | `~/Library/Application Support/os-int/` |
-| Windows | `%APPDATA%\os-int\config.toml` | `%APPDATA%\os-int\` |
+| Linux | `~/.config/bastion/config.toml` | `~/.local/share/bastion/` |
+| macOS | `~/Library/Application Support/bastion/config.toml` | `~/Library/Application Support/bastion/` |
+| Windows | `%APPDATA%\bastion\config.toml` | `%APPDATA%\bastion\` |
+
+On first launch, if those Bastion directories are missing and a pre-Bastion layout exists, Bastion copies the old tree into the Bastion paths. The original files stay in place. Retired environment variables are ignored and print a warning that names the `BASTION_*` replacement.
 
 ```text
 <data_dir>/
-  os-int.sqlite3                     structured records
-  logs/os-int.log.YYYY-MM-DD         tracing output (never the TUI)
+  bastion.sqlite3                     structured records
+  logs/bastion.log.YYYY-MM-DD         tracing output (never the TUI)
   cache/rdap/*.json                  IANA RDAP bootstrap cache
   investigations/<uuid>/
     snapshots/ab/abcdef….bin         content-addressed HTTP bodies, RDAP JSON, …
@@ -152,7 +154,7 @@ With no subcommand, Bastion opens the terminal interface on your last investigat
 
 An investigation screen is always three panes: **Rail**, **Board**, and **Inspector**. The Rail has six destinations on keys `1`–`6`: Case, Entities, Evidence, Graph, Review, Jobs. The Inspector is a 44-column side pane; below 110 columns it becomes a bottom drawer (40% height). It is never hidden. Below 80 columns the Rail collapses to digits. The minimum comfortable size is 80×24. `z` zooms the Board; any key returns.
 
-Motion only tells you about state: a skippable boot splash on cold start, braille job spinners, a slower ◆ agent pulse, known-size progress bars, a focus pulse, the Inspector drawer slide, graph hop reveals with `+` markers, toasts (refusals always say why), the Review confirm bar (it never auto-confirms), and a radar sweep while a passive collector is observing. `ui.motion = full | reduced | off`. `--plain`, a screen reader (`BASTION_PLAIN` or `OS_INT_PLAIN`), `NO_COLOR`, and `TERM=dumb` force off. Idle holds no timer. Palette **Theme** (`:theme`) cycles Cockpit Dark, Light, Mono, Phosphor, and Amber live; `y` saves, Esc reverts. `?` on that overlay reverts the preview and opens help.
+Motion only tells you about state: a skippable boot splash on cold start, braille job spinners, a slower ◆ agent pulse, known-size progress bars, a focus pulse, the Inspector drawer slide, graph hop reveals with `+` markers, toasts (refusals always say why), the Review confirm bar (it never auto-confirms), and a radar sweep while a passive collector is observing. `ui.motion = full | reduced | off`. `--plain`, a screen reader (`BASTION_PLAIN`), `NO_COLOR`, and `TERM=dumb` force off. Idle holds no timer. Palette **Theme** (`:theme`) cycles Cockpit Dark, Light, Mono, Phosphor, and Amber live; `y` saves, Esc reverts. `?` on that overlay reverts the preview and opens help.
 
 Entities and Evidence are real tables (column headers, display-width truncation, `/` filter). `/` accepts `kind:ip`, `src:ct`, `prov:ai`, `sort:-seen`, and free text. Every fact row shows a provenance glyph (`●` collected, `◇` original, `✎` analyst, `◆` accepted AI; ASCII: `C X A *`) and a source count. The Inspector Sources tab is the full source chain for the selected object. History is per-object. Empty boards show a hint, not a fake `(no …)` row. Loading uses skeleton rows. Errors stay in an inline panel until you dismiss them with `x`.
 
@@ -180,7 +182,7 @@ Bastion remembers the last view, page, and agent thread for each investigation.
 
 **Review** (`5`) is the only place AI, playbook, and merge proposals wait. Each row previews exactly what it will write and lists cited sources. `Shift+A` then `y` accepts. Enter never writes. A citation that points at a missing source blocks accept. Accepted AI items keep the ◆ glyph permanently. The CLI equivalent is `bastion review list|accept|reject` — accept and reject require `--yes` or an interactive `y`. There is no non-confirmed AI accept.
 
-`--plain` (and `OS_INT_PLAIN`) is the screen-reader path: ASCII glyphs, motion off, and a linear Rail / Board / Inspector stack so a reader hears headings in order, not spinner churn.
+`--plain` (and `BASTION_PLAIN`) is the screen-reader path: ASCII glyphs, motion off, and a linear Rail / Board / Inspector stack so a reader hears headings in order, not spinner churn.
 
 ### Command palette
 
@@ -285,7 +287,7 @@ Beyond Search Around, Bastion can answer path and structure questions on the sam
 - **Bounded cycles** — `bastion graph cycles CASE [--directed|--undirected] [--max-len 5] [--limit 50] [--max-marking …] [--json]`. Directed by default (`from → to`); undirected cycles require length ≥ 3. Canonical rotate/dedupe; visit budget keeps dense graphs safe. Bounds: `max_len` 2..=8, `limit` 1..=500.
 - **Ego-network diff** — `bastion graph ego-diff CASE ENTITY --from RFC3339 --to RFC3339 [--depth 2] [--as-of-axis valid_time|transaction_time] [--known-at …] [--max-marking …] [--json]`. Depth-hop neighborhood delta (entities / relationships / property assertion value sets). Rejects `from > to` and out-of-range depth (1..=6).
 - **Time-bounded links** — `bastion graph link CASE FROM KIND TO [--valid-from RFC3339] [--valid-to RFC3339]` and `bastion graph set-validity CASE R-n [--valid-from …] [--valid-to …]`. Open ends are unbounded; inverted ranges are refused.
-- **Pinned analytical lenses (embedded UI)** — On Graph Workbench and Triad, **Lenses** pins the current layout, search/kind/provenance filters, TLP ceiling, temporal as-of / diff stamps, and selection into a Saved View whose description carries a typed `os-int:graph-lens-v1:` JSON envelope (query stays a valid OQL placeholder). **Apply Lens** restores the snapshot; **Delete** uses the existing views API. Session-only Triad lenses remain available beside pinned ones.
+- **Pinned analytical lenses (embedded UI)** — On Graph Workbench and Triad, **Lenses** pins the current layout, search/kind/provenance filters, TLP ceiling, temporal as-of / diff stamps, and selection into a Saved View whose description carries a typed `bastion:graph-lens-v1:` JSON envelope (query stays a valid OQL placeholder). **Apply Lens** restores the snapshot; **Delete** uses the existing views API. Session-only Triad lenses remain available beside pinned ones.
 - **Presentation export (embedded UI)** — **Export** renders a deterministic dark workbench SVG (TLP banners, lens caption, EntityKind colors, COL/EXT/ANL/AI badges, legend), optional PNG via canvas, visible-subgraph GraphML, or copy-SVG. Strict XML escaping; no external font/image/script URLs.
 - **Graph Canvas 2.0 (embedded UI)** — Graph Workbench Search Around toolbar (seed, 1–3 hops, kind/provenance/predicate filters, live TLP ceiling, bi-temporal `as_of` + `valid`/`recorded` axis), deterministic Force / Radial / Hierarchy / Community layouts, click-to-pin, Fit / Fit-to-Selection, structural overlays (community colors, centrality sizing, bridge/articulation halos, shortest-path highlight), synchronized mini-map, and an inspector drawer with provenance, Admiralty, TLP, Object Explorer / Search Around / Bi-Temporal / Timeline jumps, and a confirm-gated **Add Analyst Link** (`ANL` via `POST …/relationships` — never silent AI writeback). Overlay payload: `GET /v1/investigations/{id}/graph/workbench`. JSON/CSV export of the visible subgraph is local-only.
 
@@ -359,7 +361,7 @@ bastion audit verify
 
 ### Release signing (chain of custody)
 
-Exported deliverables (Format 5 archives, STIX bundles, GraphML/CSV, HTML dossiers, or any file/directory set) can carry an Ed25519 attestation for offline chain-of-custody checks. Signing is optional and does not change archive Format 5 or the SQLite schema.
+Exported deliverables (Format 6 archives, STIX bundles, GraphML/CSV, HTML dossiers, or any file/directory set) can carry an Ed25519 attestation for offline chain-of-custody checks. Signing is optional and does not change archive Format 6 or the SQLite schema.
 
 ```bash
 bastion release keygen --output ./keys/analyst.key --label analyst
@@ -553,7 +555,7 @@ Sidecars that print Evidence Batch JSON are `[[collectors.external]]`. Optional 
 
 **STIX 2.1 Indicator Studio (embedded UI)** — Rail **STIX Studio** (`g x`) opens export preview with a TLP ceiling, indicator table (Inspect / Open in Graph), JSON bundle download, and RFC 4180 CSV. The import tab dry-runs a local bundle (`zero_writeback: true`), shows EXT candidates, preserved TLP, potential duplicates (never auto-merged), and skipped types, then commits only after **Commit to Investigation (EXT Provenance)**.
 
-**Cases & Archives Studio (embedded UI)** — Rail **Cases & Archives** (`g f`) opens the portfolio doctor (schema V17 / Format 5, FTS5, audit-chain health), searchable case table with **Activate Case** and inline **Create New Case**, TLP-redacted Format 5 export preview + download, and archive import that dry-runs first (`zero_writeback: true`) then commits only into a **new** case after **Confirm Import into New Case**. Import never overwrites an existing investigation.
+**Cases & Archives Studio (embedded UI)** — Rail **Cases & Archives** (`g f`) opens the portfolio doctor (schema V17 / Format 6, FTS5, audit-chain health), searchable case table with **Activate Case** and inline **Create New Case**, TLP-redacted Format 6 export preview + download, and archive import that dry-runs first (`zero_writeback: true`) then commits only into a **new** case after **Confirm Import into New Case**. Import never overwrites an existing investigation.
 
 **Portfolio Operations Studio (embedded UI)** — Rail **Portfolio** (`g u`) opens the store-wide operations matrix: KPI ribbon (visible cases + redacted badge, entities and bridges, pending AI backlog, active alerts, audit-chain integrity), sortable case table with provenance mix and pressure bands, N×N cross-case overlap heatmap, shared-entity hotspots, and TLP / governance posture. The studio honors the global TLP ceiling, works in the split-pane workbench, and exports the current filtered matrix as offline JSON or CSV. Pressure score = `active_alerts*5 + pending_proposals*3 + resolution_candidates*2 + 25` when the SHA-256 audit chain is broken (`critical` ≥ 25 or broken chain; `elevated` ≥ 10; otherwise `nominal`).
 
@@ -717,7 +719,7 @@ Earlier turns of the same thread are included, up to `agent.history_turns` (defa
 If the agent wants Bastion to change the case, it appends a fenced JSON block. Bastion stores those as proposals and opens them in **Review** (`5`). Nothing is written until you accept with `Shift+A` then `y`. Enter, `a`, and `y` alone never write. A citation that points at a missing source blocks accept.
 
 ````text
-```os-int-actions
+```bastion-actions
 [
   {"action":"ADD_FINDING","title":"Apex redirects to www","details":"…","confidence":"high","sources":["S-1"]},
   {"action":"ADD_NOTE","body":"…"},
@@ -779,7 +781,7 @@ bastion import ./example-corp
 bastion import ./example-corp --rename
 ```
 
-The directory contains `investigation.osint.json` (format `os-int-investigation`, version 5) plus a `files/` tree of the investigation's snapshots, notes artifacts, and reports. Paths inside the manifest are relative. Export and import skip symbolic links in that tree instead of following them. Version-1–4 archives still import (empty `data.resolutions` / `data.events` / `data.audit` / `data.property_assertions`; unmarked; ≤4 synthesizes assertions from `entities.fields`). Import refuses an archive whose investigation id already exists, unless you pass `--rename`, which assigns a new investigation id, remaps every record UUID (including resolution bags, Events, audit rows, and property assertions), and copies the files under the new id. `--format geojson` writes a FeatureCollection instead of an archive. `--format stix` writes a STIX 2.1 bundle (see [connectors.md](connectors.md#stix-21)). `--format graphml` writes GraphML 1.0 for Gephi/Maltego. `--format csv` writes `nodes.csv` + `edges.csv` into a directory; `csv-nodes` / `csv-edges` write a single file. `--format html` writes a self-contained offline dossier (inline CSS only; no CDNs). Interoperability formats share a pre-export pipeline: optional `--as-of` / `--known-at`, optional `--max-marking`, absorbed-entity exclusion, deterministic ordering, and centrality/community enrichment. The JSON fields, ingest batch, and version-bump rules are in [Ontology Exchange Format](ontology-exchange.md). Collaboration and the audit slice: [collaboration.md](collaboration.md).
+The directory contains `investigation.osint.json` (format `bastion-investigation`, version 5) plus a `files/` tree of the investigation's snapshots, notes artifacts, and reports. Paths inside the manifest are relative. Export and import skip symbolic links in that tree instead of following them. Version-1–4 archives still import (empty `data.resolutions` / `data.events` / `data.audit` / `data.property_assertions`; unmarked; ≤4 synthesizes assertions from `entities.fields`). Import refuses an archive whose investigation id already exists, unless you pass `--rename`, which assigns a new investigation id, remaps every record UUID (including resolution bags, Events, audit rows, and property assertions), and copies the files under the new id. `--format geojson` writes a FeatureCollection instead of an archive. `--format stix` writes a STIX 2.1 bundle (see [connectors.md](connectors.md#stix-21)). `--format graphml` writes GraphML 1.0 for Gephi/Maltego. `--format csv` writes `nodes.csv` + `edges.csv` into a directory; `csv-nodes` / `csv-edges` write a single file. `--format html` writes a self-contained offline dossier (inline CSS only; no CDNs). Interoperability formats share a pre-export pipeline: optional `--as-of` / `--known-at`, optional `--max-marking`, absorbed-entity exclusion, deterministic ordering, and centrality/community enrichment. The JSON fields, ingest batch, and version-bump rules are in [Ontology Exchange Format](ontology-exchange.md). Collaboration and the audit slice: [collaboration.md](collaboration.md).
 
 ## HTTP API and scriptable CLI
 
@@ -811,7 +813,7 @@ bastion search "Example Corp" example.com
 bastion search-global "example.com" --kinds entity,finding --max-tlp TLP:GREEN --json
 bastion resolve suggest "Example Corp"
 bastion resolve merge "Example Corp" E-1 E-2 --dry-run
-bastion serve --token "$OS_INT_API_TOKEN"
+bastion serve --token "$BASTION_API_TOKEN"
 bastion ui --case "Example Corp" --no-open
 ```
 
@@ -827,10 +829,10 @@ bastion [OPTIONS] [COMMAND]
 
 | Option | Environment | Effect |
 | --- | --- | --- |
-| `--config <file>` | `OS_INT_CONFIG` | Config file to read or create |
-| `--data-dir <dir>` | `OS_INT_DATA_DIR` | Data directory |
+| `--config <file>` | `BASTION_CONFIG` | Config file to read or create |
+| `--data-dir <dir>` | `BASTION_DATA_DIR` | Data directory |
 | `--debug` | `RUST_LOG` | Debug-level tracing in the log file |
-| `--plain` | `OS_INT_PLAIN` | ASCII glyphs, no colour, linear layout, and `ui.motion = off` (screen readers, pipes, `TERM=dumb`) |
+| `--plain` | `BASTION_PLAIN` | ASCII glyphs, no colour, linear layout, and `ui.motion = off` (screen readers, pipes, `TERM=dumb`) |
 | `--json` | | Machine-readable output for list commands |
 | `--yes` | | Confirm a write without a prompt. Required when stdin is not a TTY |
 | `--version`, `--help` | | Version and command help |
@@ -925,7 +927,7 @@ color = "auto"
 # ASCII glyphs (C X A *) instead of Unicode (● ◇ ✎ ◆).
 ascii = false
 # full | reduced | off. Motion only tells you about state. Idle holds no timer.
-# --plain, OS_INT_PLAIN, NO_COLOR, and TERM=dumb force off.
+# --plain, BASTION_PLAIN, NO_COLOR, and TERM=dumb force off.
 motion = "full"
 # Phosphor only: faint CRT scanline on alternate rows. Off by default. Never encodes data.
 scanline = false
@@ -946,7 +948,7 @@ history_turns = 4
 # working_directory = "investigation"
 
 [network]
-# user_agent defaults to: os-int/<version> (+https://github.com/pjourney/bastion)
+# user_agent defaults to: bastion/<version> (+https://github.com/pjourney/bastion)
 request_timeout_seconds = 20
 connect_timeout_seconds = 10
 max_body_bytes = 5242880
@@ -966,7 +968,7 @@ repository_history_depth = 200
 max_subdomains = 80
 max_username_profiles = 8
 max_ingest_bytes = 20971520
-# geo_db_path = "/var/lib/os-int/city.json"
+# geo_db_path = "/var/lib/bastion/city.json"
 
 [tools]
 # disabled = ["dig"]
@@ -985,7 +987,7 @@ max_ingest_bytes = 20971520
 | `ui.theme` | `auto` | `auto`, `dark`, `light`, `mono`, `phosphor`, or `amber`. `auto` picks Cockpit Dark or Light from `COLORFGBG`. `NO_COLOR` forces Mono |
 | `ui.color` | `auto` | `auto`, `truecolor`, `256`, `16`, or `none`. Overrides COLORTERM / TERM / NO_COLOR detection |
 | `ui.ascii` | `false` | ASCII glyph fallback |
-| `ui.motion` | `full` | `full`, `reduced`, or `off`. `--plain`, screen-reader (`OS_INT_PLAIN`), `NO_COLOR`, and `TERM=dumb` force `off`. Slow SSH (more than 3 ticks behind) degrades to `reduced`. |
+| `ui.motion` | `full` | `full`, `reduced`, or `off`. `--plain`, screen-reader (`BASTION_PLAIN`), `NO_COLOR`, and `TERM=dumb` force `off`. Slow SSH (more than 3 ticks behind) degrades to `reduced`. |
 | `ui.scanline` | `false` | Phosphor CRT scanline on alternate rows. Off by default; never encodes data |
 | `ui.editor` | unset | Long-form editor. Then `$VISUAL`, `$EDITOR`, `vi` |
 | `agent.active` | `claude` | Profile id: `claude`, `codex`, or a key under `[agents]` |
@@ -1157,7 +1159,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with 
 | HTTP collection stops on a redirect to a private address | That refusal is intentional. Set `network.allow_private_redirects = true` only when you mean to follow that redirect. |
 | `unknown collector` | Use `dns`, `rdap`, `http`, `tls`, `ct`, `ip`, `repository`, `file`, `email`, `username`, `subdomain`, or a configured external id. |
 | Repository collection is unavailable | Install `git`. `gh` is optional and only adds GitHub metadata. |
-| The agent runs but proposes nothing | You can still use the answer as reading. Proposals appear only when the reply contains an `os-int-actions` block. Accepting is a separate step. |
+| The agent runs but proposes nothing | You can still use the answer as reading. Proposals appear only when the reply contains an `bastion-actions` block. Accepting is a separate step. |
 | A custom tool never runs | Palette **Show Tools**. Passive tools are listed as passive. Active tools show `⊘` (ASCII `no`) and `refused:` with the reason. There is no enable toggle. Typical causes: the program is not on `PATH`, `accepts` lists no known target kind, the argument template is invalid, or `activity` is `active`. |
 | The interface looks cramped | Widen the terminal. The Inspector is a side pane at 110 columns or more, and a bottom drawer below that. The minimum size is 80×24. |
 

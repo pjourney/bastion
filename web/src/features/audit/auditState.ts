@@ -102,7 +102,7 @@ export function prettyJson(value: unknown): string {
 
 export function formatAuditCertificateJson(view: AuditStudioView): string {
   return prettyJson({
-    kind: "os-int-audit-verification-certificate",
+    kind: "bastion-audit-verification-certificate",
     investigation_id: view.investigation_id,
     marking_ceiling: view.marking_ceiling ?? null,
     passive_only: view.passive_only,
@@ -210,10 +210,10 @@ export function auditExportFilename(
 ): string {
   const safe = investigationId.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 48) || "case";
   if (kind === "certificate") {
-    return `os-int-audit-certificate-${safe}.json`;
+    return `bastion-audit-certificate-${safe}.json`;
   }
   if (kind === "ledger") {
-    return `os-int-audit-ledger-${safe}.csv`;
+    return `bastion-audit-ledger-${safe}.csv`;
   }
-  return `os-int-audit-report-${safe}.md`;
+  return `bastion-audit-report-${safe}.md`;
 }

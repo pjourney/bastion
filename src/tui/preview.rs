@@ -1,4 +1,4 @@
-//! `os-int theme preview` — swatches, a sample cockpit strip, and colour-blind ΔE.
+//! `bastion theme preview` — swatches, a sample cockpit strip, and colour-blind ΔE.
 
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;

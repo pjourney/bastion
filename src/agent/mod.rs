@@ -1,6 +1,6 @@
 //! External AI agent CLI integration.
 //!
-//! Agents are ordinary subprocesses (`claude`, `codex`, or a configured command). os-int never
+//! Agents are ordinary subprocesses (`claude`, `codex`, or a configured command). bastion never
 //! talks to an LLM API itself. Context is serialized as Markdown with untrusted evidence fenced
 //! off; proposed actions are previewed before they change investigation state.
 

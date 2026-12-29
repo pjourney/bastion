@@ -15,7 +15,7 @@ use super::target::TargetKind;
 
 /// On-disk / sidecar playbook envelope. Distinct from the investigation archive
 /// [`crate::exchange::FORMAT_VERSION`].
-pub const PLAYBOOK_FORMAT: &str = "os-int-playbook";
+pub const PLAYBOOK_FORMAT: &str = "bastion-playbook";
 /// Current playbook document version. Newer documents are refused.
 pub const PLAYBOOK_FORMAT_VERSION: u32 = 1;
 

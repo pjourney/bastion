@@ -63,7 +63,7 @@ mod tests {
 
     #[test]
     fn missing_program_is_none() {
-        assert!(find_on_path("os-int-no-such-program-xyz").is_none());
+        assert!(find_on_path("bastion-no-such-program-xyz").is_none());
         assert!(find_on_path("").is_none());
     }
 }

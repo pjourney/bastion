@@ -3,7 +3,7 @@
 //! Curated, deterministic, strictly passive OSINT starter templates. Domain
 //! logic is pure: no SQLite, no network I/O, no collector execution, and no AI
 //! writeback. Callers persist missing artifacts through existing V11/V14/V15/V16
-//! storage types. Schema V17 and archive Format 5 stay unchanged.
+//! storage types. Schema V17 and archive Format 6 stay unchanged.
 
 use std::collections::BTreeSet;
 

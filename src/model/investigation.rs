@@ -6,7 +6,7 @@ use uuid::Uuid;
 use super::common::Timestamp;
 use super::marking::Marking;
 
-/// The top-level container. Everything in os-int belongs to exactly one investigation.
+/// The top-level container. Everything in bastion belongs to exactly one investigation.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Investigation {
     pub id: Uuid,

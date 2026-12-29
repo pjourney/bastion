@@ -3,11 +3,11 @@
 use std::net::SocketAddr;
 
 use axum::Router;
-use os_int::api::router;
-use os_int::model::{
+use bastion::api::router;
+use bastion::model::{
     Marking, analyze_pcap, encode_pcap_base64, sample_pcap_bytes, sample_pcapng_bytes,
 };
-use os_int::storage::Store;
+use bastion::storage::Store;
 use tokio::net::TcpListener;
 
 async fn spawn_router(router: Router) -> String {

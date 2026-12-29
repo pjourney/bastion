@@ -1342,7 +1342,7 @@ fn collect_ingest_marking_definitions(objects: &[&Value]) -> HashMap<String, Mar
         let Some(id) = json_str(object, "id") else {
             continue;
         };
-        if let Some(custom) = json_str(object, "x_osint_marking")
+        if let Some(custom) = json_str(object, "x_bastion_marking")
             && let Ok(parsed) = Marking::parse(&custom)
         {
             defs.insert(id, parsed);
@@ -1366,7 +1366,7 @@ fn collect_ingest_marking_definitions(objects: &[&Value]) -> HashMap<String, Mar
 
 fn stix_object_marking(object: &Value, defs: &HashMap<String, Marking>) -> Option<Marking> {
     let mut marking = Marking::Unmarked;
-    if let Some(custom) = json_str(object, "x_osint_marking")
+    if let Some(custom) = json_str(object, "x_bastion_marking")
         && let Ok(parsed) = Marking::parse(&custom)
     {
         marking = marking.restrict(parsed);

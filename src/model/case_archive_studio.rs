@@ -19,7 +19,7 @@ use super::workspace::InvestigationData;
 pub const MAX_ARCHIVE_IMPORT_BYTES: usize = 2 * 1024 * 1024;
 
 /// Portable investigation archive format understood by this studio.
-pub const STUDIO_ARCHIVE_FORMAT_VERSION: u32 = 5;
+pub const STUDIO_ARCHIVE_FORMAT_VERSION: u32 = 6;
 
 /// SQLite schema version this studio reports in doctor diagnostics.
 pub const STUDIO_SCHEMA_VERSION: i64 = 19;
@@ -222,7 +222,7 @@ pub struct CaseStudioView {
     pub excluded_case_count: usize,
 }
 
-/// Read-only Format 5 export preview.
+/// Read-only Format 6 export preview.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArchiveExportPreview {
     pub zero_writeback: bool,

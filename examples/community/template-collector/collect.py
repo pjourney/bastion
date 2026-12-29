@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Community collector template: print an os-int Evidence Batch on stdout.
+"""Community collector template: print an bastion Evidence Batch on stdout.
 
-Copy this directory when opening a community plugin pull request. os-int
+Copy this directory when opening a community plugin pull request. bastion
 spawns the program through exec/ with an explicit argv (no shell). Stdout
 must be Ontology Exchange Evidence Batch JSON. Logs belong on stderr.
 
@@ -18,13 +18,13 @@ import hashlib
 import json
 import sys
 
-BATCH_FORMAT = "os-int-evidence-batch"
+BATCH_FORMAT = "bastion-evidence-batch"
 BATCH_FORMAT_VERSION = 1
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Emit an os-int Evidence Batch JSON document on stdout."
+        description="Emit an bastion Evidence Batch JSON document on stdout."
     )
     parser.add_argument("--target", required=True, help="Normalized investigation target")
     parser.add_argument("--kind", default="domain", help="Target kind")

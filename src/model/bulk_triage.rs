@@ -2,7 +2,7 @@
 //!
 //! Pure planning: no SQLite, no network I/O, no collector execution. Callers
 //! persist planned mutations through existing V9/V16 storage types. Schema V17
-//! and archive Format 5 stay unchanged. Provenance on targeted entities is
+//! and archive Format 6 stay unchanged. Provenance on targeted entities is
 //! never rewritten.
 
 use std::collections::{BTreeSet, HashSet};

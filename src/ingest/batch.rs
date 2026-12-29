@@ -3,7 +3,7 @@
 //! Envelope:
 //!
 //! ```json
-//! { "format": "os-int-evidence-batch", "format_version": 1, "batch": { ... } }
+//! { "format": "bastion-evidence-batch", "format_version": 1, "batch": { ... } }
 //! ```
 //!
 //! A raw `EvidenceBatch` object (sources / entities / …) is also accepted. The archive
@@ -21,7 +21,7 @@ use crate::model::{
 use crate::paths::is_safe_relative_path;
 use crate::sanitize::sanitize_text;
 
-pub const BATCH_FORMAT: &str = "os-int-evidence-batch";
+pub const BATCH_FORMAT: &str = "bastion-evidence-batch";
 pub const BATCH_FORMAT_VERSION: u32 = 1;
 
 /// Parses connector / file JSON into an evidence batch.
@@ -34,12 +34,13 @@ pub fn parse_batch_json(bytes: &[u8], origin: &str) -> Result<IngestReport, Inge
         ));
     }
     if let Some(format) = value.get("format").and_then(Value::as_str) {
-        if format != BATCH_FORMAT && format != "os-int-investigation" {
+        let format = crate::compat::legacy::normalize_format_tag(format);
+        if format != BATCH_FORMAT && format != crate::exchange::ARCHIVE_FORMAT {
             return Err(IngestError::new(format!(
                 "unknown ingest format {format:?}; expected {BATCH_FORMAT}"
             )));
         }
-        if format == "os-int-investigation" {
+        if format == crate::exchange::ARCHIVE_FORMAT {
             return Err(IngestError::new(
                 "this file is an investigation archive; use `bastion import` instead of ingest",
             ));
@@ -511,7 +512,7 @@ mod tests {
     #[test]
     fn envelope_and_raw_batch_parse() {
         let input = r#"{
-            "format": "os-int-evidence-batch",
+            "format": "bastion-evidence-batch",
             "format_version": 1,
             "batch": {
                 "sources": [{"kind": "document", "title": "hello", "content": "body"}],
@@ -535,14 +536,14 @@ mod tests {
 
     #[test]
     fn newer_format_version_is_rejected() {
-        let input = r#"{"format":"os-int-evidence-batch","format_version":99,"batch":{}}"#;
+        let input = r#"{"format":"bastion-evidence-batch","format_version":99,"batch":{}}"#;
         let actual = parse_batch_json(input.as_bytes(), "x.json");
         assert!(actual.expect_err("future").message.contains("newer"));
     }
 
     #[test]
     fn investigation_archive_is_refused() {
-        let input = r#"{"format":"os-int-investigation","format_version":2,"data":{}}"#;
+        let input = r#"{"format":"bastion-investigation","format_version":2,"data":{}}"#;
         let actual = parse_batch_json(input.as_bytes(), "archive.json");
         assert!(actual.expect_err("archive").message.contains("import"));
     }

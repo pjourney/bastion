@@ -128,7 +128,7 @@ export function downloadFormat5Archive(preview: ArchiveExportPreview, caseName: 
   const safe = caseName.trim().replace(/[^a-zA-Z0-9._-]+/g, "-") || "case";
   triggerBlobDownload({
     blob: new Blob([preview.archive_json], { type: "application/json" }),
-    filename: `${safe}-format5.osint.json`,
+    filename: `${safe}-format6.osint.json`,
     contentType: "application/json",
   });
 }

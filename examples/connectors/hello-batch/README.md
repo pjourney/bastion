@@ -1,6 +1,6 @@
 # hello-batch
 
-A sidecar that prints [Ontology Exchange](../../../docs/ontology-exchange.md) **Evidence Batch** JSON on stdout. os-int applies that JSON through the same `storage::apply` path as a built-in collector. You do not fork the Rust crate.
+A sidecar that prints [Ontology Exchange](../../../docs/ontology-exchange.md) **Evidence Batch** JSON on stdout. bastion applies that JSON through the same `storage::apply` path as a built-in collector. You do not fork the Rust crate.
 
 Protocol, config, and caps: [docs/connectors.md](../../../docs/connectors.md).
 
@@ -14,7 +14,7 @@ Stdout is an envelope:
 
 ```json
 {
-  "format": "os-int-evidence-batch",
+  "format": "bastion-evidence-batch",
   "format_version": 1,
   "batch": { "sources": [], "entities": [], "relationships": [] }
 }
@@ -47,7 +47,7 @@ Use an absolute path for `program` / the script if the workbench's working direc
 Then either:
 
 ```bash
-os-int collect domain example.com --collector hello-batch --investigation "Example Corp"
+bastion collect domain example.com --collector hello-batch --investigation "Example Corp"
 ```
 
 or open the command palette and run **Hello batch** (the collector id). Tools or sidecars marked `active` are refused.
@@ -56,7 +56,7 @@ or open the command palette and run **Hello batch** (the collector id). Tools or
 
 ```bash
 python3 hello_batch.py --target example.com --kind domain > /tmp/hello.json
-os-int ingest /tmp/hello.json --format batch --investigation "Example Corp"
+bastion ingest /tmp/hello.json --format batch --investigation "Example Corp"
 ```
 
 Re-ingest of identical content is idempotent: the source is marked seen again instead of duplicated.

@@ -120,7 +120,7 @@ fn bearer_token(headers: &HeaderMap) -> Option<&str> {
             .or_else(|| value.strip_prefix("bearer "));
     }
     headers
-        .get("x-osint-token")
+        .get("x-bastion-token")
         .and_then(|value| value.to_str().ok())
 }
 

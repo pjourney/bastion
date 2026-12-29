@@ -4,11 +4,11 @@ use std::net::SocketAddr;
 use std::path::Path;
 
 use axum::Router;
-use os_int::api::router_with_ui;
-use os_int::bastion_showcase::{bastion_showcase_data, bastion_showcase_manifest};
-use os_int::exchange;
-use os_int::paths::AppPaths;
-use os_int::storage::Store;
+use bastion::api::router_with_ui;
+use bastion::bastion_showcase::{bastion_showcase_data, bastion_showcase_manifest};
+use bastion::exchange;
+use bastion::paths::AppPaths;
+use bastion::storage::Store;
 use tokio::net::TcpListener;
 
 fn showcase_archive_path() -> std::path::PathBuf {
@@ -61,7 +61,7 @@ fn checked_in_bastion_showcase_archive_matches_builder() {
     let text = std::fs::read_to_string(showcase_archive_path()).expect("showcase archive");
     let file: exchange::ArchiveManifest = serde_json::from_str(&text).expect("parse archive");
     let built = bastion_showcase_manifest();
-    assert_eq!(file.format, "os-int-investigation");
+    assert_eq!(file.format, "bastion-investigation");
     assert_eq!(file.format_version, exchange::FORMAT_VERSION);
     assert_eq!(file.data, built.data);
 }
@@ -2293,105 +2293,105 @@ async fn bastion_showcase_resolution_studio() {
     let left = store
         .add_entity(
             investigation_id,
-            os_int::model::EntityKind::Person,
+            bastion::model::EntityKind::Person,
             "Jordan Hale",
-            os_int::model::Provenance::Analyst,
+            bastion::model::Provenance::Analyst,
             None,
         )
         .expect("left person");
     let right = store
         .add_entity(
             investigation_id,
-            os_int::model::EntityKind::Person,
+            bastion::model::EntityKind::Person,
             "Hale, Jordan",
-            os_int::model::Provenance::Analyst,
+            bastion::model::Provenance::Analyst,
             None,
         )
         .expect("right person");
     store
         .assert_property(
             investigation_id,
-            os_int::model::NewPropertyAssertion::new(
+            bastion::model::NewPropertyAssertion::new(
                 left,
                 "marking",
                 "tlp:green",
-                os_int::model::Provenance::Analyst,
+                bastion::model::Provenance::Analyst,
             ),
         )
         .expect("left marking");
     store
         .assert_property(
             investigation_id,
-            os_int::model::NewPropertyAssertion::new(
+            bastion::model::NewPropertyAssertion::new(
                 right,
                 "marking",
                 "tlp:green",
-                os_int::model::Provenance::Analyst,
+                bastion::model::Provenance::Analyst,
             ),
         )
         .expect("right marking");
     store
         .assert_property(
             investigation_id,
-            os_int::model::NewPropertyAssertion::new(
+            bastion::model::NewPropertyAssertion::new(
                 left,
                 "email",
                 "jordan@examplecorp.com",
-                os_int::model::Provenance::Collected,
+                bastion::model::Provenance::Collected,
             )
-            .with_admiralty(os_int::model::AdmiraltyRating::parse("A1").ok()),
+            .with_admiralty(bastion::model::AdmiraltyRating::parse("A1").ok()),
         )
         .expect("left email");
     store
         .assert_property(
             investigation_id,
-            os_int::model::NewPropertyAssertion::new(
+            bastion::model::NewPropertyAssertion::new(
                 right,
                 "email",
                 "jordan@examplecorp.com",
-                os_int::model::Provenance::External,
+                bastion::model::Provenance::External,
             )
-            .with_admiralty(os_int::model::AdmiraltyRating::parse("B2").ok()),
+            .with_admiralty(bastion::model::AdmiraltyRating::parse("B2").ok()),
         )
         .expect("right email");
 
     let hidden_left = store
         .add_entity(
             investigation_id,
-            os_int::model::EntityKind::Person,
+            bastion::model::EntityKind::Person,
             "Vault Alias",
-            os_int::model::Provenance::Analyst,
+            bastion::model::Provenance::Analyst,
             None,
         )
         .expect("hidden left");
     let hidden_right = store
         .add_entity(
             investigation_id,
-            os_int::model::EntityKind::Person,
+            bastion::model::EntityKind::Person,
             "Alias, Vault",
-            os_int::model::Provenance::Analyst,
+            bastion::model::Provenance::Analyst,
             None,
         )
         .expect("hidden right");
     store
         .assert_property(
             investigation_id,
-            os_int::model::NewPropertyAssertion::new(
+            bastion::model::NewPropertyAssertion::new(
                 hidden_left,
                 "marking",
                 "tlp:amber",
-                os_int::model::Provenance::Analyst,
+                bastion::model::Provenance::Analyst,
             ),
         )
         .expect("hidden left marking");
     store
         .assert_property(
             investigation_id,
-            os_int::model::NewPropertyAssertion::new(
+            bastion::model::NewPropertyAssertion::new(
                 hidden_right,
                 "marking",
                 "tlp:amber",
-                os_int::model::Provenance::Analyst,
+                bastion::model::Provenance::Analyst,
             ),
         )
         .expect("hidden right marking");
@@ -2399,43 +2399,43 @@ async fn bastion_showcase_resolution_studio() {
     let org_keep = store
         .add_entity(
             investigation_id,
-            os_int::model::EntityKind::Organization,
+            bastion::model::EntityKind::Organization,
             "Conflict Keep LLC",
-            os_int::model::Provenance::Analyst,
+            bastion::model::Provenance::Analyst,
             None,
         )
         .expect("org keep");
     let org_absorb = store
         .add_entity(
             investigation_id,
-            os_int::model::EntityKind::Organization,
+            bastion::model::EntityKind::Organization,
             "Conflict Absorb LLC",
-            os_int::model::Provenance::Analyst,
+            bastion::model::Provenance::Analyst,
             None,
         )
         .expect("org absorb");
     store
         .assert_property(
             investigation_id,
-            os_int::model::NewPropertyAssertion::new(
+            bastion::model::NewPropertyAssertion::new(
                 org_keep,
                 "registrar",
                 "Northwind",
-                os_int::model::Provenance::Collected,
+                bastion::model::Provenance::Collected,
             )
-            .with_admiralty(os_int::model::AdmiraltyRating::parse("A2").ok()),
+            .with_admiralty(bastion::model::AdmiraltyRating::parse("A2").ok()),
         )
         .expect("keep registrar");
     store
         .assert_property(
             investigation_id,
-            os_int::model::NewPropertyAssertion::new(
+            bastion::model::NewPropertyAssertion::new(
                 org_absorb,
                 "registrar",
                 "Southwind",
-                os_int::model::Provenance::Agent,
+                bastion::model::Provenance::Agent,
             )
-            .with_admiralty(os_int::model::AdmiraltyRating::parse("C3").ok()),
+            .with_admiralty(bastion::model::AdmiraltyRating::parse("C3").ok()),
         )
         .expect("absorb registrar");
     store
@@ -2683,7 +2683,7 @@ async fn bastion_showcase_case_archive_studio() {
     let (status, studio) = get_json(&client, &base, token, "/v1/cases/studio").await;
     assert_eq!(status, reqwest::StatusCode::OK, "{studio}");
     assert_eq!(studio["doctor"]["schema_version"], 19);
-    assert_eq!(studio["doctor"]["archive_format_version"], 5);
+    assert_eq!(studio["doctor"]["archive_format_version"], 6);
     assert_eq!(studio["doctor"]["safety"]["passive_only"], true);
     assert_eq!(studio["doctor"]["safety"]["offline_local_first"], true);
     assert_eq!(studio["doctor"]["safety"]["no_silent_ai_writeback"], true);
@@ -2711,7 +2711,7 @@ async fn bastion_showcase_case_archive_studio() {
     .await;
     assert_eq!(status, reqwest::StatusCode::OK, "{preview}");
     assert_eq!(preview["zero_writeback"], true);
-    assert_eq!(preview["format_version"], 5);
+    assert_eq!(preview["format_version"], 6);
     assert_eq!(preview["tlp_compliant"], true);
     let digest = preview["payload_sha256"].as_str().expect("digest");
     assert_eq!(digest.len(), 64);
@@ -2726,7 +2726,7 @@ async fn bastion_showcase_case_archive_studio() {
     assert_eq!(status, reqwest::StatusCode::OK, "{preview_again}");
     assert_eq!(preview_again["payload_sha256"], digest);
     let archive_json = preview["archive_json"].as_str().expect("archive json");
-    assert!(archive_json.contains("\"format_version\": 5"));
+    assert!(archive_json.contains("\"format_version\": 6"));
     let included = preview["included"]["entities"].as_u64().unwrap_or(0);
     let redacted_findings = preview["redacted"]["findings"].as_u64().unwrap_or(0);
     let redacted_entities = preview["redacted"]["entities"].as_u64().unwrap_or(0);
@@ -2760,7 +2760,7 @@ async fn bastion_showcase_case_archive_studio() {
     assert!(
         full_json.contains("Alex Rivera")
             && full_json.contains("Possible shared operator across PoPs"),
-        "unredacted Format 5 export should retain amber records"
+        "unredacted Format 6 export should retain amber records"
     );
 
     let (status, missing) = post_json(
@@ -2803,7 +2803,7 @@ async fn bastion_showcase_case_archive_studio() {
     assert_eq!(status, reqwest::StatusCode::OK, "{dry_run}");
     assert_eq!(dry_run["zero_writeback"], true);
     assert_eq!(dry_run["never_overwrites_existing"], true);
-    assert_eq!(dry_run["source_format_version"], 5);
+    assert_eq!(dry_run["source_format_version"], 6);
     assert_eq!(dry_run["proposed_name"], "Bastion Showcase Import");
     assert_eq!(dry_run["remaps_ids"], true);
     assert!(dry_run["counts"]["entities"].as_u64().unwrap_or(0) > 0);
@@ -2832,7 +2832,7 @@ async fn bastion_showcase_case_archive_studio() {
         token,
         "/v1/cases/archive/import/preview",
         serde_json::json!({
-            "archive_json": "{\"format\":\"os-int-investigation\",\"format_version\":99,\"exported_at\":\"2026-01-01T00:00:00Z\",\"data\":{}}"
+            "archive_json": "{\"format\":\"bastion-investigation\",\"format_version\":99,\"exported_at\":\"2026-01-01T00:00:00Z\",\"data\":{}}"
         }),
     )
     .await;
