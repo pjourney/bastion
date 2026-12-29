@@ -33,7 +33,7 @@ describe("LeftRail", () => {
     expect(screen.getByText("Mission Control / Workspace")).toBeInTheDocument();
     expect(screen.queryByTestId("nav-graph")).not.toBeInTheDocument();
     expect(screen.queryByTestId("rail-group-command")).not.toBeInTheDocument();
-    expect(screen.getByTestId("rail-show-all-tools")).toHaveTextContent("Show all 48 tools");
+    expect(screen.getByTestId("rail-show-all-tools")).toHaveTextContent("Show all 49 tools");
   });
 
   it("opens the workflow launcher from the Focused rail", async () => {

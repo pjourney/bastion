@@ -117,6 +117,11 @@ import type {
   PcapAnalyzeRequest,
   PcapPromoteRequest,
   PcapPromoteReport,
+  YaraBuiltinPack,
+  YaraPromoteReport,
+  YaraPromoteRequest,
+  YaraScanReport,
+  YaraScanRequest,
   BoardSnapshot,
   CreateBoardRequest,
   InvestigationBoard,
@@ -1962,6 +1967,36 @@ export class ApiClient {
   ): Promise<PcapPromoteReport> {
     return this.sendJson<PcapPromoteReport>(
       `/v1/cases/${encodeURIComponent(id)}/pcap/promote`,
+      "POST",
+      body,
+      signal,
+    );
+  }
+
+  async getYaraBuiltinRules(signal?: AbortSignal): Promise<YaraBuiltinPack> {
+    return this.getJson<YaraBuiltinPack>("/v1/yara/builtin-rules", signal);
+  }
+
+  async scanYara(
+    id: string,
+    body: YaraScanRequest,
+    signal?: AbortSignal,
+  ): Promise<YaraScanReport> {
+    return this.sendJson<YaraScanReport>(
+      `/v1/cases/${encodeURIComponent(id)}/yara/scan`,
+      "POST",
+      body,
+      signal,
+    );
+  }
+
+  async promoteYaraIocs(
+    id: string,
+    body: YaraPromoteRequest,
+    signal?: AbortSignal,
+  ): Promise<YaraPromoteReport> {
+    return this.sendJson<YaraPromoteReport>(
+      `/v1/cases/${encodeURIComponent(id)}/yara/promote`,
       "POST",
       body,
       signal,

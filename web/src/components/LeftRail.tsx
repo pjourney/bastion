@@ -49,6 +49,7 @@ import {
   Timer,
   Waypoints,
   Waves,
+  Scan,
   Workflow,
   ClipboardList,
   X,
@@ -94,6 +95,7 @@ const ITEMS: NavItem[] = [
   { id: "notebook", label: LEFT_RAIL_STUDIO_LABELS.notebook, icon: NotebookPen, ready: true },
   { id: "lineage", label: LEFT_RAIL_STUDIO_LABELS.lineage, icon: GitFork, ready: true },
   { id: "pcap", label: LEFT_RAIL_STUDIO_LABELS.pcap, icon: Waves, ready: true },
+  { id: "yara", label: LEFT_RAIL_STUDIO_LABELS.yara, icon: Scan, ready: true },
   { id: "board", label: LEFT_RAIL_STUDIO_LABELS.board, icon: ClipboardList, ready: true },
   { id: "dossier360", label: LEFT_RAIL_STUDIO_LABELS.dossier360, icon: ScanSearch, ready: true },
   { id: "pathfinding", label: LEFT_RAIL_STUDIO_LABELS.pathfinding, icon: Route, ready: true },
@@ -303,7 +305,7 @@ export function LeftRail({
             data-testid="rail-mode-all"
             onClick={() => setRailMode("all")}
           >
-            All Tools (48)
+            All Tools (49)
           </button>
         </div>
       </div>
@@ -542,7 +544,7 @@ export function LeftRail({
             data-testid="rail-show-all-tools"
             onClick={() => setRailMode("all")}
           >
-            Show all 48 tools →
+            Show all 49 tools →
           </button>
         </div>
       ) : null}

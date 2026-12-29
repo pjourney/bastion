@@ -111,6 +111,7 @@ describe("reduceChord", () => {
       "'": "identifierCorrelation",
       ".": "blindspotAnalysis",
       "~": "pcap",
+      "`": "yara",
       "+": "board",
     };
     for (const [second, view] of Object.entries(expected)) {
