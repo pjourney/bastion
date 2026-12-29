@@ -880,6 +880,57 @@ export interface CollectorCompatibilityRow {
   collector_ids: string[];
 }
 
+export interface McpHealth {
+  ok: boolean;
+  detail: string;
+}
+
+export interface McpStudioToolRow {
+  name: string;
+  description: string;
+  status: string;
+  refused: boolean;
+  refusal_reason?: string | null;
+}
+
+export interface McpStudioServerRow {
+  name: string;
+  transport: string;
+  health: McpHealth;
+  tools: McpStudioToolRow[];
+}
+
+export interface McpStudioSafety {
+  passive_only: boolean;
+  unclassified_refused: boolean;
+  active_refused: boolean;
+  no_shell: boolean;
+  secrets_env_only: boolean;
+  proposals_pending: boolean;
+  never_auto_merge: boolean;
+}
+
+export interface McpConnectorsStudioView {
+  safety: McpStudioSafety;
+  servers: McpStudioServerRow[];
+}
+
+export interface McpCallRecord {
+  server: string;
+  tool: string;
+  args_hash: string;
+  response_hash: string;
+  called_at: string;
+}
+
+export interface McpCallOutcome {
+  record: McpCallRecord;
+  source_id: string;
+  source_ref: string;
+  proposals: Proposal[];
+  fenced_preview: string;
+}
+
 export interface CollectorStudioView {
   safety: CollectorStudioSafety;
   kpis: CollectorStudioKpis;
@@ -1042,7 +1093,8 @@ export type AppView =
   | "pcap"
   | "yara"
   | "board"
-  | "binaryAnalysis";
+  | "binaryAnalysis"
+  | "connectors";
 
 export type PortfolioSortKey = "risk" | "entities" | "alerts" | "proposals" | "name";
 
@@ -1224,6 +1276,18 @@ export type AgentAction =
       action: "PROPOSE_HYPOTHESIS";
       title: string;
       statement?: string;
+    }
+  | {
+      action: "RECORD_EXTERNAL_FINDING";
+      title: string;
+      details?: string;
+      sources?: string[];
+    }
+  | {
+      action: "RECORD_EXTERNAL_ENTITY";
+      kind: string;
+      value: string;
+      sources?: string[];
     };
 
 export interface Proposal {

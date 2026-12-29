@@ -586,6 +586,17 @@ fn preview_lines(action: &AgentAction, kind: ReviewKind, ascii: bool) -> Vec<Str
         .into_iter()
         .filter(|line| !line.is_empty())
         .collect(),
+        AgentAction::RecordExternalFinding { title, details, .. } => vec![
+            "+ Finding  EXT".into(),
+            format!("  {title}"),
+            format!("  {}", details.lines().next().unwrap_or_default()),
+            "  provenance external (kept forever)".into(),
+        ],
+        AgentAction::RecordExternalEntity { kind, value, .. } => vec![
+            "+ Entity  EXT".into(),
+            format!("  {kind} {value}"),
+            "  provenance external; identities are never auto-merged".into(),
+        ],
     }
 }
 

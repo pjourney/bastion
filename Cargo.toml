@@ -32,6 +32,10 @@ path = "src/main.rs"
 name = "os-int"
 path = "src/main.rs"
 
+[[bin]]
+name = "mcp-fake"
+path = "src/bin/mcp_fake.rs"
+
 [dependencies]
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "serde", "std"] }
 clap = { version = "4.6.9", features = ["derive", "env"] }
@@ -74,14 +78,14 @@ goblin = "0.10.7"
 iced-x86 = "1.22.0"
 md-5 = "0.11.0"
 base64 = "0.23.1"
-rmcp = { version = "3.17.1", default-features = false, features = ["server", "macros", "transport-io", "transport-async-rw", "transport-streamable-http-server", "schemars"] }
+rmcp = { version = "3.17.1", default-features = false, features = ["client", "server", "macros", "schemars", "transport-io", "transport-async-rw", "transport-child-process", "transport-streamable-http-server", "transport-streamable-http-client-reqwest"] }
 schemars = { version = "1.2.3", features = ["derive"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
 [dev-dependencies]
-rmcp = { version = "3.17.1", features = ["client", "transport-async-rw"] }
+rmcp = { version = "3.17.1", features = ["client", "server", "transport-io", "transport-async-rw", "transport-streamable-http-server"] }
 tempfile = "3.27.0"
 
 [profile.release]

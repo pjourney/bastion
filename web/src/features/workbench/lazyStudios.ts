@@ -191,6 +191,10 @@ export function createLazyStudios() {
       "collectors",
       "CollectorStudio",
     ),
+    connectors: lazyNamed<typeof import("../connectors/ConnectorsStudio"), "ConnectorsStudio">(
+      "connectors",
+      "ConnectorsStudio",
+    ),
     pcap: lazyNamed<typeof import("../pcap/PcapStudio"), "PcapStudio">("pcap", "PcapStudio"),
     yara: lazyNamed<typeof import("../yara/YaraStudio"), "YaraStudio">("yara", "YaraStudio"),
     board: lazyNamed<typeof import("../board/BoardStudio"), "BoardStudio">("board", "BoardStudio"),

@@ -28,6 +28,10 @@ export function actionSummary(action: AgentAction): string {
       return `Finding template: ${action.title}`;
     case "PROPOSE_HYPOTHESIS":
       return `Hypothesis: ${action.title}`;
+    case "RECORD_EXTERNAL_FINDING":
+      return `+ EXT finding: ${action.title}`;
+    case "RECORD_EXTERNAL_ENTITY":
+      return `+ EXT entity: ${action.kind} ${action.value}`;
   }
 }
 

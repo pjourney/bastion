@@ -108,6 +108,7 @@ export const APP_VIEWS: readonly AppView[] = [
   "pcap",
   "yara",
   "board",
+  "connectors",
 ];
 
 export const VIEW_LABELS: Record<AppView, string> = {
@@ -161,6 +162,7 @@ export const VIEW_LABELS: Record<AppView, string> = {
   pcap: "Packet Forensics",
   yara: "YARA Signatures",
   board: "Investigation Board",
+  connectors: "Connectors",
 };
 
 export const FALLBACK_LAYOUT_PRESETS: WorkbenchLayoutPreset[] = [

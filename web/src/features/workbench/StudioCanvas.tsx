@@ -163,6 +163,7 @@ export function StudioCanvas(props: StudioCanvasProps) {
   const CaseArchiveStudio = studios.cases;
   const ViewsStudio = studios.views;
   const CollectorStudio = studios.collectors;
+  const ConnectorsStudio = studios.connectors;
   const PcapStudio = studios.pcap;
   const YaraStudio = studios.yara;
   const BoardStudio = studios.board;
@@ -177,7 +178,7 @@ export function StudioCanvas(props: StudioCanvasProps) {
           {loadError}
         </div>
       )}
-      {!investigation && view !== "mission" && view !== "cases" && view !== "collectors" && view !== "portfolio" && view !== "blueprints" && view !== "globalSearch" && (
+      {!investigation && view !== "mission" && view !== "cases" && view !== "collectors" && view !== "connectors" && view !== "portfolio" && view !== "blueprints" && view !== "globalSearch" && (
         <div
           className="flex h-full flex-col items-center justify-center gap-3 text-[12px]"
           style={{ color: "var(--text-muted)" }}
@@ -259,6 +260,15 @@ export function StudioCanvas(props: StudioCanvasProps) {
               caseId={investigation?.id ?? null}
               caseMarking={investigation ? caseMarking : undefined}
               onOpenPlaybooks={() => props.onChangeView("playbooks")}
+            />
+          )}
+          {view === "connectors" && (
+            <ConnectorsStudio
+              client={client}
+              caseId={investigation?.id ?? null}
+              entities={bundle.entities}
+              selectedEntityId={selectedEntityId}
+              onOpenReview={() => props.onChangeView("proposals")}
             />
           )}
           {view === "cases" && (

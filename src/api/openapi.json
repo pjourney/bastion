@@ -3011,6 +3011,49 @@
         }
       }
     },
+    "/v1/mcp/servers": {
+      "get": {
+        "summary": "List configured outbound MCP servers",
+        "description": "Returns operator-configured MCP servers without connecting. Secrets are omitted.",
+        "responses": {
+          "200": { "description": "Configured server summaries" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+    "/v1/mcp/servers/{name}/tools": {
+      "get": {
+        "summary": "Discover MCP tools and classification",
+        "parameters": [{ "name": "name", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "DiscoveredServer with passive/refused tools" },
+          "400": { "description": "Unknown server" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+    "/v1/mcp/studio": {
+      "get": {
+        "summary": "Connectors Studio",
+        "description": "Configured servers, health, discovered tools with passive/refused status, and locked safety posture.",
+        "responses": {
+          "200": { "description": "McpConnectorsStudioView" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+    "/v1/mcp/call": {
+      "post": {
+        "summary": "Call a passive MCP tool",
+        "description": "Runs a tool classified passive. Writes an EXT source and pending proposals. Unclassified or active tools are refused.",
+        "responses": {
+          "200": { "description": "McpCallOutcome" },
+          "400": { "description": "Refused tool, timeout, oversized response, or invalid args" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation" }
+        }
+      }
+    },
     "/v1/collectors/validate-manifest": {
       "post": {
         "summary": "Dry-run sidecar / custom-tool manifest validation",

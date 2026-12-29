@@ -10,7 +10,7 @@ Thanks for considering a contribution. Bastion (formerly `os-int`) is a terminal
    - Domain types stay free of Ratatui and SQLite.
    - Collectors return a batch. They do not write the database.
    - The TUI renders `App`. It does not perform HTTP or spawn processes itself.
-   - Subprocesses go through `crate::exec` with an explicit argv.
+   - Subprocesses go through `crate::exec` with an explicit argv. Persistent MCP stdio sessions live in `mcp/client` and still spawn with an explicit argv, never a shell.
 4. Treat retrieved content as untrusted. Sanitize it before display or before it is placed in an agent context.
 
 ## Development setup
@@ -76,6 +76,7 @@ To publish an external collector or playbook, copy [`examples/community/`](examp
 | Embedded UI keyboard chords | `web/src/lib/shortcuts.ts`, `web/src/components/ShortcutHelpModal.tsx`, `web/src/App.tsx` |
 | Release / install docs | `.github/workflows/release.yml`, `scripts/install.sh`, [docs/install.md](docs/install.md) |
 | A built-in external tool | `src/tools/registry.rs` |
+| An outbound MCP connector | `src/mcp/client/`, `[[mcp.servers]]` in config, [docs/mcp.md](docs/mcp.md) |
 | Process spawning, timeouts, redaction | `src/exec/` |
 | Agent profiles, context fences, proposal parsing | `src/agent/` |
 | Key bindings, hint bar, and generated help | `src/app/commands.rs` (registry) and `src/tui/keymap.rs` (overlay / editing) |

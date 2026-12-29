@@ -75,6 +75,7 @@ export const LEFT_RAIL_VIEW_GROUP: { readonly [K in AppView]: LeftRailGroupId } 
   blueprints: "governance",
   playbooks: "governance",
   collectors: "governance",
+  connectors: "governance",
   proposals: "governance",
   stix: "governance",
 };
@@ -128,6 +129,7 @@ export const LEFT_RAIL_STUDIO_LABELS: { readonly [K in AppView]: string } = {
   blueprints: "Blueprints",
   playbooks: "Playbooks",
   collectors: "Collectors",
+  connectors: "Connectors",
   proposals: "AI Review",
   stix: "STIX Studio",
 };
@@ -195,6 +197,7 @@ export const LEFT_RAIL_GROUPS: readonly LeftRailGroupDef[] = [
       "blueprints",
       "playbooks",
       "collectors",
+      "connectors",
       "proposals",
       "stix",
     ],

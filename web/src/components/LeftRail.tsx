@@ -35,6 +35,7 @@ import {
   Newspaper,
   NotebookPen,
   Orbit,
+  Plug,
   Radar,
   Route,
   Scale,
@@ -154,6 +155,7 @@ const ITEMS: NavItem[] = [
   { id: "snapshots", label: LEFT_RAIL_STUDIO_LABELS.snapshots, icon: Camera, ready: true },
   { id: "playbooks", label: LEFT_RAIL_STUDIO_LABELS.playbooks, icon: ListTree, ready: true },
   { id: "collectors", label: LEFT_RAIL_STUDIO_LABELS.collectors, icon: Radar, ready: true },
+  { id: "connectors", label: LEFT_RAIL_STUDIO_LABELS.connectors, icon: Plug, ready: true },
   { id: "proposals", label: LEFT_RAIL_STUDIO_LABELS.proposals, icon: Inbox, ready: true },
   { id: "resolution", label: LEFT_RAIL_STUDIO_LABELS.resolution, icon: Split, ready: true },
   { id: "audit", label: LEFT_RAIL_STUDIO_LABELS.audit, icon: BookOpenCheck, ready: true },
@@ -311,7 +313,7 @@ export function LeftRail({
             data-testid="rail-mode-all"
             onClick={() => setRailMode("all")}
           >
-            All Tools (50)
+            All Tools (51)
           </button>
         </div>
       </div>
@@ -550,7 +552,7 @@ export function LeftRail({
             data-testid="rail-show-all-tools"
             onClick={() => setRailMode("all")}
           >
-            Show all 50 tools →
+            Show all 51 tools →
           </button>
         </div>
       ) : null}

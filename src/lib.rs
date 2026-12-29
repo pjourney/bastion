@@ -39,6 +39,7 @@
 //! | [`geo`] | Local geo lookups (JSON or MMDB). No network. Missing files degrade. |
 //! | [`playbook`] | YAML playbooks and watch-set automations. Collectors still return batches. |
 //! | [`config`] | `config.toml`. Missing keys use the defaults in this module. |
+//! | [`mcp`] | Outbound MCP client. Remote tools stay refused until classified passive. |
 //! | [`paths`] | Platform config and data directories. |
 //! | [`sanitize`] | Strips terminal escapes from untrusted text. |
 //! | [`doctor`] | Environment checks for `bastion doctor` and the welcome screen. |

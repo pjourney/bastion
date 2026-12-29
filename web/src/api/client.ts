@@ -56,6 +56,8 @@ import type {
   SchemaConformanceReport,
   PatternOfLifeReport,
   CollectorStudioView,
+  McpCallOutcome,
+  McpConnectorsStudioView,
   SidecarManifestValidationReport,
   PlaybookCatalog,
   PlaybookCollectionHistory,
@@ -454,6 +456,26 @@ export class ApiClient {
     }
     const suffix = params.toString() ? `?${params}` : "";
     return this.getJson<CollectorStudioView>(`/v1/collectors/studio${suffix}`);
+  }
+
+  async getMcpStudio(): Promise<McpConnectorsStudioView> {
+    return this.getJson<McpConnectorsStudioView>("/v1/mcp/studio");
+  }
+
+  async callMcpTool(input: {
+    server: string;
+    tool: string;
+    investigationId: string;
+    args: Record<string, unknown>;
+    entityId?: string;
+  }): Promise<McpCallOutcome> {
+    return this.sendJson<McpCallOutcome>("/v1/mcp/call", "POST", {
+      server: input.server,
+      tool: input.tool,
+      investigation_id: input.investigationId,
+      args: input.args,
+      entity_id: input.entityId,
+    });
   }
 
   async validateCollectorManifest(input: {

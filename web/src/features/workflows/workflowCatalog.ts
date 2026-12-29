@@ -545,6 +545,12 @@ export const STUDIO_INTENTS: Record<StudioId, StudioIntent> = {
     keywords: ["collectors", "sidecars", "catalog"],
     coreHub: "collect",
   },
+  connectors: {
+    summary: "Outbound MCP servers, tool classification, and pending EXT proposals.",
+    whenToUse: "Use when you need to call a configured passive MCP tool and review the fenced result.",
+    keywords: ["mcp", "connectors", "servers", "tools"],
+    coreHub: "collect",
+  },
   proposals: {
     summary: "AI proposal review queue with explicit accept or reject.",
     whenToUse: "Use when agent proposals are waiting and nothing should write until you decide.",
