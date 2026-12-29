@@ -239,12 +239,12 @@ fn install_and_release_docs_cover_one_liners() {
     assert!(!readme.contains("/main/scripts/install.sh"));
     assert!(!readme.contains("93.184.216.34"));
     let reference = std::fs::read_to_string(root.join("docs/reference.md")).expect("reference.md");
-    assert!(reference.contains("/v0.2.1/scripts/install.sh"));
+    assert!(reference.contains("/v0.3.0/scripts/install.sh"));
     assert!(!reference.contains("/main/scripts/install.sh"));
     assert!(reference.contains("cargo binstall --git https://github.com/pjourney/bastion"));
     assert!(reference.contains("192.0.2.1"));
     let docs_install = std::fs::read_to_string(root.join("docs/install.md")).expect("install.md");
-    assert!(docs_install.contains("/v0.2.1/scripts/install.sh"));
+    assert!(docs_install.contains("/v0.3.0/scripts/install.sh"));
     assert!(!docs_install.contains("/main/scripts/install.sh"));
     assert!(docs_install.contains("Draft releases are not latest"));
     assert!(docs_install.contains("cargo binstall --git https://github.com/pjourney/bastion"));
@@ -259,7 +259,7 @@ fn install_and_release_docs_cover_one_liners() {
 fn interpolate_binstall_pkg_url(template: &str, target: &str) -> String {
     template
         .replace("{ repo }", "https://github.com/pjourney/bastion")
-        .replace("{ version }", "0.2.1")
+        .replace("{ version }", "0.3.0")
         .replace("{ name }", "bastion")
         .replace("{ target }", target)
         .replace("{ archive-suffix }", ".tgz")

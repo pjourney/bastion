@@ -51,7 +51,7 @@ On first launch, if the Bastion directory is missing and a pre-Bastion directory
 Linux and macOS, from a published tagged GitHub Release (checksum-verified into `~/.local/bin`). Pin both the script URL and `BASTION_VERSION` to the same tag:
 
 ```bash
-BASTION_VERSION=v0.2.1 curl -fsSL https://raw.githubusercontent.com/pjourney/bastion/v0.2.1/scripts/install.sh | bash
+BASTION_VERSION=v0.3.0 curl -fsSL https://raw.githubusercontent.com/pjourney/bastion/v0.3.0/scripts/install.sh | bash
 ```
 
 Until the crate is on crates.io:

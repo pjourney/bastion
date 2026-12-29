@@ -73,7 +73,7 @@ describe("ApiClient", () => {
           token: null,
           bind: "0.0.0.0:8787",
           default_case: null,
-          version: "0.2.1",
+          version: "0.3.0",
         }),
         { status: 200, headers: { "content-type": "application/json" } },
       );
