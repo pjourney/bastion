@@ -229,11 +229,18 @@ fn install_and_release_docs_cover_one_liners() {
         "Windows binstall URL must end in .zip, got {windows_url}"
     );
     let readme = std::fs::read_to_string(root.join("README.md")).expect("readme");
-    assert!(readme.contains("/v0.2.1/scripts/install.sh"));
+    assert!(readme.contains("https://github.com/pjourney/bastion/releases"));
+    assert!(readme.contains("cargo install --git https://github.com/pjourney/bastion"));
+    assert!(readme.contains("docs/reference.md"));
+    assert!(readme.contains("docs/images/hero.png"));
+    assert!(!readme.to_ascii_lowercase().contains("os-int"));
     assert!(!readme.contains("/main/scripts/install.sh"));
-    assert!(readme.contains("cargo binstall --git https://github.com/pjourney/bastion"));
-    assert!(readme.contains("192.0.2.1"));
     assert!(!readme.contains("93.184.216.34"));
+    let reference = std::fs::read_to_string(root.join("docs/reference.md")).expect("reference.md");
+    assert!(reference.contains("/v0.2.1/scripts/install.sh"));
+    assert!(!reference.contains("/main/scripts/install.sh"));
+    assert!(reference.contains("cargo binstall --git https://github.com/pjourney/bastion"));
+    assert!(reference.contains("192.0.2.1"));
     let docs_install = std::fs::read_to_string(root.join("docs/install.md")).expect("install.md");
     assert!(docs_install.contains("/v0.2.1/scripts/install.sh"));
     assert!(!docs_install.contains("/main/scripts/install.sh"));
