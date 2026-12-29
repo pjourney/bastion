@@ -377,6 +377,48 @@ mod tests {
         std::path::Path::new("/bin/sh").exists()
     }
 
+    fn pid_recording_args(pid_path: &std::path::Path, body: &str) -> Vec<String> {
+        vec![
+            "-c".into(),
+            format!("echo $$ > \"$1\"; {body}"),
+            "sh".into(),
+            pid_path.display().to_string(),
+        ]
+    }
+
+    fn read_recorded_pid(pid_path: &std::path::Path) -> u32 {
+        let raw = std::fs::read_to_string(pid_path).expect("child wrote its pid");
+        raw.trim().parse().expect("pid is an integer")
+    }
+
+    #[cfg(unix)]
+    fn process_group_exists(pid: u32) -> bool {
+        let group = libc::pid_t::try_from(pid).expect("pid fits pid_t");
+        // SAFETY: signal 0 only probes whether the process group still exists.
+        let result = unsafe { libc::killpg(group, 0) };
+        if result == 0 {
+            return true;
+        }
+        std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
+    }
+
+    fn assert_process_group_gone(pid: u32) {
+        #[cfg(unix)]
+        {
+            for _ in 0..50 {
+                if !process_group_exists(pid) {
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            panic!("process group {pid} still exists after run returned");
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = pid;
+        }
+    }
+
     #[test]
     fn drains_lines_and_splits_overlong_ones() {
         let mut input = b"one\r\ntwo\npartial".to_vec();
@@ -447,16 +489,24 @@ mod tests {
         if !shell_available() {
             return;
         }
+        let directory = tempfile::tempdir().expect("tempdir");
+        let pid_path = directory.path().join("child.pid");
         let spec = CommandSpec::new(
             "/bin/sh",
-            vec!["-c".into(), "sleep 30".into()],
+            pid_recording_args(&pid_path, "sleep 60"),
             Duration::from_millis(200),
         );
+        let started = Instant::now();
         let actual = run(&spec, &CancellationToken::new(), |_| {}).await;
         assert!(
             matches!(actual, Err(ExecError::TimedOut(timeout)) if timeout == Duration::from_millis(200)),
             "timeout must surface as TimedOut with the configured limit, got {actual:?}"
         );
+        assert!(
+            started.elapsed() < Duration::from_secs(30),
+            "timeout must return without waiting for the 60s child"
+        );
+        assert_process_group_gone(read_recorded_pid(&pid_path));
     }
 
     #[tokio::test]
@@ -464,9 +514,11 @@ mod tests {
         if !shell_available() {
             return;
         }
+        let directory = tempfile::tempdir().expect("tempdir");
+        let pid_path = directory.path().join("child.pid");
         let spec = CommandSpec::new(
             "/bin/sh",
-            vec!["-c".into(), "sleep 30 & sleep 30; wait".into()],
+            pid_recording_args(&pid_path, "sleep 60 & sleep 60; wait"),
             Duration::from_secs(60),
         );
         let cancel = CancellationToken::new();
@@ -475,11 +527,17 @@ mod tests {
             tokio::time::sleep(Duration::from_millis(200)).await;
             trigger.cancel();
         });
+        let started = Instant::now();
         let actual = run(&spec, &cancel, |_| {}).await;
         assert!(
             matches!(actual, Err(ExecError::Cancelled)),
             "cancellation must stop the process group, got {actual:?}"
         );
+        assert!(
+            started.elapsed() < Duration::from_secs(30),
+            "cancellation must return without waiting for the 60s children"
+        );
+        assert_process_group_gone(read_recorded_pid(&pid_path));
     }
 
     #[tokio::test]
