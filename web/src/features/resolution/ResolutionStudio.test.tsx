@@ -145,9 +145,10 @@ describe("ResolutionStudio", () => {
         onOpenMergeLedger={vi.fn()}
       />,
     );
-    await waitFor(() => expect(screen.getByTestId("resolution-studio")).toBeInTheDocument());
-    expect(screen.getByTestId("resolution-kpis")).toHaveTextContent("never auto-merge");
-    expect(screen.getByTestId("resolution-compare")).toHaveTextContent("Jordan Hale");
+    expect(await screen.findByTestId("resolution-kpis")).toHaveTextContent("never auto-merge");
+    await waitFor(() => {
+      expect(screen.getByTestId("resolution-compare")).toHaveTextContent("Jordan Hale");
+    });
     expect(screen.getByTestId("resolution-compare")).toHaveTextContent("Left · survivor");
     expect(screen.getByTestId("resolution-compare")).not.toHaveTextContent("Right · survivor");
     expect(screen.getByTestId("resolution-breakdown")).toHaveTextContent("name similarity");
@@ -185,9 +186,11 @@ describe("ResolutionStudio", () => {
         onOpenMergeLedger={vi.fn()}
       />,
     );
-    await waitFor(() => expect(screen.getByTestId("resolution-tab-conflicts")).toBeInTheDocument());
+    expect(await screen.findByTestId("resolution-kpis")).toBeInTheDocument();
     await user.click(screen.getByTestId("resolution-tab-conflicts"));
-    expect(screen.getByTestId("resolution-conflicts")).toHaveTextContent("A1");
+    await waitFor(() => {
+      expect(screen.getByTestId("resolution-conflicts")).toHaveTextContent("A1");
+    });
     expect(screen.getByTestId("resolution-conflicts")).toHaveTextContent("COL");
     await user.click(screen.getByTestId("resolution-tab-registry"));
     expect(screen.getByTestId("resolution-registry")).toBeInTheDocument();

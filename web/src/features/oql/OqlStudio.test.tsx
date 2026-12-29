@@ -179,7 +179,9 @@ describe("OqlStudio", () => {
     });
     await user.selectOptions(screen.getByTestId("oql-max-marking"), "tlp:green");
     await user.clear(screen.getByTestId("oql-as-of"));
-    await user.type(screen.getByTestId("oql-as-of"), "2024-09-15T14:00:00Z");
+    await user.click(screen.getByTestId("oql-as-of"));
+    await user.paste("2024-09-15T14:00:00Z");
+    expect(screen.getByTestId("oql-as-of")).toHaveValue("2024-09-15T14:00:00Z");
     await user.click(screen.getByTestId("oql-run"));
     await waitFor(() => {
       expect(evaluateOql).toHaveBeenCalledWith(

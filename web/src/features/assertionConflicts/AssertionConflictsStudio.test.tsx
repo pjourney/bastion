@@ -142,8 +142,9 @@ describe("AssertionConflictsStudio", () => {
     expect(screen.getByTestId("assertion-conflicts-apply")).toBeDisabled();
 
     await user.click(screen.getByTestId("assertion-conflicts-row-e1:registrar"));
-    await user.type(
-      screen.getByTestId("assertion-conflicts-rationale"),
+    await user.click(screen.getByTestId("assertion-conflicts-rationale"));
+    await user.paste("analyst confirmed collected registrar");
+    expect(screen.getByTestId("assertion-conflicts-rationale")).toHaveValue(
       "analyst confirmed collected registrar",
     );
     await user.click(screen.getByTestId("assertion-conflicts-preview"));

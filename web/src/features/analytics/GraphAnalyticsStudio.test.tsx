@@ -277,7 +277,9 @@ describe("GraphAnalyticsStudio", () => {
       />,
     );
 
-    await waitFor(() => expect(screen.getByTestId("graph-analytics-studio")).toBeInTheDocument());
+    await waitFor(() => {
+      expect(screen.getByTestId("analytics-telemetry-nodes")).toHaveTextContent("2");
+    });
     await userEvent.click(screen.getByTestId("analytics-panel-communities"));
     await waitFor(() =>
       expect(screen.getByTestId("analytics-highlight-community-0")).toBeInTheDocument(),
@@ -285,7 +287,7 @@ describe("GraphAnalyticsStudio", () => {
     await userEvent.click(screen.getByTestId("analytics-highlight-community-0"));
     expect(onHighlightInGraph).toHaveBeenCalledWith(["e1", "e2"]);
 
-    const motifButton = screen.getByTestId(
+    const motifButton = await screen.findByTestId(
       "analytics-highlight-motif-triangle-0-e1-e2-e9",
     );
     await userEvent.click(motifButton);
