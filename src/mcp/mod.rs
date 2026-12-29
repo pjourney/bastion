@@ -1,6 +1,7 @@
 //! Model Context Protocol integration.
 //!
-//! The server (`bastion mcp serve`) lives in [`server`]. A client that connects
-//! Bastion to other MCP servers is a separate module so the two can land independently.
+//! [`server`] is `bastion mcp serve`. [`client`] connects Bastion out to
+//! operator-configured MCP servers. The two modules do not share a call path.
 
+pub mod client;
 pub mod server;

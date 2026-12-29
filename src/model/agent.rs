@@ -120,6 +120,21 @@ pub enum AgentAction {
         #[serde(default)]
         statement: String,
     },
+    /// Propose an EXT finding from an MCP call. Accept writes external provenance.
+    RecordExternalFinding {
+        title: String,
+        #[serde(default)]
+        details: String,
+        #[serde(default)]
+        sources: Vec<String>,
+    },
+    /// Propose an EXT entity from mapped MCP structured content. Never auto-merges identities.
+    RecordExternalEntity {
+        kind: String,
+        value: String,
+        #[serde(default)]
+        sources: Vec<String>,
+    },
 }
 
 impl AgentAction {
@@ -137,6 +152,8 @@ impl AgentAction {
             AgentAction::RunPlaybook { .. } => "RUN_PLAYBOOK",
             AgentAction::AssertFindingTemplate { .. } => "ASSERT_FINDING_TEMPLATE",
             AgentAction::ProposeHypothesis { .. } => "PROPOSE_HYPOTHESIS",
+            AgentAction::RecordExternalFinding { .. } => "RECORD_EXTERNAL_FINDING",
+            AgentAction::RecordExternalEntity { .. } => "RECORD_EXTERNAL_ENTITY",
         }
     }
 
@@ -209,6 +226,12 @@ impl AgentAction {
             AgentAction::ProposeHypothesis { title, .. } => {
                 format!("{propose} Hypothesis: {title}")
             }
+            AgentAction::RecordExternalFinding { title, .. } => {
+                format!("{propose} EXT finding: {title}")
+            }
+            AgentAction::RecordExternalEntity { kind, value, .. } => {
+                format!("{propose} EXT entity: {kind} {value}")
+            }
         }
     }
 
@@ -244,6 +267,12 @@ impl AgentAction {
             AgentAction::ProposeHypothesis { title, statement } => {
                 format!("{title}\n{statement}")
             }
+            AgentAction::RecordExternalFinding { title, details, .. } => {
+                format!("{title}\n{details}")
+            }
+            AgentAction::RecordExternalEntity { kind, value, .. } => {
+                format!("{kind}\n{value}")
+            }
         };
         (name, body)
     }
@@ -251,9 +280,10 @@ impl AgentAction {
     /// Source references cited by the proposal.
     pub fn cited_sources(&self) -> &[String] {
         match self {
-            AgentAction::AddFinding { sources, .. } | AgentAction::LinkEntity { sources, .. } => {
-                sources
-            }
+            AgentAction::AddFinding { sources, .. }
+            | AgentAction::LinkEntity { sources, .. }
+            | AgentAction::RecordExternalFinding { sources, .. }
+            | AgentAction::RecordExternalEntity { sources, .. } => sources,
             _ => &[],
         }
     }

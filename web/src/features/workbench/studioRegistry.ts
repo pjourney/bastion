@@ -89,6 +89,7 @@ export const STUDIO_LOADERS: { readonly [K in AppView]: StudioModuleLoader } = {
   cases: namedStudio(() => import("../cases/CaseArchiveStudio"), "CaseArchiveStudio"),
   views: namedStudio(() => import("../views/ViewsStudio"), "ViewsStudio"),
   collectors: namedStudio(() => import("../collectors/CollectorStudio"), "CollectorStudio"),
+  connectors: namedStudio(() => import("../connectors/ConnectorsStudio"), "ConnectorsStudio"),
   pcap: namedStudio(() => import("../pcap/PcapStudio"), "PcapStudio"),
   yara: namedStudio(() => import("../yara/YaraStudio"), "YaraStudio"),
   board: namedStudio(() => import("../board/BoardStudio"), "BoardStudio"),

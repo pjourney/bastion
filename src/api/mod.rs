@@ -814,6 +814,10 @@ pub fn router_with_ui_and_config(
             "/v1/collectors/validate-manifest",
             post(validate_collector_manifest_handler),
         )
+        .route("/v1/mcp/servers", get(mcp_servers_handler))
+        .route("/v1/mcp/servers/{name}/tools", get(mcp_tools_handler))
+        .route("/v1/mcp/studio", get(mcp_studio_handler))
+        .route("/v1/mcp/call", post(mcp_call_handler))
         .route("/v1/playbooks", get(list_playbooks_handler))
         .route(
             "/v1/investigations/{id}/playbooks",
@@ -7550,6 +7554,55 @@ async fn collector_studio_handler(
         data.as_ref(),
         &options,
     )))
+}
+
+async fn mcp_servers_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+) -> ApiResult<Json<Vec<crate::mcp::client::ConfiguredServerSummary>>> {
+    authorize(&headers, &state.token)?;
+    let rows = crate::mcp::client::list_configured_servers(&state.config.mcp)
+        .map_err(ApiError::bad_request)?;
+    Ok(Json(rows))
+}
+
+async fn mcp_tools_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(name): Path<String>,
+) -> ApiResult<Json<crate::mcp::client::DiscoveredServer>> {
+    authorize(&headers, &state.token)?;
+    let discovered = crate::mcp::client::discover_server(&state.config.mcp, &name)
+        .await
+        .map_err(ApiError::bad_request)?;
+    Ok(Json(discovered))
+}
+
+async fn mcp_studio_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+) -> ApiResult<Json<crate::mcp::client::McpConnectorsStudioView>> {
+    authorize(&headers, &state.token)?;
+    Ok(Json(
+        crate::mcp::client::connectors_studio_view(&state.config).await,
+    ))
+}
+
+async fn mcp_call_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    body: Result<Json<crate::mcp::client::McpCallRequest>, JsonRejection>,
+) -> ApiResult<Json<crate::mcp::client::McpCallOutcome>> {
+    authorize(&headers, &state.token)?;
+    let Json(request) = body.map_err(ApiError::malformed_json)?;
+    let mut store = state.store.lock().await;
+    store
+        .require_investigation(&request.investigation_id.to_string())
+        .map_err(ApiError::not_found)?;
+    let outcome = crate::mcp::client::execute_mcp_call(&mut store, &state.config, request)
+        .await
+        .map_err(ApiError::bad_request)?;
+    Ok(Json(outcome))
 }
 
 async fn validate_collector_manifest_handler(

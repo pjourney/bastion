@@ -101,6 +101,8 @@ pub enum AuditKind {
     BinaryIocPromoted,
     /// Pending AI Action stored by the MCP server. Never applied by the proposal itself.
     ActionProposed,
+    /// Outbound MCP tool call recorded as an EXT source plus pending proposals.
+    McpCall,
 }
 
 impl AuditKind {
@@ -165,6 +167,7 @@ impl AuditKind {
             AuditKind::IndicatorDeleted => "indicator_deleted",
             AuditKind::BinaryIocPromoted => "binary_ioc_promoted",
             AuditKind::ActionProposed => "action_proposed",
+            AuditKind::McpCall => "mcp_call",
         }
     }
 
@@ -255,6 +258,7 @@ impl AuditKind {
             "action_proposed" | "proposal_created" | "mcp_proposal" => {
                 Ok(AuditKind::ActionProposed)
             }
+            "mcp_call" | "mcp" => Ok(AuditKind::McpCall),
             other => Err(format!("unknown audit kind {other:?}")),
         }
     }
@@ -320,6 +324,7 @@ impl AuditKind {
             AuditKind::IndicatorDeleted => "indicator deleted",
             AuditKind::BinaryIocPromoted => "binary IOC promoted",
             AuditKind::ActionProposed => "action proposed",
+            AuditKind::McpCall => "mcp call",
         }
     }
 }

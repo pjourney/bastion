@@ -86,6 +86,10 @@ token = ""
 | `POST` | `/v1/investigations/{id}/blueprints/apply` | Dry-run or idempotent blueprint apply. Payload cap 32 KiB. `dry_run` defaults **true** (zero writes, zero audit). `dry_run: false` creates only missing items and appends hash-chained `blueprint_apply`. Optional `include_schemas` / `include_watchlists` / `include_views` / `include_hypotheses` (default true), `marking`, `actor`, `reason`. Unknown blueprint → **404**; invalid marking or oversized payload → **400**. Hypotheses are analyst-seeded (`ANL`), never `COL` or `AI` |
 | `GET` | `/v1/collectors/studio?investigation_id=&max_marking=&kind=&q=` | **Passive Collector & Sidecar Registry Studio** — locked safety posture, KPI ribbon, deterministically sorted built-in + configured sidecar rows (`COL` provenance, `passive` / `active_refused`), and an entity-kind compatibility matrix. Optional `investigation_id` attaches TLP-redacted snapshot counts; `max_marking` never leaks above-ceiling snapshot details. Unknown `kind` / `max_marking` → **400**; unknown case → **404**. Read-only; no schema or archive bump |
 | `POST` | `/v1/collectors/validate-manifest` | Dry-run sidecar / custom-tool manifest validation (`{ format: "toml"\|"json", manifest_text }`). Payload cap 64 KiB. Always `zero_execution: true` and `zero_writeback: true`. Active tools, shell programs, and shell syntax are refused. Oversized payload → **400** |
+| `GET` | `/v1/mcp/servers` | Configured outbound MCP servers. Does not connect. Secrets are omitted |
+| `GET` | `/v1/mcp/servers/{name}/tools` | Discover tools on one configured server. Each tool is `passive` or `refused` |
+| `GET` | `/v1/mcp/studio` | **Connectors Studio** — servers, health, classified tools, locked passive-only posture; `error` carries a config parse failure |
+| `POST` | `/v1/mcp/call` | Call a tool classified `passive`. Body: `server`, `tool`, `investigation_id`, `args`, optional `entity_id`. Writes an EXT source and pending proposals. Unclassified/active → **400** |
 | `GET` | `/v1/playbooks` | **Passive Playbook catalog** — bundled (+ configured custom) playbooks with step metadata (`mode: passive`, expected provenance `COL`/`EXT`, required inputs, network flag, safety). Always `passive_only: true`. Active tools/sidecars are flagged `blocked_reason` / `executable: false` and never run |
 | `GET` | `/v1/investigations/{id}/playbooks` | Same catalog scoped to a case (unknown case → **404**) |
 | `POST` | `/v1/investigations/{id}/playbooks/{playbook_id}/plan` | **Dry-run planner** (pure; zero writeback; no network). Body: optional `entity_ids`, `max_marking`, `as_of`, `known_at`. Returns per-step matched/skipped entities, expected provenance, `passive_safety`, `estimated_step_count`. Active tool → **400**; unknown playbook/case → **404** |
@@ -201,7 +205,7 @@ POST body:
 }
 ```
 
-Accepted Action names match the catalog (`ADD_FINDING`, `ADD_NOTE`, `CREATE_PAGE`, `LINK_ENTITY`, `RUN_COLLECTOR`, `GENERATE_REPORT`, `PROPOSE_RESOLVE`, `PROPOSE_UNRESOLVE`, `RUN_PLAYBOOK`, `ASSERT_FINDING_TEMPLATE`, `PROPOSE_HYPOTHESIS`). Nothing in that list is applied by the API.
+Accepted Action names match the catalog (`ADD_FINDING`, `ADD_NOTE`, `CREATE_PAGE`, `LINK_ENTITY`, `RUN_COLLECTOR`, `GENERATE_REPORT`, `PROPOSE_RESOLVE`, `PROPOSE_UNRESOLVE`, `RUN_PLAYBOOK`, `ASSERT_FINDING_TEMPLATE`, `PROPOSE_HYPOTHESIS`, `RECORD_EXTERNAL_FINDING`, `RECORD_EXTERNAL_ENTITY`). Nothing in that list is applied by the API. MCP calls land `RECORD_EXTERNAL_*` proposals with EXT provenance after accept.
 
 A `reader` on a shared-data-dir case receives **403** on POST.
 

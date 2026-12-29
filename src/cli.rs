@@ -496,7 +496,7 @@ pub enum Command {
         #[command(subcommand)]
         command: ResolveCommand,
     },
-    /// Serve the Model Context Protocol so agents can query investigations.
+    /// MCP server (`serve`) and outbound client (`servers`, `tools`, `call`).
     Mcp {
         #[command(subcommand)]
         command: McpCommand,
@@ -564,22 +564,6 @@ pub enum Command {
     },
     /// List tools. Active tools are refused, with no enable option.
     Tools,
-}
-
-#[derive(Debug, Subcommand)]
-pub enum McpCommand {
-    /// Speak MCP on stdio (default) or Streamable HTTP (`--http`).
-    Serve {
-        /// Bind Streamable HTTP instead of stdio, for example `127.0.0.1:8744`.
-        #[arg(long)]
-        http: Option<String>,
-        /// Bearer token. Defaults to `[api].token`, then `BASTION_API_TOKEN`, then `OS_INT_API_TOKEN`, then an ephemeral token.
-        #[arg(long)]
-        token: Option<String>,
-        /// Allow binding HTTP to a non-loopback address. Refused by default.
-        #[arg(long)]
-        allow_non_loopback: bool,
-    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -1761,6 +1745,45 @@ pub enum ThemeCommand {
         /// Stack all five built-in themes.
         #[arg(long)]
         all: bool,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum McpCommand {
+    /// Speak MCP on stdio (default) or Streamable HTTP (`--http`).
+    Serve {
+        /// Bind Streamable HTTP instead of stdio, for example `127.0.0.1:8744`.
+        #[arg(long)]
+        http: Option<String>,
+        /// Bearer token. Defaults to `[api].token`, then `BASTION_API_TOKEN`, then `OS_INT_API_TOKEN`, then an ephemeral token.
+        #[arg(long)]
+        token: Option<String>,
+        /// Allow binding HTTP to a non-loopback address. Refused by default.
+        #[arg(long)]
+        allow_non_loopback: bool,
+    },
+    /// List configured MCP servers. Does not connect.
+    Servers,
+    /// Discover tools on one configured server and show passive / refused status.
+    Tools {
+        /// Server name from `[[mcp.servers]]`.
+        server: String,
+    },
+    /// Call a passive tool. Results land as pending EXT proposals.
+    Call {
+        /// Server name from `[[mcp.servers]]`.
+        server: String,
+        /// Remote tool name.
+        tool: String,
+        /// Investigation name, UUID, or unique UUID prefix.
+        #[arg(long)]
+        investigation: String,
+        /// JSON object of tool arguments.
+        #[arg(long, default_value = "{}")]
+        args: String,
+        /// Optional entity UUID used to fill the configured target argument.
+        #[arg(long)]
+        entity: Option<String>,
     },
 }
 
@@ -3798,6 +3821,121 @@ fn tools_command(cli: &Cli) -> Result<()> {
         println!("{mark}  {:<16}  {status}", entry.definition.name);
     }
     Ok(())
+}
+
+async fn mcp_command(cli: &Cli, command: &McpCommand) -> Result<()> {
+    match command {
+        McpCommand::Serve {
+            http,
+            token,
+            allow_non_loopback,
+        } => {
+            let runtime = Runtime::load(cli)?;
+            let token = resolve_api_token(token.as_deref());
+            let mut options = crate::mcp::server::McpServeOptions::from_config(
+                &runtime.config.api,
+                &runtime.config.mcp,
+                http.as_deref(),
+                token.as_deref(),
+            )
+            .map_err(user_err)?;
+            options.allow_non_loopback = *allow_non_loopback;
+            crate::mcp::server::serve(runtime.store, options).await
+        }
+        McpCommand::Servers => {
+            let runtime = Runtime::load(cli)?;
+            let rows = crate::mcp::client::list_configured_servers(&runtime.config.mcp)?;
+            if cli.json {
+                return print_json(&rows);
+            }
+            if rows.is_empty() {
+                println!("No MCP servers configured.");
+                return Ok(());
+            }
+            for row in rows {
+                println!(
+                    "{}  {}  timeout={}s  max_bytes={}  classified={}",
+                    row.name,
+                    row.transport,
+                    row.timeout_seconds,
+                    row.max_response_bytes,
+                    row.classified_tools
+                );
+            }
+            Ok(())
+        }
+        McpCommand::Tools { server } => {
+            let runtime = Runtime::load(cli)?;
+            let discovered =
+                crate::mcp::client::discover_server(&runtime.config.mcp, server).await?;
+            if cli.json {
+                return print_json(&discovered);
+            }
+            println!(
+                "{}  {}",
+                discovered.name,
+                if discovered.health.ok {
+                    "healthy"
+                } else {
+                    "unreachable"
+                }
+            );
+            if !discovered.health.ok {
+                println!("  {}", discovered.health.detail);
+            }
+            for tool in discovered.tools {
+                let status = if tool.disposition.is_passive() {
+                    "passive"
+                } else {
+                    "refused"
+                };
+                println!("  {status:<8}  {}", tool.name);
+            }
+            Ok(())
+        }
+        McpCommand::Call {
+            server,
+            tool,
+            investigation,
+            args,
+            entity,
+        } => {
+            let mut runtime = Runtime::load(cli)?;
+            let case = runtime.store.require_investigation(investigation)?;
+            let entity_id = match entity {
+                Some(value) => Some(
+                    uuid::Uuid::parse_str(value)
+                        .map_err(|_| user_err(format!("invalid entity id {value:?}")))?,
+                ),
+                None => None,
+            };
+            let outcome = crate::mcp::client::execute_mcp_call(
+                &mut runtime.store,
+                &runtime.config,
+                crate::mcp::client::McpCallRequest {
+                    server: server.clone(),
+                    tool: tool.clone(),
+                    investigation_id: case.id,
+                    args: serde_json::from_str(args)
+                        .unwrap_or(serde_json::Value::String(args.clone())),
+                    entity_id,
+                },
+            )
+            .await?;
+            if cli.json {
+                return print_json(&outcome);
+            }
+            println!(
+                "Recorded source {} from mcp {}/{}. {} pending proposal(s).",
+                outcome.source_ref,
+                outcome.record.server,
+                outcome.record.tool,
+                outcome.proposals.len()
+            );
+            println!("Review and accept proposals before they become findings.");
+            Ok(())
+        }
+    }
 }
 
 fn audit_list_command(cli: &Cli, query: &str, kind: Option<&str>) -> Result<()> {
@@ -8186,28 +8324,6 @@ fn resolve_command(cli: &Cli, command: &ResolveCommand) -> Result<()> {
                     .unwrap_or_else(|| rejection.entity_b.to_string())
             );
             Ok(())
-        }
-    }
-}
-
-async fn mcp_command(cli: &Cli, command: &McpCommand) -> Result<()> {
-    match command {
-        McpCommand::Serve {
-            http,
-            token,
-            allow_non_loopback,
-        } => {
-            let runtime = Runtime::load(cli)?;
-            let token = resolve_api_token(token.as_deref());
-            let mut options = crate::mcp::server::McpServeOptions::from_config(
-                &runtime.config.api,
-                &runtime.config.mcp,
-                http.as_deref(),
-                token.as_deref(),
-            )
-            .map_err(user_err)?;
-            options.allow_non_loopback = *allow_non_loopback;
-            crate::mcp::server::serve(runtime.store, options).await
         }
     }
 }

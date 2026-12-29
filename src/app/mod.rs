@@ -3580,6 +3580,33 @@ impl App {
                     Provenance::Agent,
                 )?;
             }
+            AgentAction::RecordExternalFinding {
+                title,
+                details,
+                sources,
+            } => {
+                let source_ids = sources
+                    .iter()
+                    .filter_map(|reference| review::resolve_source_citation(workspace, reference))
+                    .collect();
+                self.store.create_finding(NewFinding {
+                    investigation_id,
+                    page_id: self.page_id,
+                    title: title.clone(),
+                    details: details.clone(),
+                    confidence: Confidence::Medium,
+                    provenance: Provenance::External,
+                    source_ids,
+                })?;
+            }
+            AgentAction::RecordExternalEntity { kind, value, .. } => {
+                crate::mcp::client::apply_external_entity(
+                    &mut self.store,
+                    investigation_id,
+                    kind,
+                    value,
+                )?;
+            }
         }
         Ok(())
     }

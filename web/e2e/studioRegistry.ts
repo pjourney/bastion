@@ -53,6 +53,7 @@ export const STUDIO_ROOT_TEST_IDS: { readonly [K in AppView]: string } = {
   pcap: "pcap-studio",
   yara: "yara-studio",
   board: "board-studio",
+  connectors: "connectors-studio",
 };
 
 export type StudioSweepEntry = {

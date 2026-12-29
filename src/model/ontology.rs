@@ -1077,6 +1077,18 @@ pub const ACTION_TYPES: &[ActionType] = &[
         description: "Suggest a competing hypothesis for ACH. Accept is required; AI never writes silently. Accepted rows keep agent provenance.",
         implemented: true,
     },
+    ActionType {
+        kind: "RECORD_EXTERNAL_FINDING",
+        label: "Record external finding",
+        description: "Propose an EXT finding from an MCP call. Accept is required; provenance stays external.",
+        implemented: true,
+    },
+    ActionType {
+        kind: "RECORD_EXTERNAL_ENTITY",
+        label: "Record external entity",
+        description: "Propose an EXT entity mapped from MCP structured content. Accept upserts by canonical key and never auto-merges identities.",
+        implemented: true,
+    },
 ];
 
 pub fn action_type(kind: &str) -> Option<&'static ActionType> {

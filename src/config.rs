@@ -73,7 +73,7 @@ pub struct Config {
     pub identity: IdentityConfig,
     /// Localhost ontology HTTP API (`os-int serve`).
     pub api: ApiConfig,
-    /// MCP server ceiling and related limits (`bastion mcp serve`).
+    /// MCP server ceiling and outbound servers Bastion may call.
     pub mcp: McpConfig,
 }
 
@@ -215,21 +215,6 @@ pub const DEFAULT_API_BIND: &str = "127.0.0.1:8743";
 /// Default MCP marking ceiling. Conservative: MCP clients may forward tool
 /// results to a remote model, so AMBER and RED stay withheld unless raised.
 pub const DEFAULT_MCP_MAX_MARKING: &str = "tlp:green";
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct McpConfig {
-    /// Highest TLP the MCP server will release. Callers may request a lower ceiling.
-    pub max_marking: String,
-}
-
-impl Default for McpConfig {
-    fn default() -> Self {
-        Self {
-            max_marking: DEFAULT_MCP_MAX_MARKING.into(),
-        }
-    }
-}
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -402,6 +387,83 @@ impl Default for ToolDefinitionConfig {
     }
 }
 
+/// MCP server ceiling plus outbound servers Bastion may call.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct McpConfig {
+    /// Highest TLP the MCP server will release. Callers may request a lower ceiling.
+    pub max_marking: String,
+    /// Configured MCP servers. Commands and URLs come only from this file.
+    pub servers: Vec<McpServerConfig>,
+}
+
+impl Default for McpConfig {
+    fn default() -> Self {
+        Self {
+            max_marking: DEFAULT_MCP_MAX_MARKING.into(),
+            servers: Vec::new(),
+        }
+    }
+}
+
+/// One operator-configured MCP server.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct McpServerConfig {
+    pub name: String,
+    /// `stdio` or `http`.
+    pub transport: String,
+    /// Stdio executable. Spawned with an explicit argv; never a shell.
+    pub command: String,
+    pub args: Vec<String>,
+    /// Environment variable names copied from the Bastion process. Values stay out of logs.
+    pub env: Vec<String>,
+    /// Streamable HTTP URL. HTTPS is required except for loopback hosts.
+    pub url: String,
+    /// Environment variable that holds a bearer token. The token itself is never stored.
+    pub bearer_token_env: String,
+    pub timeout_seconds: u64,
+    pub max_response_bytes: usize,
+    /// Per-tool classification. Unlisted tools are refused.
+    pub tools: BTreeMap<String, McpToolConfig>,
+}
+
+impl Default for McpServerConfig {
+    fn default() -> Self {
+        Self {
+            name: String::new(),
+            transport: String::new(),
+            command: String::new(),
+            args: Vec::new(),
+            env: Vec::new(),
+            url: String::new(),
+            bearer_token_env: String::new(),
+            timeout_seconds: DEFAULT_MCP_TIMEOUT_SECONDS,
+            max_response_bytes: DEFAULT_MCP_MAX_RESPONSE_BYTES,
+            tools: BTreeMap::new(),
+        }
+    }
+}
+
+/// Operator classification and optional result mapping for one remote tool.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct McpToolConfig {
+    /// Must be `passive` to run. `active`, empty, or any other value is refused.
+    pub activity: String,
+    /// Target kinds this tool accepts (`domain`, `ip`, ...).
+    pub accepts: Vec<String>,
+    /// JSON argument name filled from the selected entity value.
+    pub target_argument: String,
+    /// Entity kind written when structured content maps a field.
+    pub entity_kind: String,
+    /// Structured-content field mapped to an entity value.
+    pub entity_field: String,
+}
+
+const DEFAULT_MCP_TIMEOUT_SECONDS: u64 = 20;
+const DEFAULT_MCP_MAX_RESPONSE_BYTES: usize = 256 * 1024;
+
 /// The commented configuration file written on first launch.
 pub const DEFAULT_CONFIG_TOML: &str = r#"# Bastion configuration
 # Every setting is optional; delete a line to fall back to the built-in default.
@@ -536,6 +598,25 @@ max_ingest_bytes = 20971520
 # records stay withheld unless you raise this. Callers cannot widen past it.
 # [mcp]
 # max_marking = "tlp:green"
+#
+# Outbound MCP servers. Bastion stays passive: a tool runs only when you classify it
+# `activity = "passive"`. Unclassified and active tools are refused. Stdio servers are
+# spawned with an explicit argv (no shell). HTTP URLs must be HTTPS except loopback.
+# Secrets are env-var names only (`bearer_token_env`); never put tokens in this file.
+# [[mcp.servers]]
+# name = "lookup"
+# transport = "stdio"
+# command = "mcp-fake"
+# args = []
+# env = ["PATH"]
+# timeout_seconds = 20
+# max_response_bytes = 262144
+# [mcp.servers.tools.lookup_domain]
+# activity = "passive"
+# accepts = ["domain"]
+# target_argument = "domain"
+# entity_kind = "domain"
+# entity_field = "hostname"
 "#;
 
 /// The result of loading configuration.
@@ -575,6 +656,7 @@ impl Config {
     pub fn parse(text: &str) -> Result<Config> {
         let config: Config = toml::from_str(text)?;
         config.validate_timeouts()?;
+        crate::mcp::client::validate_mcp_config(&config.mcp)?;
         Ok(config)
     }
 
@@ -609,6 +691,12 @@ impl Config {
             require_timeout_seconds(
                 connector.timeout_seconds,
                 &format!("collectors.api.{}.timeout_seconds", connector.id),
+            )?;
+        }
+        for server in &self.mcp.servers {
+            require_timeout_seconds(
+                server.timeout_seconds,
+                &format!("mcp.servers.{}.timeout_seconds", server.name),
             )?;
         }
         Ok(())

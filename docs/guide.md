@@ -17,6 +17,7 @@ This is the complete guide to using Bastion (formerly `os-int`): the workbench, 
 - [Playbooks](#playbooks)
 - [Diagnostics](#diagnostics)
 - [External tools](#external-tools)
+- [MCP connectors](#mcp-connectors)
 - [Asking an agent](#asking-an-agent)
 - [Reports, export, and import](#reports-export-and-import)
 - [HTTP API and scriptable CLI](#http-api-and-scriptable-cli)
@@ -404,7 +405,7 @@ bastion view delete domains --case "Example Corp"
 
 When a saved view has a default marking ceiling and the caller also passes `--max-marking`, the **stricter** (lower) ceiling wins.
 
-In the embedded SPA, the left rail opens in **Focused** mode. **Workflows** launches a goal-first picker. Six task hubs cover daily work: **Overview** (Mission Control / Workspace), **Investigate** (Cross-Case Search + Dossier 360), **Map & Graph** (Triad Workspace), **Analyze** (ACH & Blind Spots), **Collect** (Playbooks & Evidence Vault), and **Brief & Release** (Briefing & Release Gate). A specialist studio opened from `⌘K` or a workflow step appears in an **Active Tool** slot. **All Tools (50)** restores the six-domain catalog and instant filter. Rail mode stays in memory for the session.
+In the embedded SPA, the left rail opens in **Focused** mode. **Workflows** launches a goal-first picker. Six task hubs cover daily work: **Overview** (Mission Control / Workspace), **Investigate** (Cross-Case Search + Dossier 360), **Map & Graph** (Triad Workspace), **Analyze** (ACH & Blind Spots), **Collect** (Playbooks & Evidence Vault), and **Brief & Release** (Briefing & Release Gate). A specialist studio opened from `⌘K` or a workflow step appears in an **Active Tool** slot. **All Tools (51)** restores the six-domain catalog and instant filter. Rail mode stays in memory for the session.
 
 Guided workflows chain existing studios: **Triage a New Target**, **Resolve Duplicate Identities**, **Trace Infrastructure & Links**, **Test Hypotheses & Check Gaps**, **Scrub TLP & Release a Brief**, and **Cross-Case Investigation Sweep**. Starting a workflow docks a stepper above the studio viewport. **Next Step**, **Back**, and numbered step pills switch studios while the active case and selected entity stay in place.
 
@@ -685,6 +686,10 @@ Output parsers:
 | `ips` | IP addresses extracted from the output |
 | `urls` | URLs extracted from the output |
 
+## MCP connectors
+
+Bastion can call operator-configured MCP servers as collection sources. See [mcp.md](mcp.md). Tools run only when classified `activity = "passive"`. Results are fenced and land as pending EXT proposals. CLI: `bastion mcp servers`, `bastion mcp tools <server>`, `bastion mcp call <server> <tool> --investigation <id> --args '{}'`. Web UI: **Connectors** (`g :`).
+
 ## Asking an agent
 
 bastion does not ship a model and does not call a provider API. It runs a local CLI you install yourself.
@@ -900,6 +905,9 @@ bastion [OPTIONS] [COMMAND]
 | `jobs <name>` | List jobs |
 | `evidence <name>` | List findings and sources |
 | `tools` | List tools. Active tools print as refused |
+| `mcp servers` | List configured outbound MCP servers |
+| `mcp tools <server>` | Discover tools and show passive / refused status |
+| `mcp call <server> <tool> --investigation <id> --args <json>` | Call a passive MCP tool; writes pending EXT proposals |
 
 `collect` target kinds: `domain`, `ip`, `url`, `email`, `repository`, `file`, `username`, `asn`. Aliases such as `host`, `hostname`, `repo`, and `as` are accepted.
 
@@ -1011,6 +1019,7 @@ max_ingest_bytes = 20971520
 | `api.bind` | `127.0.0.1:8743` | `bastion serve` listen address |
 | `api.token` | empty | Bearer token; empty mints an ephemeral token at serve time |
 | `mcp.max_marking` | `tlp:green` | Highest TLP `bastion mcp serve` will release |
+| `mcp.servers` | empty | Outbound MCP servers. See [mcp.md](mcp.md). Tools run only when classified passive |
 
 Agent profile keys under `[agents.<id>]` or the inline `[agent]` profile:
 
@@ -1077,7 +1086,7 @@ Inside a text field, letters insert text. They are not treated as commands until
 
 ### Embedded UI keyboard chords
 
-In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with **Workflows** and six task hubs. Workspace Overview (`g o`) opens with **Recommended Next Actions** computed from the live case and a **Quick Start Workflows** grid, so the next investigation step is one click. When an entity is selected, the **Entity Action Bar** sits under the top bar with Dossier 360, Search Around Graph, Timeline, Cross-Case Sweep, Check Contradictions, and Clear Selection. Switch to **All Tools (50)** to group every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. In All Tools mode, type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
+In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with **Workflows** and six task hubs. Workspace Overview (`g o`) opens with **Recommended Next Actions** computed from the live case and a **Quick Start Workflows** grid, so the next investigation step is one click. When an entity is selected, the **Entity Action Bar** sits under the top bar with Dossier 360, Search Around Graph, Timeline, Cross-Case Sweep, Check Contradictions, and Clear Selection. Switch to **All Tools (51)** to group every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. In All Tools mode, type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
 
 | Chord | Destination |
 | --- | --- |
@@ -1134,7 +1143,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with 
 | `g \` | Toggle split / open the recommended layout preset |
 | `?` | Toggle keyboard shortcuts reference |
 | `Esc` | Close shortcuts modal, or clear pending `g` chord |
-| `⌘K` / `Ctrl+K` | Command palette (search guided workflows and all 50 studios by label, domain, view id, intent, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
+| `⌘K` / `Ctrl+K` | Command palette (search guided workflows and all 51 studios by label, domain, view id, intent, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
 
 ## Troubleshooting
 

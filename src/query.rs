@@ -1032,6 +1032,25 @@ fn apply_proposal_actions(
                 Provenance::Agent,
             )?;
         }
+        AgentAction::RecordExternalFinding {
+            title,
+            details,
+            sources,
+        } => {
+            let source_ids = resolve_source_citations(workspace, sources);
+            store.create_finding(NewFinding {
+                investigation_id,
+                page_id: None,
+                title: title.clone(),
+                details: details.clone(),
+                confidence: Confidence::Medium,
+                provenance: Provenance::External,
+                source_ids,
+            })?;
+        }
+        AgentAction::RecordExternalEntity { kind, value, .. } => {
+            crate::mcp::client::apply_external_entity(store, investigation_id, kind, value)?;
+        }
         AgentAction::RunCollector { .. }
         | AgentAction::GenerateReport { .. }
         | AgentAction::RunPlaybook { .. } => {

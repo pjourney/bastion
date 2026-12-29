@@ -88,13 +88,13 @@ impl ProposalStudioKind {
 
     pub fn from_action(action: &AgentAction) -> Self {
         match action {
-            AgentAction::AddFinding { .. } | AgentAction::AssertFindingTemplate { .. } => {
-                ProposalStudioKind::Finding
-            }
+            AgentAction::AddFinding { .. }
+            | AgentAction::AssertFindingTemplate { .. }
+            | AgentAction::RecordExternalFinding { .. } => ProposalStudioKind::Finding,
             AgentAction::LinkEntity { .. } => ProposalStudioKind::Relationship,
-            AgentAction::ProposeResolve { .. } | AgentAction::ProposeUnresolve { .. } => {
-                ProposalStudioKind::Entity
-            }
+            AgentAction::ProposeResolve { .. }
+            | AgentAction::ProposeUnresolve { .. }
+            | AgentAction::RecordExternalEntity { .. } => ProposalStudioKind::Entity,
             AgentAction::ProposeHypothesis { .. } => ProposalStudioKind::Hypothesis,
             AgentAction::AddNote { .. } => ProposalStudioKind::Note,
             AgentAction::CreatePage { .. } => ProposalStudioKind::Page,
@@ -717,6 +717,24 @@ fn proposal_text(proposal: &Proposal) -> String {
             parts.push(title.clone());
             parts.push(statement.clone());
         }
+        AgentAction::RecordExternalFinding {
+            title,
+            details,
+            sources,
+        } => {
+            parts.push(title.clone());
+            parts.push(details.clone());
+            parts.extend(sources.iter().cloned());
+        }
+        AgentAction::RecordExternalEntity {
+            kind,
+            value,
+            sources,
+        } => {
+            parts.push(kind.clone());
+            parts.push(value.clone());
+            parts.extend(sources.iter().cloned());
+        }
     }
     parts.join("\n")
 }
@@ -877,6 +895,14 @@ fn build_diff_preview(visible: &InvestigationData, proposal: &Proposal) -> Propo
             confidence,
             sources,
         } => finding_diff(visible, title, details, confidence.as_deref(), sources),
+        AgentAction::RecordExternalFinding {
+            title,
+            details,
+            sources,
+        } => finding_diff(visible, title, details, Some("medium"), sources),
+        AgentAction::RecordExternalEntity { kind, value, .. } => {
+            finding_diff(visible, &format!("{kind} {value}"), "", Some("medium"), &[])
+        }
         AgentAction::AssertFindingTemplate { title, details } => {
             finding_diff(visible, title, details, Some("medium"), &[])
         }
