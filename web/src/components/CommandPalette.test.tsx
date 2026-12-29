@@ -282,7 +282,7 @@ describe("listStudioPaletteEntries", () => {
     const entries = listStudioPaletteEntries();
     const expectedIds = groupedViewIds();
     const chords = chordByView();
-    expect(entries).toHaveLength(49);
+    expect(entries).toHaveLength(50);
     expect(entries.map((entry) => entry.viewId)).toEqual(expectedIds);
     for (const group of LEFT_RAIL_GROUPS) {
       for (const viewId of group.viewIds) {
@@ -327,9 +327,9 @@ describe("filterPaletteItems studio matching", () => {
 });
 
 describe("CommandPalette studio launch", () => {
-  it("renders all 49 studios with domain badges, chord pills, and the footer legend", () => {
+  it("renders all 50 studios with domain badges, chord pills, and the footer legend", () => {
     renderStudioPalette();
-    expect(screen.getAllByTestId(/^palette-studio-/)).toHaveLength(49);
+    expect(screen.getAllByTestId(/^palette-studio-/)).toHaveLength(50);
     for (const viewId of groupedViewIds()) {
       expect(screen.getByTestId(`palette-studio-${viewId}`)).toBeInTheDocument();
     }

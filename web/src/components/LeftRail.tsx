@@ -94,6 +94,12 @@ const ITEMS: NavItem[] = [
   { id: "briefing", label: LEFT_RAIL_STUDIO_LABELS.briefing, icon: Newspaper, ready: true },
   { id: "notebook", label: LEFT_RAIL_STUDIO_LABELS.notebook, icon: NotebookPen, ready: true },
   { id: "lineage", label: LEFT_RAIL_STUDIO_LABELS.lineage, icon: GitFork, ready: true },
+  {
+    id: "binaryAnalysis",
+    label: LEFT_RAIL_STUDIO_LABELS.binaryAnalysis,
+    icon: FileSearch,
+    ready: true,
+  },
   { id: "pcap", label: LEFT_RAIL_STUDIO_LABELS.pcap, icon: Waves, ready: true },
   { id: "yara", label: LEFT_RAIL_STUDIO_LABELS.yara, icon: Scan, ready: true },
   { id: "board", label: LEFT_RAIL_STUDIO_LABELS.board, icon: ClipboardList, ready: true },
@@ -305,7 +311,7 @@ export function LeftRail({
             data-testid="rail-mode-all"
             onClick={() => setRailMode("all")}
           >
-            All Tools (49)
+            All Tools (50)
           </button>
         </div>
       </div>
@@ -544,7 +550,7 @@ export function LeftRail({
             data-testid="rail-show-all-tools"
             onClick={() => setRailMode("all")}
           >
-            Show all 49 tools →
+            Show all 50 tools →
           </button>
         </div>
       ) : null}

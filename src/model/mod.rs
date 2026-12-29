@@ -17,6 +17,7 @@ pub mod assertion_conflicts;
 pub mod audit;
 pub mod audit_studio;
 pub mod batch;
+pub mod binary;
 pub mod blindspot_analysis;
 pub mod blueprints;
 pub mod board;
@@ -148,6 +149,12 @@ pub use audit_studio::{
 pub use batch::{
     EntityKey, EvidenceBatch, NewArtifact, NewCollectedFinding, NewEntity, NewRelationship,
     NewSource, NewTimelineEvent, SourceKey,
+};
+pub use binary::{
+    BinaryAnalysisReport, BinaryPromoteReport, BinaryPromoteRequest, BinaryPromotedEntity,
+    MAX_BINARY_BYTES, analyze_binary, decode_binary_base64, sample_binary_filename,
+    sample_elf64_bytes, sample_high_entropy_elf64, sample_pe64_bytes, sample_wx_elf64,
+    validate_binary_promote,
 };
 pub use blindspot_analysis::{
     BlindSpotCategory, BlindSpotCategoryCounts, BlindSpotCategoryScore, BlindSpotFinding,

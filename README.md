@@ -12,7 +12,7 @@ The primary binary is `bastion`. `os-int` remains a compatibility alias. The lib
 
 - **Typed bi-temporal ontology and Search Around.** Entities, relationships, and per-property assertions carry valid time (`as_of`) and transaction time (`known_at`). Search Around expands a seed by hops, kinds, and link types on that snapshot.
 - **Four-tier provenance and a SHA-256 custody log.** Records are `collected`, `external`, `analyst` / `analytical`, or `agent`, rendered as `COL` / `EXT` / `ANL` / `AI`. Analytical derivations and AI inference stay labelled as such. Each investigation appends an audit log chained with SHA-256.
-- **Passive collection and offline forensics.** Built-in collectors issue ordinary DNS, RDAP, HTTP(S), TLS, certificate-transparency, and related public lookups. Tools and sidecars marked `active` are refused. Packet Forensics dissects offline PCAP / PCAPNG files. YARA Signatures scans artifacts with a built-in passive rule pack.
+- **Passive collection and offline forensics.** Built-in collectors issue ordinary DNS, RDAP, HTTP(S), TLS, certificate-transparency, and related public lookups. Tools and sidecars marked `active` are refused. Packet Forensics dissects offline PCAP / PCAPNG files. YARA Signatures scans artifacts with a built-in passive rule pack. Binary Analysis inspects ELF, PE, and Mach-O artifacts offline.
 - **Human-in-the-loop review.** Agent output lands in the review queue. Accepting a proposal, merging identities, or applying an assertion winner requires an explicit confirm. Candidate pairs stay suggestions until an analyst acts.
 - **Single local binary and portable archives.** One process serves the CLI, the terminal workbench, the localhost HTTP API, and the embedded React/TypeScript workbench. Cases export as Format 5 investigation archives. `bastion release` signs a release tree with Ed25519 for offline verification.
 
@@ -76,7 +76,7 @@ If a `bastion` platform directory already exists, that directory is preferred. O
 
 ## Workbench and core capabilities
 
-`bastion ui` opens the embedded workbench. The left rail starts in **Focused** mode: **Workflows** plus six task hubs. **All Tools (49)** restores the full studio catalog, grouped into six domains (`web/src/components/leftRailGroups.ts`).
+`bastion ui` opens the embedded workbench. The left rail starts in **Focused** mode: **Workflows** plus six task hubs. **All Tools (50)** restores the full studio catalog, grouped into six domains (`web/src/components/leftRailGroups.ts`).
 
 | Focused hub | Primary surface |
 | --- | --- |
@@ -87,7 +87,7 @@ If a `bastion` platform directory already exists, that directory is preferred. O
 | **Collect** | Playbooks, Evidence Vault |
 | **Brief & Release** | Briefing, Release Gate |
 
-Guided workflows cover triage of a new target, identity resolution, infrastructure tracing, hypothesis and gap testing, TLP release briefing, and cross-case sweep. `⌘K` / `Ctrl+K` opens the command palette. `g` chords jump studios (`g o` Workspace, `g g` Graph, `g +` Investigation Board, `g ~` Packet Forensics, `g` then backtick for YARA Signatures). Split View opens a second studio beside the primary pane.
+Guided workflows cover triage of a new target, identity resolution, infrastructure tracing, hypothesis and gap testing, TLP release briefing, and cross-case sweep. `⌘K` / `Ctrl+K` opens the command palette. `g` chords jump studios (`g o` Workspace, `g g` Graph, `g +` Investigation Board, `g ~` Packet Forensics, `g` then backtick for YARA Signatures, `g _` Binary Analysis). Split View opens a second studio beside the primary pane.
 
 | Workflow | What the analyst does | Surfaces |
 | --- | --- | --- |
@@ -95,7 +95,7 @@ Guided workflows cover triage of a new target, identity resolution, infrastructu
 | Investigate and cross-case search | Pivot an identity, inspect assertions, search every visible case | Ontology, Dossier 360, Dossier, Compare, Identifiers, Resolution, Bulk Triage, Assertions, Cross-Case Search |
 | Map, graph, and investigation board | Walk space, time, and analyst layout together | Triad, Graph, Geo Map, Investigation Board, Pathfinder, Ego Net, Relationships, Intel, Timeline, Replay, Anomalies, Snapshot Δ |
 | Structured analytic tradecraft | Score competing hypotheses, record assumptions and warning indicators, inspect coverage gaps | ACH Studio, ACH Sim, OQL Studio, Query Builder, Briefing, Notebook, Lineage, Blind Spots; CLI `bastion hypothesis`, `bastion tradecraft` |
-| Offline artifact forensics | Inspect captures, scan artifacts, and review cited evidence already in the case | Packet Forensics, YARA Signatures, Evidence Vault; CLI `bastion pcap inspect\|promote`, `bastion yara rules\|scan` |
+| Offline artifact forensics | Inspect captures, scan artifacts, review binaries, and review cited evidence already in the case | Packet Forensics, YARA Signatures, Binary Analysis, Evidence Vault; CLI `bastion pcap inspect\|promote`, `bastion yara rules\|scan`, `bastion binary inspect\|promote` |
 | Classification and release | Compare a viewer ceiling to a release ceiling, then gate the export | Redaction Diff, Release Gate, Audit, Audit Chain, Governance, Case Diff, Collectors, AI Review, STIX Studio |
 
 Schema **V19** stores key assumptions, assumption links, and warning indicators. V18 stores investigation boards. V17 stores the immutable `entity_merges` ledger. Format 5 archives are unchanged by those local tables.

@@ -27,28 +27,28 @@ use crate::model::{
     AgentAction, Alert, AlertStatus, ArchiveExportPreview, ArchiveImportCommitReport,
     ArchiveImportPreview, AssertionConflictResolveRequest, AssertionConflictResolveView,
     AssertionConflictStudioRequest, AssertionConflictStudioView, AuditKind, AuditStudioOptions,
-    AuditStudioView, BlindSpotStudioRequest, BlindSpotStudioView, BlueprintApplyReport,
-    BlueprintApplyRequest, BlueprintStudioView, BoardConnectorStyle, BoardNodeKind, BoardSnapshot,
-    BoardViewport, BulkTriageRequest, BulkTriageView, CaseCompareRequest, CaseCompareView,
-    CaseStudioView, CaseTimelineAxis, CaseTimelineOptions, CoOccurrenceOptions,
-    CollectorSnapshotFilter, CollectorStudioOptions, CollectorStudioView, CompareEntitiesRequest,
-    CompareEntitiesView, Confidence, CorroborationReport, CustodyAuditReportView,
-    CustodyReleaseFormat, CyclesOptions, DEFAULT_BUCKET_SECS, DEFAULT_CO_OCCURRENCE_LIMIT,
-    DEFAULT_CYCLE_STEP_BUDGET, DEFAULT_EGO_DEPTH, DEFAULT_MAX_CYCLE_LEN, DEFAULT_MAX_CYCLES,
-    DEFAULT_MAX_MOTIFS, DEFAULT_MIN_CO_OCCURRENCES, DEFAULT_MIN_COMMON_NEIGHBORS,
-    DEFAULT_MIN_SHARED_PIVOTS, DEFAULT_MIN_STAR_DEGREE, DEFAULT_PREDICT_LIMIT, DEFAULT_WINDOW_SECS,
-    DEFAULT_Z_THRESHOLD, Dossier360Options, Dossier360View, DossierComposeResult,
-    DossierExportError, DossierExportView, DossierFormat, DossierRequest, DossierSection,
-    EgoDiffOptions, EgoNetworkRequest, EgoNetworkView, Entity, EntityKind, EvidenceKind,
-    EvidenceStance, EvidenceVaultRequest, EvidenceVaultView, EvidenceWeight, Fields, Finding,
-    GeoStudioView, GeoView, GraphWorkbenchQuery, GraphWorkbenchStamp, GraphWorkbenchView,
-    HealthStudioRequest, Hypothesis, HypothesisEvidence, HypothesisStatus,
-    IdentifierCorrelationRequest, IdentifierCorrelationView, IngestCommitReport, IngestEntityRef,
-    IngestEntityStatus, IngestPreviewReport, IntelligenceDossierView, InvestigationBoard,
-    InvestigationData, LineageStudioOptions, LineageStudioView, LinkPredictOptions,
-    LinkPredictRankBy, MAX_BUCKET_SECS, MAX_CUSTODY_VERIFY_BYTES, MAX_INGEST_PAYLOAD_BYTES,
-    MAX_MIN_COMMON_NEIGHBORS, MAX_NOTEBOOK_PAYLOAD_BYTES, MAX_PCAP_BYTES, MAX_PCAP_HTTP_BODY_BYTES,
-    MAX_PREDICT_LIMIT, MAX_STIX_BUNDLE_BYTES, MAX_TZ_OFFSET_MINUTES,
+    AuditStudioView, BinaryAnalysisReport, BinaryPromoteReport, BinaryPromoteRequest,
+    BlindSpotStudioRequest, BlindSpotStudioView, BlueprintApplyReport, BlueprintApplyRequest,
+    BlueprintStudioView, BoardConnectorStyle, BoardNodeKind, BoardSnapshot, BoardViewport,
+    BulkTriageRequest, BulkTriageView, CaseCompareRequest, CaseCompareView, CaseStudioView,
+    CaseTimelineAxis, CaseTimelineOptions, CoOccurrenceOptions, CollectorSnapshotFilter,
+    CollectorStudioOptions, CollectorStudioView, CompareEntitiesRequest, CompareEntitiesView,
+    Confidence, CorroborationReport, CustodyAuditReportView, CustodyReleaseFormat, CyclesOptions,
+    DEFAULT_BUCKET_SECS, DEFAULT_CO_OCCURRENCE_LIMIT, DEFAULT_CYCLE_STEP_BUDGET, DEFAULT_EGO_DEPTH,
+    DEFAULT_MAX_CYCLE_LEN, DEFAULT_MAX_CYCLES, DEFAULT_MAX_MOTIFS, DEFAULT_MIN_CO_OCCURRENCES,
+    DEFAULT_MIN_COMMON_NEIGHBORS, DEFAULT_MIN_SHARED_PIVOTS, DEFAULT_MIN_STAR_DEGREE,
+    DEFAULT_PREDICT_LIMIT, DEFAULT_WINDOW_SECS, DEFAULT_Z_THRESHOLD, Dossier360Options,
+    Dossier360View, DossierComposeResult, DossierExportError, DossierExportView, DossierFormat,
+    DossierRequest, DossierSection, EgoDiffOptions, EgoNetworkRequest, EgoNetworkView, Entity,
+    EntityKind, EvidenceKind, EvidenceStance, EvidenceVaultRequest, EvidenceVaultView,
+    EvidenceWeight, Fields, Finding, GeoStudioView, GeoView, GraphWorkbenchQuery,
+    GraphWorkbenchStamp, GraphWorkbenchView, HealthStudioRequest, Hypothesis, HypothesisEvidence,
+    HypothesisStatus, IdentifierCorrelationRequest, IdentifierCorrelationView, IngestCommitReport,
+    IngestEntityRef, IngestEntityStatus, IngestPreviewReport, IntelligenceDossierView,
+    InvestigationBoard, InvestigationData, LineageStudioOptions, LineageStudioView,
+    LinkPredictOptions, LinkPredictRankBy, MAX_BUCKET_SECS, MAX_CUSTODY_VERIFY_BYTES,
+    MAX_INGEST_PAYLOAD_BYTES, MAX_MIN_COMMON_NEIGHBORS, MAX_NOTEBOOK_PAYLOAD_BYTES, MAX_PCAP_BYTES,
+    MAX_PCAP_HTTP_BODY_BYTES, MAX_PREDICT_LIMIT, MAX_STIX_BUNDLE_BYTES, MAX_TZ_OFFSET_MINUTES,
     MAX_VISUAL_QUERY_PAYLOAD_BYTES, MAX_WINDOW_SECS, MAX_YARA_BYTES, MAX_YARA_HTTP_BODY_BYTES,
     MIN_PREDICT_LIMIT, MIN_TZ_OFFSET_MINUTES, Marking, MotifsOptions, NotebookDocumentInput,
     NotebookExportView, NotebookPreviewView, ObjectExplorerView, OntologyHealthView,
@@ -68,19 +68,20 @@ use crate::model::{
     VisualQueryResultView, WatchCondition, WatchEvaluationReport, WatchRule, WatchSeverity,
     WorkbenchAxis, WorkbenchLayoutsOptions, WorkbenchLayoutsView, WorkbenchRedactionSummary,
     Workspace, YaraBuiltinPack, YaraIoc, YaraPromoteSelection, YaraScanReport, ach_matrix,
-    analyze_corroboration_as_of, analyze_pcap, build_ingest_batch, build_redaction_diff,
-    build_stix_import_batch, build_stix_preview, builtin_pack, bundle_payload_text,
-    decode_pcap_base64, decode_yara_base64, enforce_ach_simulate_payload_cap,
-    enforce_assertion_conflict_payload_cap, enforce_blueprint_payload_cap,
-    enforce_bulk_triage_payload_cap, enforce_compare_payload_cap, enforce_notebook_payload_cap,
-    enforce_pathfinding_payload_cap, lock_stix_import_provenance, materialize_geo_studio_as_of,
-    merge_rule_sources, parse_audit_studio_limit, parse_collector_studio_kind,
-    parse_geo_studio_radius_km, parse_ingest_provenance, parse_min_confidence,
-    parse_provenance_csv, parse_resolution_studio_entity_kind, parse_resolution_studio_min_score,
-    parse_timeline_limit, parse_tracks_csv, parse_views_studio_kind, parse_workbench_hops,
-    parse_workbench_kinds, parse_workbench_path_pair, parse_workbench_predicates,
-    parse_workbench_provenances, plan_stix_import, plan_structured_ingest,
-    promote_pcap_iocs_to_case, promote_yara_iocs_to_case, redact_investigation, sample_pcap_bytes,
+    analyze_binary, analyze_corroboration_as_of, analyze_pcap, build_ingest_batch,
+    build_redaction_diff, build_stix_import_batch, build_stix_preview, builtin_pack,
+    bundle_payload_text, decode_binary_base64, decode_pcap_base64, decode_yara_base64,
+    enforce_ach_simulate_payload_cap, enforce_assertion_conflict_payload_cap,
+    enforce_blueprint_payload_cap, enforce_bulk_triage_payload_cap, enforce_compare_payload_cap,
+    enforce_notebook_payload_cap, enforce_pathfinding_payload_cap, lock_stix_import_provenance,
+    materialize_geo_studio_as_of, merge_rule_sources, parse_audit_studio_limit,
+    parse_collector_studio_kind, parse_geo_studio_radius_km, parse_ingest_provenance,
+    parse_min_confidence, parse_provenance_csv, parse_resolution_studio_entity_kind,
+    parse_resolution_studio_min_score, parse_timeline_limit, parse_tracks_csv,
+    parse_views_studio_kind, parse_workbench_hops, parse_workbench_kinds,
+    parse_workbench_path_pair, parse_workbench_predicates, parse_workbench_provenances,
+    plan_stix_import, plan_structured_ingest, promote_pcap_iocs_to_case, promote_yara_iocs_to_case,
+    redact_investigation, sample_binary_filename, sample_elf64_bytes, sample_pcap_bytes,
     sample_yara_bytes, scan_yara_bytes, snapshot_as_of, validate_ach_sensitivity_spec,
     validate_ach_simulate_request, validate_assertion_conflict_resolve_request,
     validate_assertion_conflict_studio_spec, validate_blindspot_studio_spec,
@@ -133,8 +134,9 @@ use crate::storage::{
 };
 
 const OPENAPI_JSON: &str = include_str!("openapi.json");
-/// Global JSON body cap (2 MiB) — custody verify accepts up to this size.
-const API_MAX_BODY_BYTES: usize = 2 * 1024 * 1024;
+/// Global JSON body cap. Covers Packet Forensics (48 MiB) and a 16 MiB binary
+/// encoded as base64. Custody verify still enforces its own 2 MiB payload check.
+const API_MAX_BODY_BYTES: usize = 48 * 1024 * 1024;
 
 #[derive(Clone)]
 struct ApiState {
@@ -299,6 +301,22 @@ pub fn router_with_ui_and_config(
         .route("/v1/portfolio/matrix", get(portfolio_matrix_handler))
         .route("/v1/cases/studio", get(cases_studio_handler))
         .route("/v1/cases/{id}/redaction-diff", get(redaction_diff_handler))
+        .route(
+            "/v1/cases/{id}/binary/analyze",
+            post(binary_analyze_handler),
+        )
+        .route(
+            "/v1/investigations/{id}/binary/analyze",
+            post(binary_analyze_handler),
+        )
+        .route(
+            "/v1/cases/{id}/binary/promote",
+            post(binary_promote_handler),
+        )
+        .route(
+            "/v1/investigations/{id}/binary/promote",
+            post(binary_promote_handler),
+        )
         .route(
             "/v1/cases/{id}/pcap/analyze",
             post(pcap_analyze_handler).layer(DefaultBodyLimit::max(MAX_PCAP_HTTP_BODY_BYTES)),
@@ -3447,6 +3465,75 @@ fn looks_like_json(body: &Bytes) -> bool {
         .copied()
         .find(|byte| !byte.is_ascii_whitespace())
         == Some(b'{')
+}
+
+#[derive(Debug, Deserialize)]
+struct BinaryAnalyzeBody {
+    filename: Option<String>,
+    content_base64: Option<String>,
+    use_sample: Option<bool>,
+}
+
+async fn binary_analyze_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    Json(body): Json<BinaryAnalyzeBody>,
+) -> ApiResult<Json<BinaryAnalysisReport>> {
+    authorize(&headers, &state.token)?;
+    let store = state.store.lock().await;
+    store
+        .require_investigation(&id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    let (bytes, filename) = if body.use_sample.unwrap_or(false) {
+        (sample_elf64_bytes(), sample_binary_filename().to_string())
+    } else {
+        let encoded = body.content_base64.unwrap_or_default();
+        let bytes = decode_binary_base64(&encoded)
+            .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error)))?;
+        let filename = body
+            .filename
+            .filter(|name| !name.trim().is_empty())
+            .unwrap_or_else(|| "upload.bin".to_string());
+        (bytes, filename)
+    };
+    match analyze_binary(&bytes, &filename) {
+        Ok(report) => Ok(Json(report)),
+        Err(error) => Err(ApiError::bad_request(color_eyre::eyre::eyre!(error))),
+    }
+}
+
+#[derive(Debug, Deserialize)]
+struct BinaryPromoteBody {
+    binary_sha256: String,
+    iocs: Vec<crate::model::binary::BinaryPromoteIoc>,
+    marking: Option<String>,
+}
+
+async fn binary_promote_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    Json(body): Json<BinaryPromoteBody>,
+) -> ApiResult<Json<BinaryPromoteReport>> {
+    authorize(&headers, &state.token)?;
+    let mut store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    let marking = match body.marking.as_deref() {
+        Some(value) if !value.trim().is_empty() => Marking::parse(value)
+            .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error)))?,
+        _ => investigation.marking,
+    };
+    let request = BinaryPromoteRequest {
+        binary_sha256: body.binary_sha256,
+        iocs: body.iocs,
+    };
+    match store.promote_binary_iocs(investigation.id, &request, marking) {
+        Ok(report) => Ok(Json(report)),
+        Err(error) => Err(ApiError::bad_request(error)),
+    }
 }
 
 #[derive(Debug, Deserialize)]

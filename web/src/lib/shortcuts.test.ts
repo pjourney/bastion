@@ -110,6 +110,7 @@ describe("reduceChord", () => {
       ";": "temporalAnomalies",
       "'": "identifierCorrelation",
       ".": "blindspotAnalysis",
+      "_": "binaryAnalysis",
       "~": "pcap",
       "`": "yara",
       "+": "board",

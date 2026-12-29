@@ -50,6 +50,7 @@ export const NAV_CHORDS: Readonly<Record<string, AppView>> = {
   ";": "temporalAnomalies",
   "'": "identifierCorrelation",
   ".": "blindspotAnalysis",
+  "_": "binaryAnalysis",
   "~": "pcap",
   "`": "yara",
   "+": "board",
@@ -159,6 +160,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { keys: "g ~", description: "Packet Forensics (offline PCAP / PCAPNG)" },
       { keys: "g `", description: "YARA-Style Signature Hunting Studio" },
       { keys: "g +", description: "Investigation Board Studio" },
+      { keys: "g _", description: "Binary Analysis Studio" },
     ],
   },
   {

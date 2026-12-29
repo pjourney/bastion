@@ -113,6 +113,9 @@ import type {
   ReleaseReadinessView,
   RedactionDiffQuery,
   RedactionDiffView,
+  BinaryAnalysisReport,
+  BinaryPromoteReport,
+  BinaryPromoteRequest,
   PcapAnalysisReport,
   PcapAnalyzeRequest,
   PcapPromoteRequest,
@@ -1936,6 +1939,32 @@ export class ApiClient {
     const suffix = params.toString();
     return this.getJson<RedactionDiffView>(
       `/v1/cases/${encodeURIComponent(id)}/redaction-diff${suffix ? `?${suffix}` : ""}`,
+      signal,
+    );
+  }
+
+  async analyzeBinary(
+    id: string,
+    body: { filename?: string; content_base64?: string; use_sample?: boolean },
+    signal?: AbortSignal,
+  ): Promise<BinaryAnalysisReport> {
+    return this.sendJson<BinaryAnalysisReport>(
+      `/v1/cases/${encodeURIComponent(id)}/binary/analyze`,
+      "POST",
+      body,
+      signal,
+    );
+  }
+
+  async promoteBinaryIocs(
+    id: string,
+    body: BinaryPromoteRequest,
+    signal?: AbortSignal,
+  ): Promise<BinaryPromoteReport> {
+    return this.sendJson<BinaryPromoteReport>(
+      `/v1/cases/${encodeURIComponent(id)}/binary/promote`,
+      "POST",
+      body,
       signal,
     );
   }

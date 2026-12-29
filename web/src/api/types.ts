@@ -1041,7 +1041,8 @@ export type AppView =
   | "redactionDiff"
   | "pcap"
   | "yara"
-  | "board";
+  | "board"
+  | "binaryAnalysis";
 
 export type PortfolioSortKey = "risk" | "entities" | "alerts" | "proposals" | "name";
 
@@ -5163,6 +5164,140 @@ export interface RedactionDiffView {
   passive_only: boolean;
   zero_writeback: boolean;
   tlp_enforced: boolean;
+}
+
+export type CfgEdgeKind =
+  | "fallthrough"
+  | "conditional_true"
+  | "conditional_false"
+  | "unconditional"
+  | "call";
+
+export interface BinaryMitigations {
+  nx_dep: boolean;
+  pie_aslr: boolean;
+  relro: boolean;
+  stack_canary: boolean;
+  signed_or_cert_table: boolean;
+}
+
+export interface BinarySection {
+  name: string;
+  virtual_address: number;
+  raw_size: number;
+  virtual_size: number;
+  permissions: string;
+  writable_executable: boolean;
+  entropy: number;
+  packed_suspect: boolean;
+}
+
+export interface BinaryImport {
+  library: string;
+  symbol: string;
+  capabilities: string[];
+  virtual_address: number | null;
+}
+
+export interface BinaryExport {
+  symbol: string;
+  virtual_address: number | null;
+  capabilities: string[];
+}
+
+export interface BinaryString {
+  offset: number;
+  encoding: string;
+  value: string;
+  ioc_kind: string | null;
+  virtual_address: number | null;
+}
+
+export interface BinaryInstruction {
+  va: number;
+  hex_bytes: string;
+  mnemonic: string;
+  operands: string;
+  comment: string;
+  branch_target_va: number | null;
+}
+
+export interface CfgEdge {
+  target_block_id: string;
+  target_va: number;
+  kind: string;
+}
+
+export interface BasicBlock {
+  id: string;
+  start_va: number;
+  end_va: number;
+  instructions: BinaryInstruction[];
+  successors: CfgEdge[];
+}
+
+export interface BinaryFunction {
+  name: string;
+  start_va: number;
+  size: number;
+  xref_count: number;
+  instructions: BinaryInstruction[];
+  basic_blocks: BasicBlock[];
+}
+
+export interface BinaryXref {
+  from_va: number;
+  to_va: number | null;
+  to_name: string;
+  kind: string;
+}
+
+export interface BinaryAnalysisReport {
+  filename: string;
+  size_bytes: number;
+  truncated: boolean;
+  format: string;
+  architecture: string;
+  bits: number;
+  entry_point_va: number | null;
+  sha256: string;
+  md5: string;
+  mitigations: BinaryMitigations;
+  sections: BinarySection[];
+  imports: BinaryImport[];
+  exports: BinaryExport[];
+  strings: BinaryString[];
+  functions: BinaryFunction[];
+  xrefs: BinaryXref[];
+  hex_preview: string;
+  notes: string[];
+}
+
+export interface BinaryPromoteIoc {
+  kind: string;
+  value: string;
+}
+
+export interface BinaryPromoteRequest {
+  binary_sha256: string;
+  iocs: BinaryPromoteIoc[];
+  marking?: string;
+}
+
+export interface BinaryPromotedEntity {
+  entity_id: string;
+  kind: string;
+  value: string;
+  provenance: string;
+  created: boolean;
+}
+
+export interface BinaryPromoteReport {
+  binary_sha256: string;
+  provenance: string;
+  marking: string;
+  promoted: BinaryPromotedEntity[];
+  audit_hash: string;
 }
 
 export interface PcapField {

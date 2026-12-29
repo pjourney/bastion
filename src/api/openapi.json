@@ -635,6 +635,36 @@
         }
       }
     },
+    "/v1/cases/{id}/binary/analyze": {
+      "post": {
+        "summary": "Passive offline static binary analysis",
+        "description": "Inspects ELF, PE, or Mach-O bytes without executing, emulating, or loading the artifact. Accepts base64 content plus filename, or use_sample=true for the built-in ELF64 sample. Caps: 16 MiB, 2000 strings, 256 functions, 512 instructions per function. truncated is true when a cap fires. Malformed input returns 400. Never writes SQLite.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "BinaryAnalysisReport with headers, mitigations, sections, imports, strings, functions, CFG blocks, and XREFs" },
+          "400": { "description": "Empty, oversized, invalid base64, or malformed binary" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation" }
+        }
+      }
+    },
+    "/v1/cases/{id}/binary/promote": {
+      "post": {
+        "summary": "Promote selected binary IOCs with EXT provenance",
+        "description": "Writes selected domain, IP, URL, and SHA-256 indicators into the case with external provenance, stamps the case marking, links each IOC to the binary SHA-256 file entity, and appends a hash-chained binary_ioc_promoted audit row. Existing entities keep their stored provenance.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "BinaryPromoteReport with promoted entities and audit hash" },
+          "400": { "description": "Invalid SHA-256, IOC kind, or empty selection" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation" }
+        }
+      }
+    },
     "/v1/cases/{id}/pcap/analyze": {
       "post": {
         "summary": "Offline PCAP/PCAPNG analysis (Packet Forensics)",

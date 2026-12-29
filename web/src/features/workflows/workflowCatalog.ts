@@ -479,6 +479,12 @@ export const STUDIO_INTENTS: Record<StudioId, StudioIntent> = {
     keywords: ["redaction", "tlp", "scrub", "downgrade", "release diff"],
     coreHub: "briefRelease",
   },
+  binaryAnalysis: {
+    summary: "Offline static binary triage: headers, entropy, imports, strings, disassembly, and CFG.",
+    whenToUse: "Use when you need to inspect an ELF, PE, or Mach-O artifact without executing it.",
+    keywords: ["binary", "disassembly", "cfg", "imports", "ioc", "entropy"],
+    coreHub: "analyze",
+  },
   blindspotAnalysis: {
     summary: "Coverage gaps, stale collection, and analytical resilience.",
     whenToUse: "Use when you need to find collection gaps before trusting a conclusion.",

@@ -97,6 +97,8 @@ pub enum AuditKind {
     IndicatorCreated,
     /// Warning indicator deleted.
     IndicatorDeleted,
+    /// Selected binary IOCs promoted into the case with EXT provenance.
+    BinaryIocPromoted,
 }
 
 impl AuditKind {
@@ -159,6 +161,7 @@ impl AuditKind {
             AuditKind::AssumptionDeleted => "assumption_deleted",
             AuditKind::IndicatorCreated => "indicator_created",
             AuditKind::IndicatorDeleted => "indicator_deleted",
+            AuditKind::BinaryIocPromoted => "binary_ioc_promoted",
         }
     }
 
@@ -243,6 +246,9 @@ impl AuditKind {
             "assumption_deleted" | "assumption_delete" => Ok(AuditKind::AssumptionDeleted),
             "indicator_created" | "indicator_create" => Ok(AuditKind::IndicatorCreated),
             "indicator_deleted" | "indicator_delete" => Ok(AuditKind::IndicatorDeleted),
+            "binary_ioc_promoted" | "binary_promote" | "binary_ioc_promote" => {
+                Ok(AuditKind::BinaryIocPromoted)
+            }
             other => Err(format!("unknown audit kind {other:?}")),
         }
     }
@@ -306,6 +312,7 @@ impl AuditKind {
             AuditKind::AssumptionDeleted => "assumption deleted",
             AuditKind::IndicatorCreated => "indicator created",
             AuditKind::IndicatorDeleted => "indicator deleted",
+            AuditKind::BinaryIocPromoted => "binary IOC promoted",
         }
     }
 }

@@ -404,7 +404,7 @@ bastion view delete domains --case "Example Corp"
 
 When a saved view has a default marking ceiling and the caller also passes `--max-marking`, the **stricter** (lower) ceiling wins.
 
-In the embedded SPA, the left rail opens in **Focused** mode. **Workflows** launches a goal-first picker. Six task hubs cover daily work: **Overview** (Mission Control / Workspace), **Investigate** (Cross-Case Search + Dossier 360), **Map & Graph** (Triad Workspace), **Analyze** (ACH & Blind Spots), **Collect** (Playbooks & Evidence Vault), and **Brief & Release** (Briefing & Release Gate). A specialist studio opened from `⌘K` or a workflow step appears in an **Active Tool** slot. **All Tools (49)** restores the six-domain catalog and instant filter. Rail mode stays in memory for the session.
+In the embedded SPA, the left rail opens in **Focused** mode. **Workflows** launches a goal-first picker. Six task hubs cover daily work: **Overview** (Mission Control / Workspace), **Investigate** (Cross-Case Search + Dossier 360), **Map & Graph** (Triad Workspace), **Analyze** (ACH & Blind Spots), **Collect** (Playbooks & Evidence Vault), and **Brief & Release** (Briefing & Release Gate). A specialist studio opened from `⌘K` or a workflow step appears in an **Active Tool** slot. **All Tools (50)** restores the six-domain catalog and instant filter. Rail mode stays in memory for the session.
 
 Guided workflows chain existing studios: **Triage a New Target**, **Resolve Duplicate Identities**, **Trace Infrastructure & Links**, **Test Hypotheses & Check Gaps**, **Scrub TLP & Release a Brief**, and **Cross-Case Investigation Sweep**. Starting a workflow docks a stepper above the studio viewport. **Next Step**, **Back**, and numbered step pills switch studios while the active case and selected entity stay in place.
 
@@ -437,6 +437,8 @@ In the embedded SPA, open **Case Diff** (`g =`, Left Rail, or Command Palette) f
 In the embedded SPA, open **Investigation Board** (`g +`, Left Rail under **Map & Graph**, or Command Palette) for the persistent V18 link chart. Create a board, click **Auto-Layout Case** to seed the top entities and relationships (`POST /v1/cases/{id}/boards/{board_id}/seed`), then pan/zoom the canvas, drag pinned cards, add ANL sticky notes and group frames, connect items with labeled edges, and click **Save Board** (`PUT /v1/cases/{id}/boards/{board_id}`). Selecting an entity card syncs Bastion's global selected entity and Entity Action Bar. **Export SVG** writes a deterministic offline briefing. Manual notes, frames, and connectors stay `ANL`.
 
 In the embedded SPA, open **Packet Forensics** (`g ~`, Left Rail, or Command Palette) for the offline PCAP / PCAPNG 3-pane studio. Upload a capture or click **Load Sample Capture**, then inspect the packet list, protocol tree, and hex/ASCII dump. Display filters use Wireshark-style expressions such as `dns || tls.sni contains "example"`. Flows, protocol hierarchy, and extracted IOCs are computed locally by the bounded Rust dissector (`POST /v1/cases/{id}/pcap/analyze`). Promote selected IPs, domains, SNIs, HTTP hosts, or JA3 hashes with **Promote Selected to Case (EXT)** (`POST /v1/cases/{id}/pcap/promote`). The studio never captures live traffic and never runs `tshark` or `tcpdump`. CLI: `bastion pcap inspect <file> [--filter <expr>] [--json]` and `bastion pcap promote --case <id> <file> [--tlp tlp:amber]`.
+
+In the embedded SPA, open **Binary Analysis** (`g _`, Left Rail, or Command Palette) for offline ELF, PE, and Mach-O inspection. Load the built-in sample or upload a file, then review headers and mitigations, section entropy, imports and exports, strings and IOCs, linear disassembly, and the basic-block CFG. The engine never executes, emulates, or loads the artifact (`POST /v1/cases/{id}/binary/analyze`). Promote selected domain, IP, URL, and SHA-256 indicators with external (`EXT`) provenance (`POST /v1/cases/{id}/binary/promote`). CLI: `bastion binary inspect <file> [--json]` and `bastion binary promote --case <id> <file> [--tlp tlp:amber]`.
 
 In the embedded SPA, open **YARA Signatures** (`g \``, Left Rail, or Command Palette) for the offline YARA-style signature hunting studio. Toggle the built-in pack, optionally edit custom rules, then click **Scan Built-in Sample** or **Upload Artifact**. Matched rules show severity, tags, and byte offsets; the context pane highlights hex/ASCII snippets. Promote selected signatures or IOCs with **Promote Selected to Case (EXT)** (`POST /v1/cases/{id}/yara/promote`). The engine is pure Rust: no shell, no external `yara` binary, no live probing. CLI: `bastion yara rules [--json]` and `bastion yara scan <file> [--rules <file>] [--json]`.
 
@@ -1071,7 +1073,7 @@ Inside a text field, letters insert text. They are not treated as commands until
 
 ### Embedded UI keyboard chords
 
-In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with **Workflows** and six task hubs. Workspace Overview (`g o`) opens with **Recommended Next Actions** computed from the live case and a **Quick Start Workflows** grid, so the next investigation step is one click. When an entity is selected, the **Entity Action Bar** sits under the top bar with Dossier 360, Search Around Graph, Timeline, Cross-Case Sweep, Check Contradictions, and Clear Selection. Switch to **All Tools (49)** to group every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. In All Tools mode, type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
+In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with **Workflows** and six task hubs. Workspace Overview (`g o`) opens with **Recommended Next Actions** computed from the live case and a **Quick Start Workflows** grid, so the next investigation step is one click. When an entity is selected, the **Entity Action Bar** sits under the top bar with Dossier 360, Search Around Graph, Timeline, Cross-Case Sweep, Check Contradictions, and Clear Selection. Switch to **All Tools (50)** to group every studio into six collapsible domains: **Command**, **Ontology & Identity**, **Graph & Spatial**, **Temporal & Detection**, **Analysis & Reporting**, and **Governance & Collection**. In All Tools mode, type in **Filter studios…** to match a studio label or group name; `Esc` or the clear button restores the full rail. Press `g` then a second key within **1.2s** to jump workbenches. A subtle `g …` pill appears in the top bar while the chord is pending. Press `?` (Shift+/) for the full cheatsheet; `Esc` closes the cheatsheet or clears a pending chord. Chords never fire while focus is inside an `<input>`, `<textarea>`, `<select>`, or `contenteditable`, and they ignore `Cmd` / `Ctrl` / `Alt` (except `⌘K` / `Ctrl+K` for the command palette).
 
 | Chord | Destination |
 | --- | --- |
@@ -1112,6 +1114,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with 
 | `g 0` | Property Assertions & Conflict Resolution Studio |
 | `g -` | Case Executive Readiness & Release Gate Studio |
 | `g ~` | Packet Forensics (offline PCAP / PCAPNG) |
+| `g _` | Binary Analysis Studio (offline ELF / PE / Mach-O) |
 | `g \`` | YARA-Style Signature Hunting Studio |
 | `g +` | Investigation Board Studio |
 | `g ,` | Interactive TLP Redaction & Classification Diff Studio |
@@ -1127,7 +1130,7 @@ In the Bastion SPA (`bastion ui`), the Left Rail opens in **Focused** mode with 
 | `g \` | Toggle split / open the recommended layout preset |
 | `?` | Toggle keyboard shortcuts reference |
 | `Esc` | Close shortcuts modal, or clear pending `g` chord |
-| `⌘K` / `Ctrl+K` | Command palette (search guided workflows and all 49 studios by label, domain, view id, intent, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
+| `⌘K` / `Ctrl+K` | Command palette (search guided workflows and all 50 studios by label, domain, view id, intent, or `g` chord; `Enter` opens primary, `Shift+Enter` opens Split View) |
 
 ## Troubleshooting
 

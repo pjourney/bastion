@@ -60,6 +60,7 @@ const ALL_APP_VIEWS = [
   "globalSearch",
   "redactionDiff",
   "pcap",
+  "binaryAnalysis",
   "yara",
   "board",
 ] as const satisfies readonly AppView[];
@@ -71,7 +72,7 @@ const listedAppViewsAreExhaustive: MissingListedAppView extends never ? true : n
 describe("leftRailGroups coverage", () => {
   it("lists every AppView in the independent catalog", () => {
     expect(listedAppViewsAreExhaustive).toBe(true);
-    expect(ALL_APP_VIEWS).toHaveLength(49);
+    expect(ALL_APP_VIEWS).toHaveLength(50);
   });
 
   it("covers every AppView exactly once with no duplicates or missing studios", () => {
@@ -102,6 +103,7 @@ describe("leftRailGroups coverage", () => {
     expect(groupIdForView("temporalAnomalies")).toBe("temporal");
     expect(groupIdForView("achSensitivity")).toBe("analysis");
     expect(groupIdForView("pcap")).toBe("analysis");
+    expect(groupIdForView("binaryAnalysis")).toBe("analysis");
     expect(groupIdForView("yara")).toBe("analysis");
     expect(groupIdForView("board")).toBe("graph");
     expect(groupIdForView("blindspotAnalysis")).toBe("governance");
@@ -135,7 +137,7 @@ describe("leftRailGroups filter matching", () => {
   it("treats blank queries as a full match", () => {
     expect(studioMatchesFilter("   ", "Workspace", "Command")).toBe(true);
     expect(filterLeftRailGroups("")).toHaveLength(6);
-    expect(filterLeftRailGroups("   ").flatMap((group) => group.viewIds)).toHaveLength(49);
+    expect(filterLeftRailGroups("   ").flatMap((group) => group.viewIds)).toHaveLength(50);
   });
 
   it("filters studios by label and keeps matching groups", () => {
