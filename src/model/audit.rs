@@ -81,6 +81,8 @@ pub enum AuditKind {
     BoardNodeMoved,
     /// Manual analytical connector added to an investigation board.
     BoardConnectorCreated,
+    /// Full investigation board layout persisted (idempotent replace).
+    BoardUpdated,
     /// Offline PCAP IOC promotion with EXT provenance.
     PcapPromote,
     /// Offline YARA-style signature / IOC promotion with EXT provenance.
@@ -149,6 +151,7 @@ impl AuditKind {
             AuditKind::BoardNodeAdded => "board_node_added",
             AuditKind::BoardNodeMoved => "board_node_moved",
             AuditKind::BoardConnectorCreated => "board_connector_created",
+            AuditKind::BoardUpdated => "board_updated",
             AuditKind::PcapPromote => "pcap_promote",
             AuditKind::YaraPromote => "yara_promote",
             AuditKind::AssumptionCreated => "assumption_created",
@@ -230,6 +233,7 @@ impl AuditKind {
             "board_connector_created" | "board_connect" | "board_connector" => {
                 Ok(AuditKind::BoardConnectorCreated)
             }
+            "board_updated" | "board_update" | "board_persist" => Ok(AuditKind::BoardUpdated),
             "pcap_promote" | "pcap" | "packet_forensics" => Ok(AuditKind::PcapPromote),
             "yara_promote" | "yara" | "signature_hunting" => Ok(AuditKind::YaraPromote),
             "assumption_created" | "assumption_create" => Ok(AuditKind::AssumptionCreated),
@@ -294,6 +298,7 @@ impl AuditKind {
             AuditKind::BoardNodeAdded => "board node added",
             AuditKind::BoardNodeMoved => "board node moved",
             AuditKind::BoardConnectorCreated => "board connector created",
+            AuditKind::BoardUpdated => "board updated",
             AuditKind::PcapPromote => "pcap promote",
             AuditKind::YaraPromote => "yara promote",
             AuditKind::AssumptionCreated => "assumption created",

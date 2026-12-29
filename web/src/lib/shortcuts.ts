@@ -52,6 +52,7 @@ export const NAV_CHORDS: Readonly<Record<string, AppView>> = {
   ".": "blindspotAnalysis",
   "~": "pcap",
   "`": "yara",
+  "+": "board",
 };
 
 export type ChordPrefix = "g";
@@ -157,6 +158,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { keys: "g .", description: "Adversarial Red-Team Coverage & Blind-Spot Analysis Studio" },
       { keys: "g ~", description: "Packet Forensics (offline PCAP / PCAPNG)" },
       { keys: "g `", description: "YARA-Style Signature Hunting Studio" },
+      { keys: "g +", description: "Investigation Board Studio" },
     ],
   },
   {

@@ -28,22 +28,23 @@ use crate::model::{
     ArchiveImportPreview, AssertionConflictResolveRequest, AssertionConflictResolveView,
     AssertionConflictStudioRequest, AssertionConflictStudioView, AuditKind, AuditStudioOptions,
     AuditStudioView, BlindSpotStudioRequest, BlindSpotStudioView, BlueprintApplyReport,
-    BlueprintApplyRequest, BlueprintStudioView, BulkTriageRequest, BulkTriageView,
-    CaseCompareRequest, CaseCompareView, CaseStudioView, CaseTimelineAxis, CaseTimelineOptions,
-    CoOccurrenceOptions, CollectorSnapshotFilter, CollectorStudioOptions, CollectorStudioView,
-    CompareEntitiesRequest, CompareEntitiesView, Confidence, CorroborationReport,
-    CustodyAuditReportView, CustodyReleaseFormat, CyclesOptions, DEFAULT_BUCKET_SECS,
-    DEFAULT_CO_OCCURRENCE_LIMIT, DEFAULT_CYCLE_STEP_BUDGET, DEFAULT_EGO_DEPTH,
-    DEFAULT_MAX_CYCLE_LEN, DEFAULT_MAX_CYCLES, DEFAULT_MAX_MOTIFS, DEFAULT_MIN_CO_OCCURRENCES,
-    DEFAULT_MIN_COMMON_NEIGHBORS, DEFAULT_MIN_SHARED_PIVOTS, DEFAULT_MIN_STAR_DEGREE,
-    DEFAULT_PREDICT_LIMIT, DEFAULT_WINDOW_SECS, DEFAULT_Z_THRESHOLD, Dossier360Options,
-    Dossier360View, DossierComposeResult, DossierExportError, DossierExportView, DossierFormat,
-    DossierRequest, DossierSection, EgoDiffOptions, EgoNetworkRequest, EgoNetworkView, Entity,
-    EntityKind, EvidenceKind, EvidenceStance, EvidenceVaultRequest, EvidenceVaultView,
-    EvidenceWeight, Fields, Finding, GeoStudioView, GeoView, GraphWorkbenchQuery,
-    GraphWorkbenchStamp, GraphWorkbenchView, HealthStudioRequest, Hypothesis, HypothesisEvidence,
-    HypothesisStatus, IdentifierCorrelationRequest, IdentifierCorrelationView, IngestCommitReport,
-    IngestEntityRef, IngestEntityStatus, IngestPreviewReport, IntelligenceDossierView,
+    BlueprintApplyRequest, BlueprintStudioView, BoardConnectorStyle, BoardNodeKind, BoardSnapshot,
+    BoardViewport, BulkTriageRequest, BulkTriageView, CaseCompareRequest, CaseCompareView,
+    CaseStudioView, CaseTimelineAxis, CaseTimelineOptions, CoOccurrenceOptions,
+    CollectorSnapshotFilter, CollectorStudioOptions, CollectorStudioView, CompareEntitiesRequest,
+    CompareEntitiesView, Confidence, CorroborationReport, CustodyAuditReportView,
+    CustodyReleaseFormat, CyclesOptions, DEFAULT_BUCKET_SECS, DEFAULT_CO_OCCURRENCE_LIMIT,
+    DEFAULT_CYCLE_STEP_BUDGET, DEFAULT_EGO_DEPTH, DEFAULT_MAX_CYCLE_LEN, DEFAULT_MAX_CYCLES,
+    DEFAULT_MAX_MOTIFS, DEFAULT_MIN_CO_OCCURRENCES, DEFAULT_MIN_COMMON_NEIGHBORS,
+    DEFAULT_MIN_SHARED_PIVOTS, DEFAULT_MIN_STAR_DEGREE, DEFAULT_PREDICT_LIMIT, DEFAULT_WINDOW_SECS,
+    DEFAULT_Z_THRESHOLD, Dossier360Options, Dossier360View, DossierComposeResult,
+    DossierExportError, DossierExportView, DossierFormat, DossierRequest, DossierSection,
+    EgoDiffOptions, EgoNetworkRequest, EgoNetworkView, Entity, EntityKind, EvidenceKind,
+    EvidenceStance, EvidenceVaultRequest, EvidenceVaultView, EvidenceWeight, Fields, Finding,
+    GeoStudioView, GeoView, GraphWorkbenchQuery, GraphWorkbenchStamp, GraphWorkbenchView,
+    HealthStudioRequest, Hypothesis, HypothesisEvidence, HypothesisStatus,
+    IdentifierCorrelationRequest, IdentifierCorrelationView, IngestCommitReport, IngestEntityRef,
+    IngestEntityStatus, IngestPreviewReport, IntelligenceDossierView, InvestigationBoard,
     InvestigationData, LineageStudioOptions, LineageStudioView, LinkPredictOptions,
     LinkPredictRankBy, MAX_BUCKET_SECS, MAX_CUSTODY_VERIFY_BYTES, MAX_INGEST_PAYLOAD_BYTES,
     MAX_MIN_COMMON_NEIGHBORS, MAX_NOTEBOOK_PAYLOAD_BYTES, MAX_PCAP_BYTES, MAX_PCAP_HTTP_BODY_BYTES,
@@ -126,7 +127,10 @@ use crate::query::{
     validate_sidecar_manifest_view, views_studio_error_is_not_found, views_studio_preview,
     views_studio_view, workbench_layouts_view,
 };
-use crate::storage::{ApplyContext, LinkHypothesisEvidence, NewFinding, SearchPage, Store};
+use crate::storage::{
+    ApplyContext, LinkHypothesisEvidence, NewBoard, NewFinding, ReplaceBoard,
+    ReplaceBoardConnector, ReplaceBoardNode, SearchPage, Store,
+};
 
 const OPENAPI_JSON: &str = include_str!("openapi.json");
 /// Global JSON body cap (2 MiB) — custody verify accepts up to this size.
@@ -304,6 +308,34 @@ pub fn router_with_ui_and_config(
             post(pcap_promote_handler).layer(DefaultBodyLimit::max(MAX_PCAP_HTTP_BODY_BYTES)),
         )
         .route("/v1/cases/{id}/pcap/sample", get(pcap_sample_handler))
+        .route(
+            "/v1/cases/{id}/boards",
+            get(list_boards_handler).post(create_board_handler),
+        )
+        .route(
+            "/v1/cases/{id}/boards/{board_id}",
+            get(get_board_handler)
+                .put(put_board_handler)
+                .delete(delete_board_handler),
+        )
+        .route(
+            "/v1/cases/{id}/boards/{board_id}/seed",
+            post(seed_board_handler),
+        )
+        .route(
+            "/v1/investigations/{id}/boards",
+            get(list_boards_handler).post(create_board_handler),
+        )
+        .route(
+            "/v1/investigations/{id}/boards/{board_id}",
+            get(get_board_handler)
+                .put(put_board_handler)
+                .delete(delete_board_handler),
+        )
+        .route(
+            "/v1/investigations/{id}/boards/{board_id}/seed",
+            post(seed_board_handler),
+        )
         .route(
             "/v1/investigations/{id}/pcap/analyze",
             post(pcap_analyze_handler).layer(DefaultBodyLimit::max(MAX_PCAP_HTTP_BODY_BYTES)),
@@ -7806,6 +7838,287 @@ async fn batch_decide_proposals_handler(
         }
     })?;
     Ok(Json(report))
+}
+
+#[derive(Debug, Deserialize)]
+struct BoardListQuery {
+    max_marking: Option<String>,
+    max_tlp: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct CreateBoardBody {
+    title: String,
+    #[serde(default)]
+    description: Option<String>,
+    #[serde(default)]
+    marking: Option<String>,
+    #[serde(default)]
+    viewport: Option<BoardViewport>,
+}
+
+#[derive(Debug, Deserialize)]
+struct PutBoardNodeBody {
+    #[serde(default)]
+    id: Option<Uuid>,
+    kind: BoardNodeKind,
+    x: f64,
+    y: f64,
+    #[serde(default)]
+    pinned: bool,
+    #[serde(default)]
+    group_id: Option<Uuid>,
+}
+
+#[derive(Debug, Deserialize)]
+struct PutBoardConnectorBody {
+    #[serde(default)]
+    id: Option<Uuid>,
+    from_node_id: Uuid,
+    to_node_id: Uuid,
+    #[serde(default)]
+    label: String,
+    #[serde(default)]
+    style: BoardConnectorStyle,
+    #[serde(default)]
+    confidence: Option<u8>,
+}
+
+#[derive(Debug, Deserialize)]
+struct PutBoardBody {
+    #[serde(default)]
+    title: Option<String>,
+    #[serde(default)]
+    description: Option<String>,
+    #[serde(default)]
+    marking: Option<String>,
+    #[serde(default)]
+    viewport: Option<BoardViewport>,
+    #[serde(default)]
+    nodes: Vec<PutBoardNodeBody>,
+    #[serde(default)]
+    connectors: Vec<PutBoardConnectorBody>,
+}
+
+fn parse_board_ceiling(query: &BoardListQuery) -> ApiResult<Option<Marking>> {
+    let raw = query.max_marking.as_deref().or(query.max_tlp.as_deref());
+    parse_export_ceiling(raw)
+}
+
+fn map_board_store_error(error: color_eyre::eyre::Report) -> ApiError {
+    let message = error.to_string();
+    if message.contains("does not exist")
+        || message.contains("does not belong")
+        || message.contains("no investigation")
+    {
+        ApiError::not_found(error)
+    } else if message.contains("cannot modify") || message.contains("reader") {
+        ApiError::forbidden(error)
+    } else {
+        ApiError::bad_request(error)
+    }
+}
+
+fn require_case_board(
+    store: &Store,
+    case_id: &str,
+    board_id: Uuid,
+) -> ApiResult<(crate::model::Investigation, InvestigationBoard)> {
+    let investigation = store
+        .require_investigation(case_id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    let board = store
+        .require_board(board_id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("board not found")))?;
+    if board.investigation_id != investigation.id {
+        return Err(ApiError::not_found(color_eyre::eyre::eyre!(
+            "board not found"
+        )));
+    }
+    Ok((investigation, board))
+}
+
+fn redact_board_list(
+    boards: Vec<InvestigationBoard>,
+    ceiling: Option<Marking>,
+) -> Vec<InvestigationBoard> {
+    boards
+        .into_iter()
+        .map(|mut board| {
+            if ceiling.is_some_and(|limit| board.marking.exceeds(limit)) {
+                board.title = crate::model::REDACTED_BOARD_TEXT.to_string();
+                board.description = crate::model::REDACTED_BOARD_TEXT.to_string();
+            }
+            board
+        })
+        .collect()
+}
+
+async fn list_boards_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    Query(query): Query<BoardListQuery>,
+) -> ApiResult<Json<Vec<InvestigationBoard>>> {
+    authorize(&headers, &state.token)?;
+    let ceiling = parse_board_ceiling(&query)?;
+    let store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    if ceiling.is_some_and(|limit| investigation.marking.exceeds(limit)) {
+        return Err(ApiError::not_found(color_eyre::eyre::eyre!(
+            "investigation not found"
+        )));
+    }
+    let boards = store
+        .list_boards(investigation.id)
+        .map_err(ApiError::internal)?;
+    Ok(Json(redact_board_list(boards, ceiling)))
+}
+
+async fn create_board_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    body: Result<Json<CreateBoardBody>, JsonRejection>,
+) -> ApiResult<(StatusCode, Json<InvestigationBoard>)> {
+    authorize(&headers, &state.token)?;
+    let Json(body) = body.map_err(ApiError::malformed_json)?;
+    let marking = parse_optional_marking(body.marking.as_deref())?;
+    let viewport = match body.viewport {
+        Some(viewport) => BoardViewport::new(viewport.x, viewport.y, viewport.zoom)
+            .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error)))?,
+        None => BoardViewport::default(),
+    };
+    let mut store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(|_| ApiError::not_found(color_eyre::eyre::eyre!("investigation not found")))?;
+    let board = store
+        .create_board(NewBoard {
+            investigation_id: investigation.id,
+            title: body.title,
+            description: body.description.unwrap_or_default(),
+            marking,
+            viewport,
+        })
+        .map_err(map_board_store_error)?;
+    Ok((StatusCode::CREATED, Json(board)))
+}
+
+async fn get_board_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path((id, board_id)): Path<(String, String)>,
+    Query(query): Query<BoardListQuery>,
+) -> ApiResult<Json<BoardSnapshot>> {
+    authorize(&headers, &state.token)?;
+    let ceiling = parse_board_ceiling(&query)?;
+    let board_id = parse_uuid_path(&board_id, "board id")?;
+    let store = state.store.lock().await;
+    let (investigation, _) = require_case_board(&store, &id, board_id)?;
+    if ceiling.is_some_and(|limit| investigation.marking.exceeds(limit)) {
+        return Err(ApiError::not_found(color_eyre::eyre::eyre!(
+            "investigation not found"
+        )));
+    }
+    let snapshot = store
+        .board_snapshot(board_id, ceiling)
+        .map_err(map_board_store_error)?;
+    Ok(Json(snapshot))
+}
+
+async fn put_board_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path((id, board_id)): Path<(String, String)>,
+    body: Result<Json<PutBoardBody>, JsonRejection>,
+) -> ApiResult<Json<BoardSnapshot>> {
+    authorize(&headers, &state.token)?;
+    let Json(body) = body.map_err(ApiError::malformed_json)?;
+    let board_id = parse_uuid_path(&board_id, "board id")?;
+    let marking = match body.marking.as_deref() {
+        Some(raw) => Some(parse_optional_marking(Some(raw))?),
+        None => None,
+    };
+    if let Some(viewport) = body.viewport {
+        BoardViewport::new(viewport.x, viewport.y, viewport.zoom)
+            .map_err(|error| ApiError::bad_request(color_eyre::eyre::eyre!(error)))?;
+    }
+    let mut store = state.store.lock().await;
+    let (investigation, _) = require_case_board(&store, &id, board_id)?;
+    let snapshot = store
+        .replace_board(ReplaceBoard {
+            board_id,
+            investigation_id: investigation.id,
+            title: body.title,
+            description: body.description,
+            marking,
+            viewport: body.viewport,
+            nodes: body
+                .nodes
+                .into_iter()
+                .map(|node| ReplaceBoardNode {
+                    id: node.id,
+                    kind: node.kind,
+                    x: node.x,
+                    y: node.y,
+                    pinned: node.pinned,
+                    group_id: node.group_id,
+                })
+                .collect(),
+            connectors: body
+                .connectors
+                .into_iter()
+                .map(|connector| ReplaceBoardConnector {
+                    id: connector.id,
+                    from_node_id: connector.from_node_id,
+                    to_node_id: connector.to_node_id,
+                    label: connector.label,
+                    style: connector.style,
+                    confidence: connector.confidence,
+                })
+                .collect(),
+        })
+        .map_err(map_board_store_error)?;
+    Ok(Json(snapshot))
+}
+
+async fn delete_board_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path((id, board_id)): Path<(String, String)>,
+) -> ApiResult<StatusCode> {
+    authorize(&headers, &state.token)?;
+    let board_id = parse_uuid_path(&board_id, "board id")?;
+    let mut store = state.store.lock().await;
+    require_case_board(&store, &id, board_id)?;
+    let deleted = store
+        .delete_board(board_id)
+        .map_err(map_board_store_error)?;
+    if deleted {
+        Ok(StatusCode::NO_CONTENT)
+    } else {
+        Err(ApiError::not_found(color_eyre::eyre::eyre!(
+            "board not found"
+        )))
+    }
+}
+
+async fn seed_board_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path((id, board_id)): Path<(String, String)>,
+) -> ApiResult<Json<BoardSnapshot>> {
+    authorize(&headers, &state.token)?;
+    let board_id = parse_uuid_path(&board_id, "board id")?;
+    let mut store = state.store.lock().await;
+    let (investigation, _) = require_case_board(&store, &id, board_id)?;
+    let snapshot = store
+        .seed_board(investigation.id, board_id)
+        .map_err(map_board_store_error)?;
+    Ok(Json(snapshot))
 }
 
 fn authorize(headers: &HeaderMap, expected: &str) -> ApiResult<()> {

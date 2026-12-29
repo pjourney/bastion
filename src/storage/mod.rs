@@ -38,7 +38,10 @@ use uuid::Uuid;
 
 pub use apply::{ApplyContext, ApplySummary};
 pub use assertion_conflicts::candidate_from_assertion as candidate_from_assertion_conflict;
-pub use board::{NewBoard, NewBoardConnector, NewBoardNode};
+pub use board::{
+    NewBoard, NewBoardConnector, NewBoardNode, ReplaceBoard, ReplaceBoardConnector,
+    ReplaceBoardNode,
+};
 pub use evidence::{NewFinding, NewSourceRecord};
 pub use hypotheses::LinkHypothesisEvidence;
 pub use pages::NewPage;

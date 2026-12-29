@@ -106,6 +106,7 @@ export const APP_VIEWS: readonly AppView[] = [
   "collectors",
   "pcap",
   "yara",
+  "board",
 ];
 
 export const VIEW_LABELS: Record<AppView, string> = {
@@ -157,6 +158,7 @@ export const VIEW_LABELS: Record<AppView, string> = {
   collectors: "Collectors",
   pcap: "Packet Forensics",
   yara: "YARA Signatures",
+  board: "Investigation Board",
 };
 
 export const FALLBACK_LAYOUT_PRESETS: WorkbenchLayoutPreset[] = [

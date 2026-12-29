@@ -61,6 +61,7 @@ export const LEFT_RAIL_VIEW_GROUP: { readonly [K in AppView]: LeftRailGroupId } 
   lineage: "analysis",
   pcap: "analysis",
   yara: "analysis",
+  board: "graph",
   releaseReadiness: "governance",
   redactionDiff: "governance",
   blindspotAnalysis: "governance",
@@ -112,6 +113,7 @@ export const LEFT_RAIL_STUDIO_LABELS: { readonly [K in AppView]: string } = {
   lineage: "Lineage",
   pcap: "Packet Forensics",
   yara: "YARA Signatures",
+  board: "Investigation Board",
   releaseReadiness: "Release Gate",
   redactionDiff: "Redaction Diff",
   blindspotAnalysis: "Blind Spots",
@@ -152,7 +154,7 @@ export const LEFT_RAIL_GROUPS: readonly LeftRailGroupDef[] = [
   {
     id: "graph",
     label: "Graph & Spatial",
-    viewIds: ["graph", "map", "pathfinding", "egoNetwork", "relationships", "intel"],
+    viewIds: ["graph", "map", "board", "pathfinding", "egoNetwork", "relationships", "intel"],
   },
   {
     id: "temporal",
@@ -263,9 +265,9 @@ export const CORE_HUBS: readonly CoreHubDef[] = [
   {
     id: "mapGraph",
     label: "Map & Graph",
-    subtitle: "Triad Workspace — Graph, Map & Timeline",
+    subtitle: "Triad Workspace · Investigation Board",
     primaryStudioId: "triad",
-    memberStudioIds: ["triad"],
+    memberStudioIds: ["triad", "board"],
   },
   {
     id: "analyze",
