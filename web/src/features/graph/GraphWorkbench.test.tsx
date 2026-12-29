@@ -359,6 +359,16 @@ function createClient(overrides: Partial<ApiClient> = {}): ApiClient {
 
 const noop = () => undefined;
 
+async function fillTimestamp(
+  user: ReturnType<typeof userEvent.setup>,
+  testId: string,
+  value: string,
+): Promise<void> {
+  const input = screen.getByTestId(testId);
+  await user.click(input);
+  await user.paste(value);
+}
+
 describe("GraphWorkbench", () => {
   it("renders canvas nodes and layout controls", () => {
     render(
@@ -424,7 +434,9 @@ describe("GraphWorkbench", () => {
         asOf: undefined,
       });
     });
-    expect(screen.getByTestId("graph-count-readout").textContent).toContain("2n");
+    await waitFor(() => {
+      expect(screen.getByTestId("graph-count-readout").textContent).toContain("2n");
+    });
   });
 
   it("finds a shortest path and shows the predicate chain", async () => {
@@ -524,8 +536,10 @@ describe("GraphWorkbench", () => {
 
     await user.click(screen.getByTestId("rail-tab-ego"));
     await user.selectOptions(screen.getByTestId("ego-anchor"), "e1");
-    await user.type(screen.getByTestId("ego-from"), "2024-01-01T00:00:00Z");
-    await user.type(screen.getByTestId("ego-to"), "2024-12-01T00:00:00Z");
+    await fillTimestamp(user, "ego-from", "2024-01-01T00:00:00Z");
+    await fillTimestamp(user, "ego-to", "2024-12-01T00:00:00Z");
+    expect(screen.getByTestId("ego-from")).toHaveValue("2024-01-01T00:00:00Z");
+    expect(screen.getByTestId("ego-to")).toHaveValue("2024-12-01T00:00:00Z");
     await user.click(screen.getByTestId("ego-run"));
 
     await waitFor(() => {
@@ -653,7 +667,9 @@ describe("GraphWorkbench", () => {
     await waitFor(() => {
       expect(client.graphAsOf).toHaveBeenCalled();
     });
-    expect(screen.getByTestId("graph-node-1")).toHaveAttribute("data-temporal-status", "unchanged");
+    await waitFor(() => {
+      expect(screen.getByTestId("graph-node-1")).toHaveAttribute("data-temporal-status", "unchanged");
+    });
     await user.click(screen.getByTestId("time-travel-reset"));
     await waitFor(() => {
       expect(screen.queryByTestId("time-travel-strip")).not.toBeInTheDocument();
@@ -843,6 +859,9 @@ describe("GraphWorkbench", () => {
 
     await waitFor(() => {
       expect(graphWorkbench).toHaveBeenCalled();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("graph-tlp-banner")).toHaveTextContent("redacted");
     });
     await user.click(screen.getByTestId("overlay-centrality"));
     await user.click(screen.getByTestId("rail-tab-centrality"));

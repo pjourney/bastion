@@ -382,7 +382,8 @@ describe("CommandPalette studio launch", () => {
   it("filters visible studios by domain name and chord text", async () => {
     const user = userEvent.setup();
     renderStudioPalette();
-    await user.type(screen.getByTestId("palette-input"), "Temporal & Detection");
+    await user.click(screen.getByTestId("palette-input"));
+    await user.paste("Temporal & Detection");
     expect(screen.getByTestId("palette-studio-timeline")).toBeInTheDocument();
     expect(screen.getByTestId("palette-studio-temporalReplay")).toBeInTheDocument();
     expect(screen.getByTestId("palette-studio-temporalAnomalies")).toBeInTheDocument();
