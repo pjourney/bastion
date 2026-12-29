@@ -4,21 +4,21 @@ import type { BoardSnapshot, InvestigationBoard, Marking } from "../../api/types
 import { ProvenanceBadge } from "../../components/ProvenanceBadge";
 import { MarkingPill } from "../../components/MarkingPill";
 import { downloadBoardSvg } from "./boardExport";
+import { polylinePath, routeBoardEdges } from "./boardRouter";
 import {
   addGroupFrame,
   addStickyNote,
+  boardRouteCards,
+  boardRouteEdges,
   connectDraftNodes,
   draftToPutBody,
   emptyViewport,
-  edgeLabelPoint,
   entityIdOf,
   fitViewport,
   moveDraftNode,
-  nodeCenter,
   nodeSize,
   nodeSubtitle,
   panViewport,
-  rectBorderPoint,
   snapshotToDraft,
   updateGroupFrame,
   updateStickyNote,
@@ -126,6 +126,16 @@ export function BoardStudio({
     () => draft?.nodes.find((row) => row.node.id === selectedNodeId) ?? null,
     [draft, selectedNodeId],
   );
+
+  const routedEdges = useMemo(() => {
+    if (!draft) {
+      return [];
+    }
+    return routeBoardEdges({
+      cards: boardRouteCards(draft.nodes),
+      edges: boardRouteEdges(draft.connectors),
+    });
+  }, [draft]);
 
   const fitDraft = (next: BoardDraft): BoardDraft => {
     const rect = canvasRef.current?.getBoundingClientRect();
@@ -473,32 +483,23 @@ export function BoardStudio({
               }}
             >
               <svg className="pointer-events-none absolute inset-0 h-[4000px] w-[4000px]" data-testid="board-edges">
-                {draft.connectors.map((row) => {
-                  const from = draft.nodes.find((node) => node.node.id === row.connector.from_node_id);
-                  const to = draft.nodes.find((node) => node.node.id === row.connector.to_node_id);
-                  if (!from || !to) {
+                {routedEdges.map((route) => {
+                  const row = draft.connectors.find((item) => item.connector.id === route.id);
+                  if (!row) {
                     return null;
                   }
-                  const fromCenter = nodeCenter(from);
-                  const toCenter = nodeCenter(to);
-                  const start = rectBorderPoint(from, toCenter.x, toCenter.y);
-                  const end = rectBorderPoint(to, fromCenter.x, fromCenter.y);
-                  const labelPoint = row.connector.label
-                    ? edgeLabelPoint(from, to, draft.nodes)
-                    : null;
                   const stroke =
                     row.connector.style === "contradicts"
                       ? "var(--danger)"
                       : row.connector.style === "supports"
                         ? "var(--ok)"
                         : "var(--text-muted)";
+                  const label = route.label;
                   return (
-                    <g key={row.connector.id}>
-                      <line
-                        x1={start.x}
-                        y1={start.y}
-                        x2={end.x}
-                        y2={end.y}
+                    <g key={route.id} data-testid="board-edge">
+                      <polyline
+                        points={polylinePath(route.points)}
+                        fill="none"
                         stroke={stroke}
                         strokeWidth={1.5}
                         strokeDasharray={
@@ -507,24 +508,24 @@ export function BoardStudio({
                             : undefined
                         }
                       />
-                      {row.connector.label && labelPoint ? (
+                      {label ? (
                         <g>
                           <rect
-                            x={labelPoint.x - row.connector.label.length * 3.2 - 4}
-                            y={labelPoint.y - 10}
-                            width={row.connector.label.length * 6.4 + 8}
-                            height={14}
+                            x={label.x - label.width / 2}
+                            y={label.y - label.height / 2}
+                            width={label.width}
+                            height={label.height}
                             rx={2}
                             fill="var(--bg-inset)"
                           />
                           <text
-                            x={labelPoint.x}
-                            y={labelPoint.y}
+                            x={label.x}
+                            y={label.y + 4}
                             fill="var(--text-muted)"
                             fontSize="11"
                             textAnchor="middle"
                           >
-                            {row.connector.label}
+                            {label.text}
                           </text>
                         </g>
                       ) : null}

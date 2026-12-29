@@ -392,3 +392,32 @@ export function entityIdOf(row: BoardSnapshotNode): string | null {
 export function sortDraftNodes(nodes: BoardSnapshotNode[]): BoardSnapshotNode[] {
   return [...nodes].sort((left, right) => left.node.id.localeCompare(right.node.id));
 }
+
+export function boardRouteCards(nodes: BoardSnapshotNode[]): {
+  id: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}[] {
+  return nodes
+    .filter((row) => row.node.kind.type !== "group_frame")
+    .map((row) => {
+      const rect = nodeRect(row);
+      return { id: row.node.id, x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+    });
+}
+
+export function boardRouteEdges(connectors: BoardSnapshotConnector[]): {
+  id: string;
+  fromId: string;
+  toId: string;
+  label: string;
+}[] {
+  return connectors.map((row) => ({
+    id: row.connector.id,
+    fromId: row.connector.from_node_id,
+    toId: row.connector.to_node_id,
+    label: row.connector.label,
+  }));
+}

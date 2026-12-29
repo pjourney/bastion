@@ -98,6 +98,40 @@ describe("boardState", () => {
     expect(escapeXml(`A&B<"'>`)).toBe("A&amp;B&lt;&quot;&apos;&gt;");
   });
 
+  it("exports SVG connectors as the same orthogonal routes used on the canvas", () => {
+    const draft = snapshotToDraft(snapshotFixture());
+    const origin = draft.nodes[0];
+    expect(origin).toBeDefined();
+    if (!origin) {
+      return;
+    }
+    const withHop = connectDraftNodes(
+      {
+        ...draft,
+        nodes: [
+          origin,
+          {
+            ...origin,
+            node: { ...origin.node, id: "node-mid", x: 324, y: 48 },
+            title: "mid.example",
+          },
+          {
+            ...origin,
+            node: { ...origin.node, id: "node-far", x: 600, y: 48 },
+            title: "far.example",
+          },
+        ],
+      },
+      "board-1",
+      "node-entity",
+      "node-far",
+      "related",
+    );
+    const svg = renderBoardSvg(withHop);
+    expect(svg).toContain("<polyline ");
+    expect(svg).not.toMatch(/<line /);
+  });
+
   it("keeps empty analyst notes from showing the raw node kind", () => {
     const draft = addStickyNote(snapshotToDraft(snapshotFixture()), "board-1", "Lead", "", 240, 48);
     const note = draft.nodes.find((row) => row.node.kind.type === "sticky_note");
