@@ -134,6 +134,9 @@ describe("CaseTimelineStudio", () => {
     });
     expect(client.getCaseTimeline).toHaveBeenCalled();
     expect(screen.getByTestId("timeline-histogram")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId("timeline-event-observation:event:1")).toBeInTheDocument();
+    });
 
     fireEvent.click(screen.getByTestId("timeline-event-observation:event:1"));
     expect(screen.getByTestId("timeline-forensics")).toBeInTheDocument();

@@ -145,6 +145,11 @@ async fn spa_or_asset(uri: Uri) -> Response {
     if let Some(file) = UiAssets::get(path) {
         return embedded_file(path, file.data.as_ref(), hashed_asset(path));
     }
+    // Missing hashed chunks and other asset URLs must 404. Falling back to
+    // index.html would make a failed studio import look like a successful HTML load.
+    if is_asset_path(path) {
+        return not_found();
+    }
     // Client-side routes fall back to the SPA shell.
     if !path.contains('.') {
         return serve_index();
@@ -188,6 +193,34 @@ fn hashed_asset(path: &str) -> bool {
     path.starts_with("assets/")
 }
 
+fn is_asset_path(path: &str) -> bool {
+    path.starts_with("assets/")
+        || path.starts_with("assets\\")
+        || path
+            .rsplit_once('.')
+            .is_some_and(|(_, ext)| is_static_asset_ext(ext))
+}
+
+fn is_static_asset_ext(ext: &str) -> bool {
+    matches!(
+        ext.to_ascii_lowercase().as_str(),
+        "js" | "mjs"
+            | "css"
+            | "map"
+            | "svg"
+            | "png"
+            | "jpg"
+            | "jpeg"
+            | "webp"
+            | "ico"
+            | "woff"
+            | "woff2"
+            | "ttf"
+            | "json"
+            | "wasm"
+    )
+}
+
 fn mime_for_path(path: &str) -> &'static str {
     let lower = path.to_ascii_lowercase();
     if lower.ends_with(".html") {
@@ -212,6 +245,10 @@ fn mime_for_path(path: &str) -> &'static str {
         "application/json"
     } else if lower.ends_with(".ico") {
         "image/x-icon"
+    } else if lower.ends_with(".wasm") {
+        "application/wasm"
+    } else if lower.ends_with(".ttf") {
+        "font/ttf"
     } else {
         "application/octet-stream"
     }
@@ -242,6 +279,121 @@ mod tests {
     fn hashed_assets_are_under_assets_prefix() {
         assert!(hashed_asset("assets/index-deadbeef.js"));
         assert!(!hashed_asset("index.html"));
+    }
+
+    #[test]
+    fn unknown_asset_paths_are_not_spa_routes() {
+        assert!(is_asset_path("assets/missing-chunk.js"));
+        assert!(is_asset_path("assets/missing"));
+        assert!(is_asset_path("favicon.ico"));
+        assert!(!is_asset_path("workspace"));
+        assert!(!is_asset_path("graph"));
+    }
+
+    #[test]
+    fn mime_types_cover_split_chunks() {
+        assert!(mime_for_path("assets/graph-canvas-abc.js").contains("javascript"));
+        assert!(mime_for_path("assets/react-vendor-abc.js").contains("javascript"));
+        assert_eq!(mime_for_path("assets/chunk.wasm"), "application/wasm");
+    }
+
+    async fn spawn_ui_router() -> String {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind");
+        let addr = listener.local_addr().expect("addr");
+        let router = ui_router(UiState {
+            token: "secret-token".into(),
+            bind: addr.to_string(),
+            default_case: None,
+            allow_bootstrap_token: true,
+        });
+        tokio::spawn(async move {
+            axum::serve(listener, router).await.expect("serve");
+        });
+        format!("http://{addr}")
+    }
+
+    fn header_str(response: &reqwest::Response, name: reqwest::header::HeaderName) -> String {
+        response
+            .headers()
+            .get(name)
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or_default()
+            .to_string()
+    }
+
+    #[tokio::test]
+    async fn split_chunks_are_served_with_mime_cache_and_asset_404s() {
+        let base = spawn_ui_router().await;
+        let client = reqwest::Client::new();
+
+        let index = client.get(format!("{base}/")).send().await.expect("index");
+        assert_eq!(index.status(), reqwest::StatusCode::OK);
+        assert!(header_str(&index, reqwest::header::CONTENT_TYPE).starts_with("text/html"));
+        assert_eq!(
+            header_str(&index, reqwest::header::CACHE_CONTROL),
+            "no-cache"
+        );
+
+        let hashed_assets: Vec<String> = UiAssets::iter()
+            .filter(|asset| {
+                asset.starts_with("assets/") && (asset.ends_with(".js") || asset.ends_with(".css"))
+            })
+            .map(|asset| asset.into_owned())
+            .collect();
+        for path in hashed_assets {
+            let response = client
+                .get(format!("{base}/{path}"))
+                .send()
+                .await
+                .expect("hashed asset");
+            assert_eq!(response.status(), reqwest::StatusCode::OK, "path={path}");
+            let content_type = header_str(&response, reqwest::header::CONTENT_TYPE);
+            if path.ends_with(".js") {
+                assert!(
+                    content_type.contains("javascript"),
+                    "path={path} content-type={content_type}"
+                );
+            } else {
+                assert!(
+                    content_type.starts_with("text/css"),
+                    "path={path} content-type={content_type}"
+                );
+            }
+            assert_eq!(
+                header_str(&response, reqwest::header::CACHE_CONTROL),
+                "public, max-age=31536000, immutable",
+                "path={path}"
+            );
+        }
+
+        let missing_js = client
+            .get(format!("{base}/assets/missing-chunk-deadbeef.js"))
+            .send()
+            .await
+            .expect("missing js");
+        assert_eq!(missing_js.status(), reqwest::StatusCode::NOT_FOUND);
+        let missing_js_body = missing_js.text().await.expect("missing js body");
+        assert!(
+            !missing_js_body.to_ascii_lowercase().contains("<html"),
+            "unknown hashed chunks must 404 instead of returning index.html"
+        );
+
+        let missing_asset = client
+            .get(format!("{base}/assets/does-not-exist"))
+            .send()
+            .await
+            .expect("missing asset");
+        assert_eq!(missing_asset.status(), reqwest::StatusCode::NOT_FOUND);
+
+        let spa = client
+            .get(format!("{base}/workspace"))
+            .send()
+            .await
+            .expect("spa");
+        assert_eq!(spa.status(), reqwest::StatusCode::OK);
+        assert!(header_str(&spa, reqwest::header::CONTENT_TYPE).starts_with("text/html"));
     }
 
     #[test]
