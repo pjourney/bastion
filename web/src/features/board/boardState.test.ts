@@ -117,7 +117,7 @@ describe("boardState", () => {
           },
           {
             ...origin,
-            node: { ...origin.node, id: "node-far", x: 600, y: 48 },
+            node: { ...origin.node, id: "node-far", x: 680, y: 48 },
             title: "far.example",
           },
         ],

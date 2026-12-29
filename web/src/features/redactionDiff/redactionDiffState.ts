@@ -135,6 +135,25 @@ export function toRedactionDiffQuery(
   };
 }
 
+const STATUS_RANK: Record<RedactionDiffStatus, number> = {
+  withheld: 0,
+  pruned: 1,
+  scrubbed: 2,
+  kept: 3,
+};
+
+export function sortRedactionDiffItemsByStatus(
+  items: readonly RedactionDiffItem[],
+): RedactionDiffItem[] {
+  return [...items].sort((left, right) => {
+    const rank = STATUS_RANK[left.status] - STATUS_RANK[right.status];
+    if (rank !== 0) {
+      return rank;
+    }
+    return left.record_id.localeCompare(right.record_id);
+  });
+}
+
 export function filterRedactionDiffItems(
   items: readonly RedactionDiffItem[],
   state: Pick<RedactionDiffUiState, "kind" | "status" | "query">,

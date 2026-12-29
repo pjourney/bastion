@@ -826,11 +826,7 @@ impl RedactionDiffItem {
 }
 
 fn entity_label(entity: &Entity) -> String {
-    if entity.label.trim().is_empty() {
-        entity.value.clone()
-    } else {
-        entity.label.clone()
-    }
+    format!("{} ({})", entity.display_name(), entity.kind.as_str())
 }
 
 fn relationship_label(relationship: &Relationship, entities: &HashMap<Uuid, &Entity>) -> String {

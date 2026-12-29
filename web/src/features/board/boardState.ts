@@ -10,7 +10,7 @@ import type {
   PutBoardRequest,
 } from "../../api/types";
 
-export const BOARD_CARD_WIDTH = 180;
+export const BOARD_CARD_WIDTH = 252;
 export const BOARD_CARD_HEIGHT = 72;
 export const BOARD_NOTE_WIDTH = 168;
 export const BOARD_NOTE_HEIGHT = 96;

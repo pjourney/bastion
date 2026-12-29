@@ -97,6 +97,9 @@ describe("RedactionDiffStudio", () => {
     expect(await screen.findByTestId("redaction-diff-kept")).toHaveTextContent("2");
     expect(screen.getByTestId("redaction-diff-ratio")).toHaveTextContent("50%");
     expect(screen.getAllByTestId("redaction-diff-row")).toHaveLength(3);
+    await user.click(screen.getByTestId("redaction-diff-sort-status"));
+    expect(screen.getAllByTestId("redaction-diff-row")[0]).toHaveTextContent("amber.example");
+    await user.click(screen.getByTestId("redaction-diff-sort-status"));
     await user.click(screen.getByTestId("redaction-diff-status-withheld"));
     expect(screen.getAllByTestId("redaction-diff-row")).toHaveLength(1);
     await user.click(screen.getByTestId("redaction-diff-status-all"));

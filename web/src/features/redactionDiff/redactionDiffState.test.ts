@@ -5,6 +5,7 @@ import {
   createInitialRedactionDiffState,
   filterRedactionDiffItems,
   formatReleaseRatio,
+  sortRedactionDiffItemsByStatus,
   toRedactionDiffQuery,
 } from "./redactionDiffState";
 
@@ -80,5 +81,23 @@ describe("redactionDiffState", () => {
       filterRedactionDiffItems(rows, { kind: "all", status: "withheld", query: "amber" }),
     ).toHaveLength(1);
     expect(formatReleaseRatio(0.625)).toBe("62.5%");
+  });
+
+  it("sorts withheld and pruned rows ahead of kept rows", () => {
+    const rows = [
+      item({ record_id: "1", label: "green.example", status: "kept" }),
+      item({ record_id: "2", label: "amber.example", status: "withheld" }),
+      item({
+        record_id: "3",
+        label: "green mentions amber",
+        kind: "relationship",
+        status: "pruned",
+      }),
+    ];
+    expect(sortRedactionDiffItemsByStatus(rows).map((row) => row.status)).toEqual([
+      "withheld",
+      "pruned",
+      "kept",
+    ]);
   });
 });
