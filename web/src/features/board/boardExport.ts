@@ -66,8 +66,13 @@ export function renderBoardSvg(draft: BoardDraft): string {
       `  <polyline points="${polylinePath(shifted)}" fill="none" stroke="${stroke}" stroke-width="1.5"${dash}/>`,
     );
     if (route.label) {
+      const labelX = route.label.x - originX;
+      const labelY = route.label.y - originY + 28;
       lines.push(
-        `  <text x="${formatCoord(route.label.x - originX)}" y="${formatCoord(route.label.y - originY + 28)}" font-family="sans-serif" font-size="11" fill="${PALETTE.textMuted}" text-anchor="middle">${escapeXml(route.label.text)}</text>`,
+        `  <rect x="${formatCoord(labelX - route.label.width / 2)}" y="${formatCoord(labelY - route.label.height / 2)}" width="${formatCoord(route.label.width)}" height="${formatCoord(route.label.height)}" rx="2" fill="${PALETTE.bgChrome}"/>`,
+      );
+      lines.push(
+        `  <text x="${formatCoord(labelX)}" y="${formatCoord(labelY)}" font-family="sans-serif" font-size="11" fill="${PALETTE.textMuted}" text-anchor="middle">${escapeXml(route.label.text)}</text>`,
       );
     }
   }

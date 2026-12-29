@@ -2,11 +2,12 @@
 
 export const BOARD_ROUTE_PADDING = 12;
 export const BOARD_ROUTE_LANE_GAP = 10;
-export const BOARD_LABEL_HEIGHT = 14;
-export const BOARD_LABEL_CHAR_WIDTH = 6.4;
-export const BOARD_LABEL_PAD_X = 4;
+export const BOARD_LABEL_HEIGHT = 16;
+export const BOARD_LABEL_CHAR_WIDTH = 7.2;
+export const BOARD_LABEL_PAD_X = 5;
 export const BOARD_PORT_INSET = 8;
 export const BOARD_LABEL_CARD_MARGIN = 4;
+export const BOARD_LABEL_GAP = 4;
 export const BOARD_OCCUPIED_LANE_COST = 14;
 
 export type Point = {
@@ -107,7 +108,8 @@ export function routeBoardEdges(input: RouteBoardInput): RoutedEdge[] {
   const edges = [...input.edges].sort((left, right) => left.id.localeCompare(right.id));
   const cardById = new Map(cards.map((card) => [card.id, card]));
   const lanes = assignParallelLanes(edges);
-  const occupiedLabels: Rect[] = [];
+  const sides = assignEdgeSides(edges, cardById);
+  const ports = assignSidePorts(edges, cardById, sides);
   const routed: RoutedEdge[] = [];
   const parallelBlocks = new Map<string, Point[][]>();
   const occupiedRoutes: Point[][] = [];
@@ -115,46 +117,39 @@ export function routeBoardEdges(input: RouteBoardInput): RoutedEdge[] {
   for (const edge of edges) {
     const from = cardById.get(edge.fromId);
     const to = cardById.get(edge.toId);
-    if (!from || !to) {
+    const side = sides.get(edge.id);
+    const port = ports.get(edge.id);
+    if (!from || !to || !side || !port) {
       continue;
     }
-    const lane = lanes.get(edge.id) ?? 0;
-    const fromSide = nearestSide(from, centerOf(to));
-    const toSide = nearestSide(to, centerOf(from));
-    const fromPort = portPoint(from, fromSide, lane);
-    const toPort = portPoint(to, toSide, lane);
     const pairKey = parallelKey(edge.fromId, edge.toId);
     const blocked = parallelBlocks.get(pairKey) ?? [];
     const points = routeOrthogonal({
       cards,
       from,
       to,
-      fromPort,
-      toPort,
-      fromSide,
-      toSide,
+      fromPort: port.from,
+      toPort: port.to,
+      fromSide: side.from,
+      toSide: side.to,
       padding,
       blocked,
       occupiedRoutes,
     });
-    const label = placeLabel(edge.label ?? "", points, cards, occupiedLabels);
-    if (label) {
-      occupiedLabels.push(labelBox(label));
-    }
     routed.push({
       id: edge.id,
       fromId: edge.fromId,
       toId: edge.toId,
-      fromSide,
-      toSide,
-      lane,
+      fromSide: side.from,
+      toSide: side.to,
+      lane: lanes.get(edge.id) ?? 0,
       points,
-      label,
+      label: null,
     });
     parallelBlocks.set(pairKey, [...blocked, points]);
     occupiedRoutes.push(points);
   }
-  return routed;
+  return placeRoutedLabels(routed, edges, cards);
 }
 
 export function polylinePath(points: Point[]): string {
@@ -237,14 +232,138 @@ function nearestSide(card: CardRect, toward: Point): CardSide {
   return SIDE_ORDER[0] ?? "east";
 }
 
-function portPoint(card: CardRect, side: CardSide, lane: number): Point {
-  const offset = lane * BOARD_ROUTE_LANE_GAP;
-  if (side === "east" || side === "west") {
-    const y = clamp(card.y + card.height / 2 + offset, card.y + BOARD_PORT_INSET, card.y + card.height - BOARD_PORT_INSET);
-    return { x: side === "east" ? card.x + card.width : card.x, y };
+function assignEdgeSides(
+  edges: RouteEdge[],
+  cardById: Map<string, CardRect>,
+): Map<string, { from: CardSide; to: CardSide }> {
+  const sides = new Map<string, { from: CardSide; to: CardSide }>();
+  for (const edge of edges) {
+    const from = cardById.get(edge.fromId);
+    const to = cardById.get(edge.toId);
+    if (!from || !to) {
+      continue;
+    }
+    sides.set(edge.id, {
+      from: nearestSide(from, centerOf(to)),
+      to: nearestSide(to, centerOf(from)),
+    });
   }
-  const x = clamp(card.x + card.width / 2 + offset, card.x + BOARD_PORT_INSET, card.x + card.width - BOARD_PORT_INSET);
-  return { x, y: side === "south" ? card.y + card.height : card.y };
+  return sides;
+}
+
+function assignSidePorts(
+  edges: RouteEdge[],
+  cardById: Map<string, CardRect>,
+  sides: Map<string, { from: CardSide; to: CardSide }>,
+): Map<string, { from: Point; to: Point }> {
+  const groups = new Map<string, { edgeId: string; end: "from" | "to"; other: Point }[]>();
+  for (const edge of edges) {
+    const side = sides.get(edge.id);
+    const from = cardById.get(edge.fromId);
+    const to = cardById.get(edge.toId);
+    if (!side || !from || !to) {
+      continue;
+    }
+    pushSideUse(groups, `${edge.fromId}:${side.from}`, {
+      edgeId: edge.id,
+      end: "from",
+      other: centerOf(to),
+    });
+    pushSideUse(groups, `${edge.toId}:${side.to}`, {
+      edgeId: edge.id,
+      end: "to",
+      other: centerOf(from),
+    });
+  }
+  const ports = new Map<string, { from: Point; to: Point }>();
+  for (const edge of edges) {
+    ports.set(edge.id, { from: { x: 0, y: 0 }, to: { x: 0, y: 0 } });
+  }
+  for (const [key, uses] of groups) {
+    const [cardId, side] = splitSideKey(key);
+    const card = cardById.get(cardId);
+    if (!card || !isCardSide(side)) {
+      continue;
+    }
+    const ordered = [...uses].sort((left, right) => {
+      const along = sideAlong(side, left.other) - sideAlong(side, right.other);
+      return along || left.edgeId.localeCompare(right.edgeId) || left.end.localeCompare(right.end);
+    });
+    ordered.forEach((use, index) => {
+      const point = spreadPort(card, side, index, ordered.length);
+      const current = ports.get(use.edgeId);
+      if (!current) {
+        return;
+      }
+      if (use.end === "from") {
+        current.from = point;
+      } else {
+        current.to = point;
+      }
+    });
+  }
+  return ports;
+}
+
+function pushSideUse(
+  groups: Map<string, { edgeId: string; end: "from" | "to"; other: Point }[]>,
+  key: string,
+  use: { edgeId: string; end: "from" | "to"; other: Point },
+): void {
+  const group = groups.get(key) ?? [];
+  group.push(use);
+  groups.set(key, group);
+}
+
+function splitSideKey(key: string): [string, string] {
+  const index = key.lastIndexOf(":");
+  return [key.slice(0, index), key.slice(index + 1)];
+}
+
+function isCardSide(value: string): value is CardSide {
+  return value === "north" || value === "east" || value === "south" || value === "west";
+}
+
+function sideAlong(side: CardSide, point: Point): number {
+  return side === "east" || side === "west" ? point.y : point.x;
+}
+
+function spreadPort(card: CardRect, side: CardSide, index: number, count: number): Point {
+  const start = side === "east" || side === "west" ? card.y + BOARD_PORT_INSET : card.x + BOARD_PORT_INSET;
+  const end =
+    side === "east" || side === "west"
+      ? card.y + card.height - BOARD_PORT_INSET
+      : card.x + card.width - BOARD_PORT_INSET;
+  const along = count <= 1 ? (start + end) / 2 : start + ((end - start) * index) / (count - 1);
+  if (side === "east") {
+    return { x: card.x + card.width, y: along };
+  }
+  if (side === "west") {
+    return { x: card.x, y: along };
+  }
+  if (side === "south") {
+    return { x: along, y: card.y + card.height };
+  }
+  return { x: along, y: card.y };
+}
+
+function placeRoutedLabels(routed: RoutedEdge[], edges: RouteEdge[], cards: CardRect[]): RoutedEdge[] {
+  const labelById = new Map(edges.map((edge) => [edge.id, edge.label ?? ""]));
+  const occupied: Rect[] = [];
+  const order = [...routed].sort((left, right) => {
+    const leftLen = (labelById.get(left.id) ?? "").length;
+    const rightLen = (labelById.get(right.id) ?? "").length;
+    return rightLen - leftLen || left.id.localeCompare(right.id);
+  });
+  const placed = new Map<string, RouteLabel | null>();
+  for (const route of order) {
+    const label = placeLabel(labelById.get(route.id) ?? "", route.points, cards, occupied, routed, route.id);
+    placed.set(route.id, label);
+    if (label) {
+      occupied.push(labelBox(label));
+    }
+  }
+  return routed.map((route) => ({ ...route, label: placed.get(route.id) ?? null }));
 }
 
 function routeOrthogonal(args: {
@@ -288,7 +407,6 @@ function searchGrid(args: {
     ...args.obstacles.flatMap((rect) => [rect.x, rect.x + rect.width]),
     ...laneChannels(args.start.x, args.goal.x, args.padding),
     ...args.blocked.flatMap((points) => points.map((point) => point.x)),
-    ...args.occupiedRoutes.flatMap((points) => points.flatMap((point) => [point.x - BOARD_ROUTE_LANE_GAP, point.x + BOARD_ROUTE_LANE_GAP])),
   ]);
   const ys = uniqueSorted([
     args.start.y,
@@ -296,28 +414,28 @@ function searchGrid(args: {
     ...args.obstacles.flatMap((rect) => [rect.y, rect.y + rect.height]),
     ...laneChannels(args.start.y, args.goal.y, args.padding),
     ...args.blocked.flatMap((points) => points.map((point) => point.y)),
-    ...args.occupiedRoutes.flatMap((points) => points.flatMap((point) => [point.y - BOARD_ROUTE_LANE_GAP, point.y + BOARD_ROUTE_LANE_GAP])),
   ]);
   const start = { x: roundCoord(args.start.x), y: roundCoord(args.start.y) };
   const goal = { x: roundCoord(args.goal.x), y: roundCoord(args.goal.y) };
   const startKey = pointKey(start);
   const goalKey = pointKey(goal);
-  const open: SearchNode[] = [
-    {
-      x: start.x,
-      y: start.y,
-      g: 0,
-      f: manhattan(start, goal),
-      dir: -1,
-      parent: null,
-    },
-  ];
-  const best = new Map<string, SearchNode>([[startKey, open[0]!]]);
+  const xIndex = indexMap(xs);
+  const yIndex = indexMap(ys);
+  const startNode: SearchNode = {
+    x: start.x,
+    y: start.y,
+    g: 0,
+    f: manhattan(start, goal),
+    dir: -1,
+    parent: null,
+  };
+  const open = new SearchHeap();
+  open.push(startNode);
+  const best = new Map<string, SearchNode>([[startKey, startNode]]);
   const closed = new Set<string>();
 
-  while (open.length > 0) {
-    open.sort(compareSearch);
-    const current = open.shift();
+  while (open.size > 0) {
+    const current = open.pop();
     if (!current) {
       break;
     }
@@ -329,7 +447,7 @@ function searchGrid(args: {
     if (currentKey === goalKey) {
       return reconstruct(best, currentKey);
     }
-    for (const next of neighbors(current, xs, ys)) {
+    for (const next of neighbors(current, xs, ys, xIndex, yIndex)) {
       const nextKey = pointKey(next.point);
       if (closed.has(nextKey)) {
         continue;
@@ -365,23 +483,102 @@ function searchGrid(args: {
   return null;
 }
 
-function neighbors(current: Point, xs: number[], ys: number[]): { point: Point; dir: number }[] {
+function neighbors(
+  current: Point,
+  xs: number[],
+  ys: number[],
+  xIndex: Map<number, number>,
+  yIndex: Map<number, number>,
+): { point: Point; dir: number }[] {
   const result: { point: Point; dir: number }[] = [];
-  const xIndex = xs.indexOf(current.x);
-  const yIndex = ys.indexOf(current.y);
-  if (xIndex > 0) {
-    result.push({ point: { x: xs[xIndex - 1]!, y: current.y }, dir: 2 });
+  const xi = xIndex.get(current.x) ?? -1;
+  const yi = yIndex.get(current.y) ?? -1;
+  if (xi > 0) {
+    result.push({ point: { x: xs[xi - 1]!, y: current.y }, dir: 2 });
   }
-  if (xIndex >= 0 && xIndex < xs.length - 1) {
-    result.push({ point: { x: xs[xIndex + 1]!, y: current.y }, dir: 0 });
+  if (xi >= 0 && xi < xs.length - 1) {
+    result.push({ point: { x: xs[xi + 1]!, y: current.y }, dir: 0 });
   }
-  if (yIndex > 0) {
-    result.push({ point: { x: current.x, y: ys[yIndex - 1]! }, dir: 3 });
+  if (yi > 0) {
+    result.push({ point: { x: current.x, y: ys[yi - 1]! }, dir: 3 });
   }
-  if (yIndex >= 0 && yIndex < ys.length - 1) {
-    result.push({ point: { x: current.x, y: ys[yIndex + 1]! }, dir: 1 });
+  if (yi >= 0 && yi < ys.length - 1) {
+    result.push({ point: { x: current.x, y: ys[yi + 1]! }, dir: 1 });
   }
   return result;
+}
+
+function indexMap(values: number[]): Map<number, number> {
+  return new Map(values.map((value, index) => [value, index]));
+}
+
+class SearchHeap {
+  private readonly nodes: SearchNode[] = [];
+
+  get size(): number {
+    return this.nodes.length;
+  }
+
+  push(node: SearchNode): void {
+    this.nodes.push(node);
+    this.siftUp(this.nodes.length - 1);
+  }
+
+  pop(): SearchNode | undefined {
+    const first = this.nodes[0];
+    const last = this.nodes.pop();
+    if (!first || !last || this.nodes.length === 0) {
+      return first;
+    }
+    this.nodes[0] = last;
+    this.siftDown(0);
+    return first;
+  }
+
+  private siftUp(index: number): void {
+    let current = index;
+    while (current > 0) {
+      const parent = Math.floor((current - 1) / 2);
+      const childNode = this.nodes[current];
+      const parentNode = this.nodes[parent];
+      if (!childNode || !parentNode || compareSearch(childNode, parentNode) >= 0) {
+        return;
+      }
+      this.nodes[current] = parentNode;
+      this.nodes[parent] = childNode;
+      current = parent;
+    }
+  }
+
+  private siftDown(index: number): void {
+    let current = index;
+    while (true) {
+      const left = current * 2 + 1;
+      const right = left + 1;
+      let smallest = current;
+      const leftNode = this.nodes[left];
+      const rightNode = this.nodes[right];
+      const smallestNode = this.nodes[smallest];
+      if (leftNode && smallestNode && compareSearch(leftNode, smallestNode) < 0) {
+        smallest = left;
+      }
+      const nextSmallest = this.nodes[smallest];
+      if (rightNode && nextSmallest && compareSearch(rightNode, nextSmallest) < 0) {
+        smallest = right;
+      }
+      if (smallest === current) {
+        return;
+      }
+      const currentNode = this.nodes[current];
+      const swapNode = this.nodes[smallest];
+      if (!currentNode || !swapNode) {
+        return;
+      }
+      this.nodes[current] = swapNode;
+      this.nodes[smallest] = currentNode;
+      current = smallest;
+    }
+  }
 }
 
 function reconstruct(best: Map<string, SearchNode>, goalKey: string): Point[] {
@@ -432,6 +629,8 @@ function placeLabel(
   points: Point[],
   cards: CardRect[],
   occupied: Rect[],
+  routes: RoutedEdge[],
+  routeId: string,
 ): RouteLabel | null {
   if (text.length === 0 || points.length < 2) {
     return null;
@@ -441,6 +640,9 @@ function placeLabel(
   const segments = clearSegments(points, cards);
   const anchors = labelAnchors(segments);
   const bounds = cardBounds(cards);
+  const crossings = indexRouteSegments(routes, routeId);
+  const candidates: RouteLabel[] = [];
+  let crossedClear: RouteLabel | null = null;
   for (const anchor of anchors) {
     for (const nudge of LABEL_NUDGES) {
       const candidate: RouteLabel = {
@@ -450,22 +652,185 @@ function placeLabel(
         width,
         height,
       };
-      if (labelIsClear(candidate, cards, occupied) && labelInsideBounds(candidate, bounds)) {
+      candidates.push(candidate);
+      if (!labelIsClear(candidate, cards, occupied) || !labelInsideBounds(candidate, bounds)) {
+        continue;
+      }
+      if (!labelCrossedByIndexedRoutes(candidate, crossings)) {
         return candidate;
+      }
+      if (!crossedClear) {
+        crossedClear = candidate;
       }
     }
   }
-  const fallback = anchors[0] ?? points[0];
-  if (!fallback) {
-    return null;
+  if (crossedClear) {
+    return crossedClear;
   }
-  return {
-    text,
-    x: fallback.x,
-    y: fallback.y - 16,
-    width,
-    height,
-  };
+  const nearby = nearbyClearLabel(text, width, height, points, cards, occupied, bounds, crossings);
+  if (nearby) {
+    return nearby;
+  }
+  return bestEffortLabel(candidates, cards, occupied, bounds);
+}
+
+function nearbyClearLabel(
+  text: string,
+  width: number,
+  height: number,
+  points: Point[],
+  cards: CardRect[],
+  occupied: Rect[],
+  bounds: Rect,
+  crossings: RouteSegmentIndex,
+): RouteLabel | null {
+  const step = 8;
+  const search = routeSearchBounds(points, bounds);
+  let best: { label: RouteLabel; distance: number; crossed: boolean } | null = null;
+  for (let y = search.y; y <= search.y + search.height; y += step) {
+    for (let x = search.x; x <= search.x + search.width; x += step) {
+      const candidate: RouteLabel = { text, x, y, width, height };
+      if (!labelIsClear(candidate, cards, occupied) || !labelInsideBounds(candidate, bounds)) {
+        continue;
+      }
+      const distance = distanceToPolyline(candidate, points);
+      const crossed = labelCrossedByIndexedRoutes(candidate, crossings);
+      if (
+        !best ||
+        (best.crossed && !crossed) ||
+        (best.crossed === crossed && distance < best.distance) ||
+        (best.crossed === crossed && distance === best.distance && (y < best.label.y || (y === best.label.y && x < best.label.x)))
+      ) {
+        best = { label: candidate, distance, crossed };
+      }
+    }
+  }
+  return best?.label ?? null;
+}
+
+function routeSearchBounds(points: Point[], bounds: Rect): Rect {
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  for (const point of points) {
+    minX = Math.min(minX, point.x);
+    minY = Math.min(minY, point.y);
+    maxX = Math.max(maxX, point.x);
+    maxY = Math.max(maxY, point.y);
+  }
+  const pad = 48;
+  const x = Math.max(bounds.x - 24, minX - pad);
+  const y = Math.max(bounds.y - 24, minY - pad);
+  const right = Math.min(bounds.x + bounds.width + 24, maxX + pad);
+  const bottom = Math.min(bounds.y + bounds.height + 24, maxY + pad);
+  return { x, y, width: Math.max(0, right - x), height: Math.max(0, bottom - y) };
+}
+
+function distanceToPolyline(label: RouteLabel, points: Point[]): number {
+  let best = Number.POSITIVE_INFINITY;
+  for (let index = 1; index < points.length; index += 1) {
+    const start = points[index - 1];
+    const end = points[index];
+    if (!start || !end) {
+      continue;
+    }
+    best = Math.min(best, distanceToSegment(label, start, end));
+  }
+  return best;
+}
+
+function distanceToSegment(label: RouteLabel, start: Point, end: Point): number {
+  if (start.y === end.y) {
+    const minX = Math.min(start.x, end.x);
+    const maxX = Math.max(start.x, end.x);
+    const dx = label.x < minX ? minX - label.x : label.x > maxX ? label.x - maxX : 0;
+    return Math.abs(label.y - start.y) + dx;
+  }
+  const minY = Math.min(start.y, end.y);
+  const maxY = Math.max(start.y, end.y);
+  const dy = label.y < minY ? minY - label.y : label.y > maxY ? label.y - maxY : 0;
+  return Math.abs(label.x - start.x) + dy;
+}
+
+function bestEffortLabel(
+  candidates: RouteLabel[],
+  cards: CardRect[],
+  occupied: Rect[],
+  bounds: Rect,
+): RouteLabel | null {
+  let best: { label: RouteLabel; score: number } | null = null;
+  for (const candidate of candidates) {
+    const box = labelBox(candidate);
+    const cardHits = cards.filter((card) => rectsOverlap(inflateRect(box, BOARD_LABEL_CARD_MARGIN), card)).length;
+    const labelHits = occupied.filter((other) => rectsOverlap(box, inflateRect(other, BOARD_LABEL_GAP))).length;
+    const outside = labelInsideBounds(candidate, bounds) ? 0 : 1;
+    const score = cardHits * 100 + labelHits * 10 + outside;
+    if (!best || score < best.score) {
+      best = { label: candidate, score };
+    }
+  }
+  return best?.label ?? candidates[0] ?? null;
+}
+
+type RouteSegmentIndex = {
+  horizontal: Map<number, { min: number; max: number }[]>;
+  vertical: Map<number, { min: number; max: number }[]>;
+};
+
+function indexRouteSegments(routes: RoutedEdge[], routeId: string): RouteSegmentIndex {
+  const horizontal = new Map<number, { min: number; max: number }[]>();
+  const vertical = new Map<number, { min: number; max: number }[]>();
+  for (const route of routes) {
+    if (route.id === routeId) {
+      continue;
+    }
+    for (let index = 1; index < route.points.length; index += 1) {
+      const start = route.points[index - 1];
+      const end = route.points[index];
+      if (!start || !end) {
+        continue;
+      }
+      if (start.y === end.y) {
+        pushIndexedSegment(horizontal, start.y, Math.min(start.x, end.x), Math.max(start.x, end.x));
+      } else if (start.x === end.x) {
+        pushIndexedSegment(vertical, start.x, Math.min(start.y, end.y), Math.max(start.y, end.y));
+      }
+    }
+  }
+  return { horizontal, vertical };
+}
+
+function pushIndexedSegment(
+  index: Map<number, { min: number; max: number }[]>,
+  key: number,
+  min: number,
+  max: number,
+): void {
+  const group = index.get(key) ?? [];
+  group.push({ min, max });
+  index.set(key, group);
+}
+
+function labelCrossedByIndexedRoutes(label: RouteLabel, crossings: RouteSegmentIndex): boolean {
+  const box = labelBox(label);
+  for (const [y, segments] of crossings.horizontal) {
+    if (y <= box.y || y >= box.y + box.height) {
+      continue;
+    }
+    if (segments.some((segment) => segment.max > box.x && segment.min < box.x + box.width)) {
+      return true;
+    }
+  }
+  for (const [x, segments] of crossings.vertical) {
+    if (x <= box.x || x >= box.x + box.width) {
+      continue;
+    }
+    if (segments.some((segment) => segment.max > box.y && segment.min < box.y + box.height)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function cardBounds(cards: CardRect[]): Rect {
@@ -499,7 +864,7 @@ function labelInsideBounds(label: RouteLabel, bounds: Rect): boolean {
 function labelIsClear(label: RouteLabel, cards: CardRect[], occupied: Rect[]): boolean {
   const box = inflateRect(labelBox(label), BOARD_LABEL_CARD_MARGIN);
   const hitsCard = cards.some((card) => rectsOverlap(box, card));
-  const hitsLabel = occupied.some((other) => rectsOverlap(labelBox(label), inflateRect(other, 2)));
+  const hitsLabel = occupied.some((other) => rectsOverlap(labelBox(label), inflateRect(other, BOARD_LABEL_GAP)));
   return !hitsCard && !hitsLabel;
 }
 
@@ -761,10 +1126,6 @@ function diagonalHitsRect(start: Point, end: Point, rect: Rect): boolean {
     return false;
   }
   return true;
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
 }
 
 function roundCoord(value: number): number {

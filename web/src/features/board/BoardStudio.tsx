@@ -516,7 +516,7 @@ export function BoardStudio({
                             width={label.width}
                             height={label.height}
                             rx={2}
-                            fill="var(--bg-inset)"
+                            fill="var(--bg-surface)"
                           />
                           <text
                             x={label.x}

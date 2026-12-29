@@ -59,6 +59,19 @@ function isOrthogonal(route: RoutedEdge): boolean {
   return route.points.length >= 2;
 }
 
+function boxesHaveGap(
+  left: { x: number; y: number; width: number; height: number },
+  right: { x: number; y: number; width: number; height: number },
+  gap: number,
+): boolean {
+  return (
+    left.x + left.width + gap <= right.x ||
+    right.x + right.width + gap <= left.x ||
+    left.y + left.height + gap <= right.y ||
+    right.y + right.height + gap <= left.y
+  );
+}
+
 function boxesOverlap(
   left: { x: number; y: number; width: number; height: number },
   right: { x: number; y: number; width: number; height: number },
@@ -215,6 +228,46 @@ describe("routeBoardEdges", () => {
     }
   });
 
+  it("spreads ports along a card side when several edges leave that side", () => {
+    const cards = [
+      card("apex", 48, 48),
+      card("a", 324, 48),
+      card("b", 324, 192),
+      card("c", 48, 192),
+      card("d", 48, 336),
+    ];
+    const routes = routeBoardEdges({
+      cards,
+      edges: [
+        edge("e1", "apex", "a", "one"),
+        edge("e2", "apex", "b", "two"),
+        edge("e3", "apex", "c", "three"),
+        edge("e4", "apex", "d", "four"),
+      ],
+    });
+    const portsBySide = new Map<string, string[]>();
+    for (const route of routes) {
+      const start = route.points[0];
+      expect(start).toBeDefined();
+      if (!start) {
+        continue;
+      }
+      const key = `${route.fromId}:${route.fromSide}`;
+      const ports = portsBySide.get(key) ?? [];
+      ports.push(`${start.x},${start.y}`);
+      portsBySide.set(key, ports);
+    }
+    for (const ports of portsBySide.values()) {
+      expect(new Set(ports).size).toBe(ports.length);
+    }
+    const southPorts = routes
+      .filter((route) => route.fromSide === "south")
+      .map((route) => route.points[0])
+      .filter((point): point is { x: number; y: number } => point !== undefined);
+    expect(southPorts.length).toBeGreaterThan(1);
+    expect(new Set(southPorts.map((point) => `${point.x},${point.y}`)).size).toBe(southPorts.length);
+  });
+
   it("keeps demo-case connector labels off cards and each other", () => {
     const cards: CardRect[] = [
       card("mx", 324, 192),
@@ -265,11 +318,28 @@ describe("routeBoardEdges", () => {
     for (let i = 0; i < labels.length; i += 1) {
       for (let j = i + 1; j < labels.length; j += 1) {
         expect(boxesOverlap(labelBox(labels[i]!), labelBox(labels[j]!))).toBe(false);
+        expect(boxesHaveGap(labelBox(labels[i]!), labelBox(labels[j]!), 4)).toBe(true);
       }
     }
     const minX = Math.min(...cards.map((item) => item.x));
     for (const label of labels) {
       expect(labelBox(label).x).toBeGreaterThanOrEqual(minX - 24);
+    }
+    const portsBySide = new Map<string, string[]>();
+    for (const route of routes) {
+      const start = route.points[0];
+      const end = route.points[route.points.length - 1];
+      if (start) {
+        const key = `${route.fromId}:${route.fromSide}`;
+        portsBySide.set(key, [...(portsBySide.get(key) ?? []), `${start.x},${start.y}`]);
+      }
+      if (end) {
+        const key = `${route.toId}:${route.toSide}`;
+        portsBySide.set(key, [...(portsBySide.get(key) ?? []), `${end.x},${end.y}`]);
+      }
+    }
+    for (const ports of portsBySide.values()) {
+      expect(new Set(ports).size).toBe(ports.length);
     }
   });
 
