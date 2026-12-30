@@ -34,7 +34,9 @@ Caps (refused before a full decode when possible):
 
 | Cap | Default |
 | --- | --- |
-| File / sidecar stdout | `collectors.max_ingest_bytes` (20 MiB) for files; 2 MiB stdout for sidecars |
+| File / sidecar stdout | `collectors.max_ingest_bytes` (512 MiB) for files; 2 MiB stdout for sidecars |
+| STIX parse | `import.max_stix_bytes` (512 MiB) |
+| Evidence-batch parse | `import.max_batch_bytes` (512 MiB) |
 | Objects / rows per file | 10_000 |
 | Entity value length | 2_048 characters |
 

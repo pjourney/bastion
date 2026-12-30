@@ -173,14 +173,60 @@ fn oql_print_parse_round_trip() {
 
 #[test]
 fn parser_caps_are_enforced() {
-    let oversized_archive = "x".repeat(bastion::exchange::MAX_ARCHIVE_JSON_BYTES + 1);
-    assert!(parse_archive_json(&oversized_archive).is_err());
+    let oversized_archive = "x".repeat(65);
+    let archive_error = bastion::exchange::parse_archive_json_with_limit(&oversized_archive, 64)
+        .expect_err("archive cap");
+    let archive_text = archive_error.to_string();
+    assert!(archive_text.contains("65 bytes"), "{archive_text}");
+    assert!(
+        archive_text.contains("maximum is 64 bytes"),
+        "{archive_text}"
+    );
+    assert!(
+        archive_text.contains(bastion::exchange::ARCHIVE_BYTES_CONFIG_KEY),
+        "{archive_text}"
+    );
+    let oversized_stix = "x".repeat(65);
+    let stix_error =
+        bastion::ingest::parse_stix_with_limit(&oversized_stix, "cap", 64).expect_err("stix cap");
+    assert!(
+        stix_error.message.contains("65 bytes"),
+        "{}",
+        stix_error.message
+    );
+    assert!(
+        stix_error.message.contains("maximum is 64 bytes"),
+        "{}",
+        stix_error.message
+    );
+    assert!(
+        stix_error
+            .message
+            .contains(bastion::ingest::STIX_BYTES_CONFIG_KEY),
+        "{}",
+        stix_error.message
+    );
 
-    let oversized_stix = "x".repeat((bastion::ingest::DEFAULT_MAX_BYTES as usize) + 1);
-    assert!(parse_stix(&oversized_stix, "cap").is_err());
-
-    let oversized_batch = vec![b'x'; (bastion::ingest::DEFAULT_MAX_BYTES as usize) + 1];
-    assert!(parse_batch_json(&oversized_batch, "cap").is_err());
+    let oversized_batch = vec![b'x'; 65];
+    let batch_error = bastion::ingest::parse_batch_json_with_limit(&oversized_batch, "cap", 64)
+        .expect_err("batch cap");
+    assert!(
+        batch_error.message.contains("65 bytes"),
+        "{}",
+        batch_error.message
+    );
+    assert!(
+        batch_error.message.contains("maximum is 64 bytes"),
+        "{}",
+        batch_error.message
+    );
+    assert!(
+        batch_error
+            .message
+            .contains(bastion::ingest::BATCH_BYTES_CONFIG_KEY),
+        "{}",
+        batch_error.message
+    );
 
     let oversized_playbook = vec![b'a'; (MAX_PLAYBOOK_BYTES as usize) + 1];
     assert!(parse_playbook_yaml(&oversized_playbook).is_err());

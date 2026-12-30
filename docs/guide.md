@@ -960,6 +960,11 @@ allow_private_redirects = false
 # data_dir = "~/osint-data"
 max_file_import_bytes = 536870912
 
+[import]
+max_archive_bytes = 536870912
+max_stix_bytes = 536870912
+max_batch_bytes = 536870912
+
 [collectors]
 fetch_robots = true
 check_www = true
@@ -967,7 +972,7 @@ max_concurrent_jobs = 4
 repository_history_depth = 200
 max_subdomains = 80
 max_username_profiles = 8
-max_ingest_bytes = 20971520
+max_ingest_bytes = 536870912
 # geo_db_path = "/var/lib/bastion/city.json"
 
 [tools]
@@ -1004,13 +1009,16 @@ max_ingest_bytes = 20971520
 | `network.allow_private_redirects` | `false` | Allow a public URL to redirect to a private or loopback address |
 | `storage.data_dir` | platform dir | Data directory, after flags and environment variables |
 | `storage.max_file_import_bytes` | `536870912` | Largest evidence file that will be copied in (512 MiB) |
+| `import.max_archive_bytes` | `536870912` | Largest investigation archive JSON `bastion import` will accept (512 MiB). Must be 1..=2 GiB |
+| `import.max_stix_bytes` | `536870912` | Largest STIX 2.1 document ingest will parse (512 MiB). Must be 1..=2 GiB |
+| `import.max_batch_bytes` | `536870912` | Largest evidence-batch JSON ingest will parse (512 MiB). Must be 1..=2 GiB |
 | `collectors.fetch_robots` | `true` | Fetch `/robots.txt` and discover sitemaps during HTTP collection |
 | `collectors.check_www` | `true` | Also resolve `www.<domain>` during DNS collection |
 | `collectors.max_concurrent_jobs` | `4` | How many background jobs run at once |
 | `collectors.repository_history_depth` | `200` | Commits inspected for a repository |
 | `collectors.max_subdomains` | `80` | Hostnames promoted during subdomain expansion |
 | `collectors.max_username_profiles` | `8` | Public profile URL checks in the username pack |
-| `collectors.max_ingest_bytes` | `20971520` | Largest STIX / MISP / CSV / batch file `bastion ingest` will read (20 MiB) |
+| `collectors.max_ingest_bytes` | `536870912` | Largest STIX / MISP / CSV / batch file `bastion ingest` will read (512 MiB). Must be 1..=2 GiB |
 | `collectors.geo_db_path` | unset | Optional local JSON or MMDB for IP coordinates. Missing files degrade; no network |
 | `collectors.external` | empty | Sidecars that print Evidence Batch JSON. See [connectors.md](connectors.md) |
 | `collectors.api` | empty | Optional URLScan / OTX wrappers. Off until enabled |

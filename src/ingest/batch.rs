@@ -11,7 +11,7 @@
 
 use serde_json::Value;
 
-use super::{DEFAULT_MAX_BYTES, IngestError, IngestReport, MAX_OBJECTS};
+use super::{BATCH_BYTES_CONFIG_KEY, DEFAULT_MAX_BYTES, IngestError, IngestReport, MAX_OBJECTS};
 use crate::files::sha256_hex;
 use crate::model::{
     Confidence, EntityKey, EntityKind, EvidenceBatch, Fields, NewArtifact, NewCollectedFinding,
@@ -26,9 +26,18 @@ pub const BATCH_FORMAT_VERSION: u32 = 1;
 
 /// Parses connector / file JSON into an evidence batch.
 pub fn parse_batch_json(bytes: &[u8], origin: &str) -> Result<IngestReport, IngestError> {
-    if bytes.len() as u64 > DEFAULT_MAX_BYTES {
+    parse_batch_json_with_limit(bytes, origin, DEFAULT_MAX_BYTES)
+}
+
+/// Like [`parse_batch_json`], using `max_bytes` instead of the default cap.
+pub fn parse_batch_json_with_limit(
+    bytes: &[u8],
+    origin: &str,
+    max_bytes: u64,
+) -> Result<IngestReport, IngestError> {
+    if bytes.len() as u64 > max_bytes {
         return Err(IngestError::new(format!(
-            "evidence batch is {} bytes; maximum is {DEFAULT_MAX_BYTES} bytes",
+            "evidence batch is {} bytes; maximum is {max_bytes} bytes ({BATCH_BYTES_CONFIG_KEY})",
             bytes.len()
         )));
     }

@@ -16,16 +16,26 @@ use std::path::Path;
 
 use crate::model::{EvidenceBatch, Timestamp};
 
-pub use batch::{BATCH_FORMAT, BATCH_FORMAT_VERSION, parse_batch_json};
+pub use batch::{
+    BATCH_FORMAT, BATCH_FORMAT_VERSION, parse_batch_json, parse_batch_json_with_limit,
+};
 pub use misp::parse_misp;
 pub use observables::{ObservableMapping, parse_csv_observables, parse_json_observables};
-pub use stix::parse_stix;
+pub use stix::{parse_stix, parse_stix_with_limit};
 pub use stix_export::{
     export_stix_bundle, export_stix_bundle_with_redaction, marking_from_stix_id,
 };
 
-/// Default cap on an ingest file. Larger files are refused before they are fully decoded.
-pub const DEFAULT_MAX_BYTES: u64 = 20 * 1024 * 1024;
+/// Default cap on a STIX or evidence-batch document (512 MiB).
+///
+/// Sized above the pretty STIX export of the synth 100k-entity case
+/// (224_511_504 bytes) with about 2.4× headroom. Operators can change the live
+/// caps with `import.max_stix_bytes` and `import.max_batch_bytes`.
+pub const DEFAULT_MAX_BYTES: u64 = 512 * 1024 * 1024;
+/// Config key that overrides the STIX parse cap.
+pub const STIX_BYTES_CONFIG_KEY: &str = "import.max_stix_bytes";
+/// Config key that overrides the evidence-batch parse cap.
+pub const BATCH_BYTES_CONFIG_KEY: &str = "import.max_batch_bytes";
 /// Maximum objects/rows turned into entities from one file.
 pub const MAX_OBJECTS: usize = 10_000;
 /// UTF-8 BOM.
@@ -160,10 +170,9 @@ pub fn read_ingest_file(path: &Path, max_bytes: u64) -> Result<Vec<u8>, IngestEr
     }
     if metadata.len() > max_bytes {
         return Err(IngestError::new(format!(
-            "{} is {} bytes; ingest refuses files larger than {} bytes",
+            "{} is {} bytes; maximum is {max_bytes} bytes (collectors.max_ingest_bytes)",
             path.display(),
-            metadata.len(),
-            max_bytes
+            metadata.len()
         )));
     }
     let file = File::open(path)
@@ -173,8 +182,9 @@ pub fn read_ingest_file(path: &Path, max_bytes: u64) -> Result<Vec<u8>, IngestEr
     limited.read_to_end(&mut bytes)?;
     if bytes.len() as u64 > max_bytes {
         return Err(IngestError::new(format!(
-            "{} exceeded the ingest size cap of {max_bytes} bytes",
-            path.display()
+            "{} is {} bytes; maximum is {max_bytes} bytes (collectors.max_ingest_bytes)",
+            path.display(),
+            bytes.len()
         )));
     }
     Ok(bytes)
@@ -227,13 +237,26 @@ pub fn ingest(
     bytes: &[u8],
     options: &IngestOptions,
 ) -> Result<IngestReport, IngestError> {
+    ingest_with_limits(format, bytes, options, DEFAULT_MAX_BYTES, DEFAULT_MAX_BYTES)
+}
+
+/// Like [`ingest`], using the configured STIX and evidence-batch byte caps.
+pub fn ingest_with_limits(
+    format: IngestFormat,
+    bytes: &[u8],
+    options: &IngestOptions,
+    max_stix_bytes: u64,
+    max_batch_bytes: u64,
+) -> Result<IngestReport, IngestError> {
     let text = decode_text(bytes)?;
     if text.trim().is_empty() {
         return Err(IngestError::new("ingest file is empty"));
     }
     match format {
-        IngestFormat::Batch => parse_batch_json(text.as_bytes(), &options.origin),
-        IngestFormat::Stix => parse_stix(&text, &options.origin),
+        IngestFormat::Batch => {
+            parse_batch_json_with_limit(text.as_bytes(), &options.origin, max_batch_bytes)
+        }
+        IngestFormat::Stix => parse_stix_with_limit(&text, &options.origin, max_stix_bytes),
         IngestFormat::Misp => parse_misp(&text, &options.origin),
         IngestFormat::Csv => parse_csv_observables(&text, &options.mapping, &options.origin),
         IngestFormat::Json => parse_json_observables(&text, &options.mapping, &options.origin),
@@ -299,7 +322,10 @@ mod tests {
         let path = directory.path().join("tiny.txt");
         std::fs::write(&path, b"abc").expect("write");
         let actual = read_ingest_file(&path, 2);
-        assert!(actual.expect_err("cap").message.contains("bytes"));
+        let message = actual.expect_err("cap").message;
+        assert!(message.contains("3 bytes"), "{message}");
+        assert!(message.contains("maximum is 2 bytes"), "{message}");
+        assert!(message.contains("collectors.max_ingest_bytes"), "{message}");
         let missing = read_ingest_file(&directory.path().join("nope"), 100);
         assert!(missing.is_err());
         let dir_err = read_ingest_file(directory.path(), 100);

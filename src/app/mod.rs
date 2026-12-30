@@ -4769,10 +4769,12 @@ impl App {
             .and_then(|name| name.to_str())
             .unwrap_or("ingest")
             .to_string();
-        let report = crate::ingest::ingest(
+        let report = crate::ingest::ingest_with_limits(
             format,
             &bytes,
             &crate::ingest::IngestOptions { mapping, origin },
+            self.config.import.max_stix_bytes,
+            self.config.import.max_batch_bytes,
         )
         .map_err(|error| eyre!(error))?;
         let summary = self.store.apply_batch(

@@ -26,8 +26,14 @@ use crate::storage::Store;
 pub const FORMAT_VERSION: u32 = 6;
 pub const ARCHIVE_FORMAT: &str = "bastion-investigation";
 pub const MANIFEST_NAME: &str = "investigation.osint.json";
-/// Hard cap on investigation archive JSON accepted from untrusted input (32 MiB).
-pub const MAX_ARCHIVE_JSON_BYTES: usize = 32 * 1024 * 1024;
+/// Default cap on investigation archive JSON accepted from untrusted input (512 MiB).
+///
+/// Sized above the pretty Format 6 export of the synth 100k-entity case
+/// (250_578_577 bytes) with about 2.1× headroom. Operators can change the live
+/// cap with `import.max_archive_bytes`.
+pub const MAX_ARCHIVE_JSON_BYTES: usize = 512 * 1024 * 1024;
+/// Config key that overrides [`MAX_ARCHIVE_JSON_BYTES`].
+pub const ARCHIVE_BYTES_CONFIG_KEY: &str = "import.max_archive_bytes";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ArchiveManifest {
@@ -81,9 +87,14 @@ impl ArchiveManifest {
 /// Rejects malformed JSON, unsupported `format_version`, a missing/unknown `format`
 /// identifier, and unsafe artifact / snapshot paths. Does not touch SQLite.
 pub fn parse_archive_json(text: &str) -> Result<ArchiveManifest> {
-    if text.len() > MAX_ARCHIVE_JSON_BYTES {
+    parse_archive_json_with_limit(text, MAX_ARCHIVE_JSON_BYTES as u64)
+}
+
+/// Like [`parse_archive_json`], using `max_bytes` instead of the default cap.
+pub fn parse_archive_json_with_limit(text: &str, max_bytes: u64) -> Result<ArchiveManifest> {
+    if text.len() as u64 > max_bytes {
         bail!(
-            "investigation archive is {} bytes; maximum is {MAX_ARCHIVE_JSON_BYTES} bytes",
+            "investigation archive is {} bytes; maximum is {max_bytes} bytes ({ARCHIVE_BYTES_CONFIG_KEY})",
             text.len()
         );
     }
@@ -252,19 +263,36 @@ pub fn import_investigation(
     data_files: &crate::paths::AppPaths,
     rename: bool,
 ) -> Result<InvestigationData> {
+    import_investigation_with_limit(
+        store,
+        archive,
+        data_files,
+        rename,
+        MAX_ARCHIVE_JSON_BYTES as u64,
+    )
+}
+
+/// Like [`import_investigation`], using `max_bytes` instead of the default archive cap.
+pub fn import_investigation_with_limit(
+    store: &mut Store,
+    archive: &Path,
+    data_files: &crate::paths::AppPaths,
+    rename: bool,
+    max_bytes: u64,
+) -> Result<InvestigationData> {
     let (manifest_path, files_dir) = locate_archive(archive)?;
     let metadata = fs::metadata(&manifest_path)
         .wrap_err_with(|| format!("could not read {}", manifest_path.display()))?;
-    if metadata.len() > MAX_ARCHIVE_JSON_BYTES as u64 {
+    if metadata.len() > max_bytes {
         bail!(
-            "{} is {} bytes; maximum is {MAX_ARCHIVE_JSON_BYTES} bytes",
+            "{} is {} bytes; maximum is {max_bytes} bytes ({ARCHIVE_BYTES_CONFIG_KEY})",
             manifest_path.display(),
             metadata.len()
         );
     }
     let text = fs::read_to_string(&manifest_path)
         .wrap_err_with(|| format!("could not read {}", manifest_path.display()))?;
-    let mut manifest = parse_archive_json(&text)?;
+    let mut manifest = parse_archive_json_with_limit(&text, max_bytes)?;
     validate_paths(&manifest.data)?;
     if store
         .get_investigation(manifest.data.investigation.id)?

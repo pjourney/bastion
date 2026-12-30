@@ -8,7 +8,8 @@ use crate::collectors::{CollectorContext, CollectorRegistry, CollectorSettings, 
 use crate::config::Config;
 use crate::files::InvestigationFiles;
 use crate::ingest::{
-    IngestFormat, IngestOptions, ObservableMapping, guess_format, ingest, read_ingest_file,
+    IngestFormat, IngestOptions, ObservableMapping, guess_format, ingest_with_limits,
+    read_ingest_file,
 };
 use crate::jobs::JobContext;
 use crate::model::{
@@ -2450,8 +2451,13 @@ fn cooccur(cli: &Cli, query: &str, window_hours: Option<u64>) -> Result<()> {
 
 fn import(cli: &Cli, path: &std::path::Path, rename: bool) -> Result<()> {
     let mut runtime = Runtime::load(cli)?;
-    let data =
-        crate::exchange::import_investigation(&mut runtime.store, path, &runtime.paths, rename)?;
+    let data = crate::exchange::import_investigation_with_limit(
+        &mut runtime.store,
+        path,
+        &runtime.paths,
+        rename,
+        runtime.config.import.max_archive_bytes,
+    )?;
     println!(
         "Imported {} ({})",
         data.investigation.name, data.investigation.id
@@ -2608,7 +2614,14 @@ fn ingest_file(
         mapping,
         origin: origin.clone(),
     };
-    let report = ingest(format, &bytes, &options).map_err(user_err)?;
+    let report = ingest_with_limits(
+        format,
+        &bytes,
+        &options,
+        runtime.config.import.max_stix_bytes,
+        runtime.config.import.max_batch_bytes,
+    )
+    .map_err(user_err)?;
     let investigation = match investigation_query {
         Some(query) => match runtime.store.find_investigation(query)? {
             Some(found) => found,
