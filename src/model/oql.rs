@@ -20,6 +20,10 @@ use super::workspace::InvestigationData;
 
 /// Maximum boolean nesting depth (parentheses / NOT / AND / OR trees).
 pub const MAX_DEPTH: usize = 32;
+/// Hard cap on OQL source accepted from untrusted input (32 KiB).
+pub const MAX_OQL_BYTES: usize = 32 * 1024;
+/// Hard cap on `LIMIT` so a hostile query cannot request an unbounded result window.
+pub const MAX_OQL_LIMIT: usize = 10_000;
 
 /// Inclusive hop bound for `within N hops of …` (1..=6).
 pub const MIN_HOPS: u32 = 1;
@@ -434,6 +438,12 @@ impl<'a> Parser<'a> {
                 offset,
                 message: "LIMIT is too large".into(),
             })?;
+            if limit_usize > MAX_OQL_LIMIT {
+                return Err(OqlParseError {
+                    offset,
+                    message: format!("LIMIT must be at most {MAX_OQL_LIMIT}"),
+                });
+            }
             self.advance()?;
             limit = Some(limit_usize);
         }
@@ -949,7 +959,112 @@ fn parse_provenance_token(raw: &str) -> Option<Provenance> {
 
 /// Parses an OQL source string into a typed query AST.
 pub fn parse_oql(source: &str) -> Result<OqlQuery, OqlParseError> {
+    if source.len() > MAX_OQL_BYTES {
+        return Err(OqlParseError {
+            offset: 0,
+            message: format!(
+                "OQL source is {} bytes; maximum is {MAX_OQL_BYTES} bytes",
+                source.len()
+            ),
+        });
+    }
     Parser::new(source)?.parse_query()
+}
+
+/// Prints a parsed query in a canonical form that [`parse_oql`] accepts.
+pub fn print_oql(query: &OqlQuery) -> String {
+    let mut out = print_expr(&query.expression, 0);
+    if let Some((key, dir)) = query.order_by {
+        out.push_str(" ORDER BY ");
+        out.push_str(key.as_str());
+        out.push(' ');
+        out.push_str(dir.as_str());
+    }
+    if let Some(limit) = query.limit {
+        out.push_str(" LIMIT ");
+        out.push_str(&limit.to_string());
+    }
+    out
+}
+
+fn print_expr(expr: &OqlExpr, parent_prec: u8) -> String {
+    match expr {
+        OqlExpr::Predicate(predicate) => print_predicate(predicate),
+        OqlExpr::Not(inner) => {
+            let body = format!("NOT {}", print_expr(inner, 3));
+            parenthesize(body, 3, parent_prec)
+        }
+        OqlExpr::And(left, right) => {
+            let body = format!("{} AND {}", print_expr(left, 2), print_expr(right, 2));
+            parenthesize(body, 2, parent_prec)
+        }
+        OqlExpr::Or(left, right) => {
+            let body = format!("{} OR {}", print_expr(left, 1), print_expr(right, 1));
+            parenthesize(body, 1, parent_prec)
+        }
+    }
+}
+
+fn parenthesize(body: String, prec: u8, parent_prec: u8) -> String {
+    if prec < parent_prec {
+        format!("({body})")
+    } else {
+        body
+    }
+}
+
+fn print_predicate(predicate: &OqlPredicate) -> String {
+    match predicate {
+        OqlPredicate::KindEq(kind) => format!("kind = {}", kind.as_str()),
+        OqlPredicate::KindIn(kinds) => format!(
+            "kind IN ({})",
+            kinds
+                .iter()
+                .map(|kind| kind.as_str().to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        OqlPredicate::LabelEq(value) => format!("label = {}", quote_oql(value)),
+        OqlPredicate::LabelContains(value) => format!("label ~ {}", quote_oql(value)),
+        OqlPredicate::ProvenanceEq(value) => format!("provenance = {}", value.as_str()),
+        OqlPredicate::ProvenanceIn(values) => format!(
+            "provenance IN ({})",
+            values
+                .iter()
+                .map(|value| value.as_str().to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        OqlPredicate::MarkingEq(value) => format!("marking = {}", quote_oql(value.as_str())),
+        OqlPredicate::MarkingLe(value) => format!("marking <= {}", quote_oql(value.as_str())),
+        OqlPredicate::Tag(value) => format!("tag = {}", quote_oql(value)),
+        OqlPredicate::PropEq(key, value) => format!("prop.{key} = {}", quote_oql(value)),
+        OqlPredicate::PropContains(key, value) => format!("prop.{key} ~ {}", quote_oql(value)),
+        OqlPredicate::HasProp(key) => format!("HAS PROP.{key}"),
+        OqlPredicate::AdmiraltyGe(grade) => format!("admiralty >= {}", grade.as_str()),
+        OqlPredicate::DegreeEq(value) => format!("degree = {value}"),
+        OqlPredicate::DegreeGe(value) => format!("degree >= {value}"),
+        OqlPredicate::DegreeLe(value) => format!("degree <= {value}"),
+        OqlPredicate::HasRel(kind) => format!("HAS REL {}", quote_oql(kind)),
+        OqlPredicate::WithinHops { hops, anchor } => {
+            format!("WITHIN {hops} HOPS OF {}", quote_oql(anchor))
+        }
+    }
+}
+
+fn quote_oql(value: &str) -> String {
+    let mut out = String::from("\"");
+    for ch in value.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\t' => out.push_str("\\t"),
+            other => out.push(other),
+        }
+    }
+    out.push('"');
+    out
 }
 
 /// Evaluates a parsed query over already-visible investigation data.

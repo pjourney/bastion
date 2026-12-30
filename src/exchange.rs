@@ -26,6 +26,8 @@ use crate::storage::Store;
 pub const FORMAT_VERSION: u32 = 6;
 pub const ARCHIVE_FORMAT: &str = "bastion-investigation";
 pub const MANIFEST_NAME: &str = "investigation.osint.json";
+/// Hard cap on investigation archive JSON accepted from untrusted input (32 MiB).
+pub const MAX_ARCHIVE_JSON_BYTES: usize = 32 * 1024 * 1024;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ArchiveManifest {
@@ -79,6 +81,12 @@ impl ArchiveManifest {
 /// Rejects malformed JSON, unsupported `format_version`, a missing/unknown `format`
 /// identifier, and unsafe artifact / snapshot paths. Does not touch SQLite.
 pub fn parse_archive_json(text: &str) -> Result<ArchiveManifest> {
+    if text.len() > MAX_ARCHIVE_JSON_BYTES {
+        bail!(
+            "investigation archive is {} bytes; maximum is {MAX_ARCHIVE_JSON_BYTES} bytes",
+            text.len()
+        );
+    }
     let mut manifest: ArchiveManifest =
         serde_json::from_str(text).wrap_err("investigation archive is not valid JSON")?;
     manifest.format = crate::compat::legacy::normalize_format_tag(&manifest.format).to_string();
@@ -245,16 +253,18 @@ pub fn import_investigation(
     rename: bool,
 ) -> Result<InvestigationData> {
     let (manifest_path, files_dir) = locate_archive(archive)?;
-    let text = fs::read_to_string(&manifest_path)
+    let metadata = fs::metadata(&manifest_path)
         .wrap_err_with(|| format!("could not read {}", manifest_path.display()))?;
-    let mut manifest: ArchiveManifest =
-        serde_json::from_str(&text).wrap_err("investigation archive is not valid JSON")?;
-    if manifest.format_version > FORMAT_VERSION {
+    if metadata.len() > MAX_ARCHIVE_JSON_BYTES as u64 {
         bail!(
-            "this archive uses format version {}, but bastion understands up to {FORMAT_VERSION}",
-            manifest.format_version
+            "{} is {} bytes; maximum is {MAX_ARCHIVE_JSON_BYTES} bytes",
+            manifest_path.display(),
+            metadata.len()
         );
     }
+    let text = fs::read_to_string(&manifest_path)
+        .wrap_err_with(|| format!("could not read {}", manifest_path.display()))?;
+    let mut manifest = parse_archive_json(&text)?;
     validate_paths(&manifest.data)?;
     if store
         .get_investigation(manifest.data.investigation.id)?

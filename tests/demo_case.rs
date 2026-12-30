@@ -329,10 +329,18 @@ fn repository_omits_retired_brand_strings() {
                 ) {
                     continue;
                 }
+                if matches!(name, "artifacts" | "coverage")
+                    && directory.file_name().and_then(|value| value.to_str()) == Some("fuzz")
+                {
+                    continue;
+                }
                 stack.push(path);
                 continue;
             }
             if allow.contains(&path) {
+                continue;
+            }
+            if path.starts_with(root.join("fuzz").join("corpus")) && !name.starts_with("seed_") {
                 continue;
             }
             assert!(

@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use serde_json::Value;
 
 use super::stix_export::marking_from_stix_id;
-use super::{IngestError, IngestReport, MAX_OBJECTS};
+use super::{DEFAULT_MAX_BYTES, IngestError, IngestReport, MAX_OBJECTS};
 use crate::files::sha256_hex;
 use crate::model::{
     Confidence, EntityKey, EntityKind, EvidenceBatch, Fields, Marking, NewEvent, NewSource,
@@ -18,6 +18,12 @@ const PATTERN: &str = r#"(?i)\[(?:[a-z0-9-]+):(?:value|name|number)\s*=\s*['"]([
 
 /// Parses a STIX 2.1 bundle (or a single SDOs object) into an evidence batch.
 pub fn parse_stix(text: &str, origin: &str) -> Result<IngestReport, IngestError> {
+    if text.len() as u64 > DEFAULT_MAX_BYTES {
+        return Err(IngestError::new(format!(
+            "STIX document is {} bytes; maximum is {DEFAULT_MAX_BYTES} bytes",
+            text.len()
+        )));
+    }
     let mut value: Value = serde_json::from_str(text)
         .map_err(|error| IngestError::new(format!("STIX JSON is invalid: {error}")))?;
     crate::compat::legacy::normalize_stix_value(&mut value);

@@ -41,6 +41,8 @@ const MAX_DNS_NAME: usize = 255;
 /// TLS vector caps.
 const MAX_TLS_CIPHERS: usize = 256;
 const MAX_TLS_EXTENSIONS: usize = 64;
+/// Hard cap on PCAPNG Interface Description Blocks kept from one capture.
+pub const MAX_PCAPNG_INTERFACES: usize = 256;
 /// Ethernet / VLAN.
 const ETHERTYPE_IPV4: u16 = 0x0800;
 const ETHERTYPE_ARP: u16 = 0x0806;
@@ -526,24 +528,25 @@ fn parse_classic_pcap(bytes: &[u8]) -> Result<ParsedCapture, PcapError> {
     let mut warnings = Vec::new();
     let mut truncated = false;
     let mut packet_count = 0u64;
-    while offset + 16 <= bytes.len() {
+    while offset.saturating_add(16) <= bytes.len() {
         if frames.len() >= MAX_PCAP_PACKETS {
             truncated = true;
             break;
         }
         let ts_sec = read_u32(bytes, offset, endian).unwrap_or(0);
-        let ts_frac = read_u32(bytes, offset + 4, endian).unwrap_or(0);
-        let incl_len = read_u32(bytes, offset + 8, endian).unwrap_or(0) as usize;
-        let orig_len = read_u32(bytes, offset + 12, endian).unwrap_or(0);
-        offset += 16;
-        packet_count += 1;
-        if incl_len > MAX_PCAP_BYTES || offset + incl_len > bytes.len() {
+        let ts_frac = read_u32(bytes, offset.saturating_add(4), endian).unwrap_or(0);
+        let incl_len = read_u32(bytes, offset.saturating_add(8), endian).unwrap_or(0) as usize;
+        let orig_len = read_u32(bytes, offset.saturating_add(12), endian).unwrap_or(0);
+        offset = offset.saturating_add(16);
+        packet_count = packet_count.saturating_add(1);
+        let payload_end = offset.checked_add(incl_len);
+        if incl_len > MAX_PCAP_BYTES || payload_end.is_none_or(|end| end > bytes.len()) {
             warnings.push(format!(
                 "packet {packet_count} is truncated or has an impossible length"
             ));
             let available = bytes.len().saturating_sub(offset);
             let take = available.min(incl_len);
-            let captured = bytes.get(offset..offset + take).unwrap_or(&[]);
+            let captured = slice_bytes(bytes, offset, take).unwrap_or(&[]);
             frames.push(RawFrame {
                 timestamp_ms: timestamp_ms(ts_sec, ts_frac, nanos),
                 captured,
@@ -552,14 +555,14 @@ fn parse_classic_pcap(bytes: &[u8]) -> Result<ParsedCapture, PcapError> {
             });
             break;
         }
-        let captured = bytes.get(offset..offset + incl_len).unwrap_or(&[]);
+        let captured = slice_bytes(bytes, offset, incl_len).unwrap_or(&[]);
         frames.push(RawFrame {
             timestamp_ms: timestamp_ms(ts_sec, ts_frac, nanos),
             captured,
             original_len: orig_len,
             linktype,
         });
-        offset += incl_len;
+        offset = offset.saturating_add(incl_len);
     }
     if offset < bytes.len() && !truncated && frames.len() < MAX_PCAP_PACKETS {
         warnings.push("trailing bytes after the last complete packet header".to_string());
@@ -587,7 +590,8 @@ fn parse_pcapng(bytes: &[u8]) -> Result<ParsedCapture, PcapError> {
     let mut truncated = false;
     let mut packet_count = 0u64;
     let mut saw_shb = false;
-    while offset + 12 <= bytes.len() {
+    let mut interface_cap_warned = false;
+    while offset.saturating_add(12) <= bytes.len() {
         if frames.len() >= MAX_PCAP_PACKETS {
             truncated = true;
             break;
@@ -595,7 +599,7 @@ fn parse_pcapng(bytes: &[u8]) -> Result<ParsedCapture, PcapError> {
         let block_type_le = read_u32_le(bytes, offset).unwrap_or(0);
         if block_type_le == 0x0a0d_0d0a {
             // Section Header Block: byte-order magic sits at offset+8.
-            let bom_le = read_u32_le(bytes, offset + 8).unwrap_or(0);
+            let bom_le = read_u32_le(bytes, offset.saturating_add(8)).unwrap_or(0);
             endian = if bom_le == 0x1a2b_3c4d {
                 Endian::Little
             } else if bom_le == 0x4d3c_2b1a {
@@ -614,22 +618,35 @@ fn parse_pcapng(bytes: &[u8]) -> Result<ParsedCapture, PcapError> {
             ));
         }
         let block_type = read_u32(bytes, offset, endian).unwrap_or(0);
-        let block_len = read_u32(bytes, offset + 4, endian).unwrap_or(0) as usize;
+        let block_len = read_u32(bytes, offset.saturating_add(4), endian).unwrap_or(0) as usize;
         if block_len < 12 || block_len % 4 != 0 {
             warnings.push(format!(
                 "PCAPNG block at offset {offset} has an invalid length"
             ));
             break;
         }
-        if offset + block_len > bytes.len() {
+        let Some(block_end) = offset.checked_add(block_len) else {
+            warnings.push("PCAPNG block length overflowed".to_string());
+            break;
+        };
+        if block_end > bytes.len() {
             warnings.push("PCAPNG block is truncated".to_string());
             break;
         }
-        let body = bytes.get(offset + 8..offset + block_len - 4).unwrap_or(&[]);
+        let body_start = offset.saturating_add(8);
+        let body_end = block_end.saturating_sub(4);
+        let body = bytes.get(body_start..body_end).unwrap_or(&[]);
         match block_type {
             0x0a0d_0d0a => {}
             0x0000_0001 => {
-                if let Some(iface) = parse_idb(body, endian) {
+                if interfaces.len() >= MAX_PCAPNG_INTERFACES {
+                    if !interface_cap_warned {
+                        warnings.push(format!(
+                            "PCAPNG interface cap reached at {MAX_PCAPNG_INTERFACES}; remaining Interface Description Blocks were ignored"
+                        ));
+                        interface_cap_warned = true;
+                    }
+                } else if let Some(iface) = parse_idb(body, endian) {
                     interfaces.push(iface);
                 } else {
                     warnings.push("Interface Description Block is truncated".to_string());
@@ -657,7 +674,7 @@ fn parse_pcapng(bytes: &[u8]) -> Result<ParsedCapture, PcapError> {
             }
             _ => {}
         }
-        offset += block_len;
+        offset = block_end;
     }
     if !saw_shb {
         return Err(PcapError::new(
@@ -691,14 +708,14 @@ fn parse_idb(body: &[u8], endian: Endian) -> Option<PcapngIface> {
     let linktype = u32::from(read_u16(body, 0, endian)?);
     let mut ts_resol = 6u8;
     let mut opt = 8usize;
-    while opt + 4 <= body.len() {
+    while opt.saturating_add(4) <= body.len() {
         let code = read_u16(body, opt, endian)?;
-        let len = read_u16(body, opt + 2, endian)? as usize;
+        let len = read_u16(body, opt.saturating_add(2), endian)? as usize;
         if code == 0 {
             break;
         }
         if code == 9
-            && let Some(value) = body.get(opt + 4)
+            && let Some(value) = body.get(opt.saturating_add(4))
         {
             ts_resol = *value;
         }
@@ -720,7 +737,7 @@ fn parse_epb(
     let ts_low = read_u32(body, 8, endian)?;
     let cap_len = read_u32(body, 12, endian)? as usize;
     let orig_len = read_u32(body, 16, endian)?;
-    let data = body.get(20..20 + cap_len)?;
+    let data = slice_bytes(body, 20, cap_len)?;
     let iface = interfaces.get(iface_id).copied().unwrap_or(PcapngIface {
         linktype: LINKTYPE_ETHERNET,
         ts_resol: 6,
@@ -1262,9 +1279,9 @@ fn decode_dns(ctx: &mut DissectCtx<'_>, payload: &[u8]) {
         }
         let name = parse_dns_name(payload, &mut offset).unwrap_or_default();
         let atype = read_u16_be(payload, offset).unwrap_or(0);
-        let rdlen = read_u16_be(payload, offset + 8).unwrap_or(0) as usize;
+        let rdlen = read_u16_be(payload, offset.saturating_add(8)).unwrap_or(0) as usize;
         offset = offset.saturating_add(10);
-        let rdata = payload.get(offset..offset + rdlen).unwrap_or(&[]);
+        let rdata = slice_bytes(payload, offset, rdlen).unwrap_or(&[]);
         answers.push(format_dns_answer(&name, atype, rdata));
         offset = offset.saturating_add(rdlen);
     }
@@ -1357,7 +1374,7 @@ fn decode_client_hello(ctx: &mut DissectCtx<'_>, record_version: u16, body: &[u8
     offset = offset.saturating_add(1 + session_len);
     let cipher_len = read_u16_be(body, offset).unwrap_or(0) as usize;
     offset = offset.saturating_add(2);
-    let cipher_bytes = body.get(offset..offset + cipher_len).unwrap_or(&[]);
+    let cipher_bytes = slice_bytes(body, offset, cipher_len).unwrap_or(&[]);
     let mut ciphers = Vec::new();
     let mut i = 0usize;
     while i + 1 < cipher_bytes.len() && ciphers.len() < MAX_TLS_CIPHERS {
@@ -1371,7 +1388,7 @@ fn decode_client_hello(ctx: &mut DissectCtx<'_>, record_version: u16, body: &[u8
     offset = offset.saturating_add(1 + comp_len);
     let ext_len = read_u16_be(body, offset).unwrap_or(0) as usize;
     offset = offset.saturating_add(2);
-    let ext_bytes = body.get(offset..offset + ext_len).unwrap_or(&[]);
+    let ext_bytes = slice_bytes(body, offset, ext_len).unwrap_or(&[]);
     let parsed = parse_tls_extensions(ext_bytes);
     let ja3 = ja3_fingerprint(hello_version, &ciphers, &parsed);
     ctx.tls_sni = parsed.sni.clone();
@@ -1437,17 +1454,17 @@ fn parse_tls_extensions(data: &[u8]) -> TlsExtensions {
         formats: Vec::new(),
     };
     let mut offset = 0usize;
-    while offset + 4 <= data.len() && parsed.types.len() < MAX_TLS_EXTENSIONS {
+    while offset.saturating_add(4) <= data.len() && parsed.types.len() < MAX_TLS_EXTENSIONS {
         let ext_type = match read_u16_be(data, offset) {
             Some(value) => value,
             None => break,
         };
-        let ext_len = match read_u16_be(data, offset + 2) {
+        let ext_len = match read_u16_be(data, offset.saturating_add(2)) {
             Some(value) => value as usize,
             None => break,
         };
-        offset += 4;
-        let body = data.get(offset..offset + ext_len).unwrap_or(&[]);
+        offset = offset.saturating_add(4);
+        let body = slice_bytes(data, offset, ext_len).unwrap_or(&[]);
         parsed.types.push(ext_type);
         match ext_type {
             0 => parsed.sni = parse_sni(body),
@@ -1470,7 +1487,7 @@ fn parse_sni(body: &[u8]) -> Option<String> {
     if name_type != 0 {
         return None;
     }
-    let name = body.get(5..5 + name_len)?;
+    let name = slice_bytes(body, 5, name_len)?;
     std::str::from_utf8(name)
         .ok()
         .map(|value| value.trim().trim_end_matches('.').to_ascii_lowercase())
@@ -1482,7 +1499,7 @@ fn parse_alpn(body: &[u8]) -> Vec<String> {
     while offset < body.len() && names.len() < 16 {
         let len = body.get(offset).copied().unwrap_or(0) as usize;
         offset += 1;
-        if let Some(slice) = body.get(offset..offset + len)
+        if let Some(slice) = slice_bytes(body, offset, len)
             && let Ok(text) = std::str::from_utf8(slice)
         {
             names.push(text.to_string());
@@ -1633,7 +1650,7 @@ fn parse_dns_name(payload: &[u8], offset: &mut usize) -> Result<String, String> 
         }
         if len & 0xc0 == 0xc0 {
             let next = *payload
-                .get(cursor + 1)
+                .get(cursor.saturating_add(1))
                 .ok_or_else(|| "DNS pointer truncated".to_string())?;
             let pointer = (usize::from(len & 0x3f) << 8) | usize::from(next);
             if !jumped {
@@ -1648,12 +1665,11 @@ fn parse_dns_name(payload: &[u8], offset: &mut usize) -> Result<String, String> 
         if label_len > MAX_DNS_LABEL {
             return Err("DNS label exceeds 63 bytes".to_string());
         }
-        let start = cursor + 1;
-        let label = payload
-            .get(start..start + label_len)
+        let start = cursor.saturating_add(1);
+        let label = slice_bytes(payload, start, label_len)
             .ok_or_else(|| "DNS label truncated".to_string())?;
         labels.push(String::from_utf8_lossy(label).to_ascii_lowercase());
-        cursor = start + label_len;
+        cursor = start.saturating_add(label_len);
         if !jumped {
             consumed += 1 + label_len;
         }
@@ -2574,23 +2590,28 @@ fn read_u32(bytes: &[u8], offset: usize, endian: Endian) -> Option<u32> {
     }
 }
 
+fn slice_bytes(bytes: &[u8], offset: usize, len: usize) -> Option<&[u8]> {
+    let end = offset.checked_add(len)?;
+    bytes.get(offset..end)
+}
+
 fn read_u16_le(bytes: &[u8], offset: usize) -> Option<u16> {
-    let slice = bytes.get(offset..offset + 2)?;
+    let slice = slice_bytes(bytes, offset, 2)?;
     Some(u16::from_le_bytes([slice[0], slice[1]]))
 }
 
 fn read_u16_be(bytes: &[u8], offset: usize) -> Option<u16> {
-    let slice = bytes.get(offset..offset + 2)?;
+    let slice = slice_bytes(bytes, offset, 2)?;
     Some(u16::from_be_bytes([slice[0], slice[1]]))
 }
 
 fn read_u32_le(bytes: &[u8], offset: usize) -> Option<u32> {
-    let slice = bytes.get(offset..offset + 4)?;
+    let slice = slice_bytes(bytes, offset, 4)?;
     Some(u32::from_le_bytes([slice[0], slice[1], slice[2], slice[3]]))
 }
 
 fn read_u32_be(bytes: &[u8], offset: usize) -> Option<u32> {
-    let slice = bytes.get(offset..offset + 4)?;
+    let slice = slice_bytes(bytes, offset, 4)?;
     Some(u32::from_be_bytes([slice[0], slice[1], slice[2], slice[3]]))
 }
 

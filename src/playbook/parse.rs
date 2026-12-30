@@ -43,7 +43,45 @@ pub fn parse_playbook_yaml(bytes: &[u8]) -> Result<Playbook, PlaybookError> {
     })?;
     reject_unsafe_yaml(text)?;
     let value = parse_yaml_value(text)?;
+    reject_yaml_bomb(&value)?;
     document_from_value(value)
+}
+
+const MAX_YAML_DEPTH: usize = 32;
+const MAX_YAML_NODES: usize = 4_096;
+
+fn reject_yaml_bomb(value: &Value) -> Result<(), PlaybookError> {
+    let mut nodes = 0usize;
+    walk_yaml(value, 0, &mut nodes)
+}
+
+fn walk_yaml(value: &Value, depth: usize, nodes: &mut usize) -> Result<(), PlaybookError> {
+    if depth > MAX_YAML_DEPTH {
+        return Err(PlaybookError::new(format!(
+            "playbook YAML nesting exceeds {MAX_YAML_DEPTH}"
+        )));
+    }
+    *nodes = nodes.saturating_add(1);
+    if *nodes > MAX_YAML_NODES {
+        return Err(PlaybookError::new(format!(
+            "playbook YAML has more than {MAX_YAML_NODES} nodes"
+        )));
+    }
+    match value {
+        Value::Sequence(items) => {
+            for item in items {
+                walk_yaml(item, depth + 1, nodes)?;
+            }
+        }
+        Value::Mapping(map) => {
+            for (key, child) in map {
+                walk_yaml(key, depth + 1, nodes)?;
+                walk_yaml(child, depth + 1, nodes)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
 }
 
 fn parse_yaml_value(text: &str) -> Result<Value, PlaybookError> {

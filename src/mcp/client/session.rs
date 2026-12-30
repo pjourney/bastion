@@ -154,6 +154,76 @@ pub struct BoundedToolResult {
     pub is_error: bool,
 }
 
+/// Default MCP tool-result cap used when a caller does not supply one (256 KiB).
+pub const DEFAULT_MCP_RESULT_BYTES: usize = 256 * 1024;
+
+/// Parses untrusted MCP `tools/call` JSON and applies the response size cap.
+///
+/// Accepts a JSON-RPC result object, a `CallToolResult`-shaped object, or a raw
+/// content payload. Never panics: malformed JSON is a typed error.
+pub fn parse_tool_result_json(bytes: &[u8], max_bytes: usize) -> Result<BoundedToolResult> {
+    if max_bytes == 0 {
+        bail!("mcp max_response_bytes must be greater than 0");
+    }
+    if bytes.len() > max_bytes {
+        bail!(
+            "mcp response exceeded max_response_bytes ({} > {max_bytes})",
+            bytes.len()
+        );
+    }
+    let value: Value =
+        serde_json::from_slice(bytes).wrap_err("mcp tool result is not valid JSON")?;
+    let result_value = value.get("result").cloned().unwrap_or(value);
+    match serde_json::from_value::<CallToolResult>(result_value.clone()) {
+        Ok(result) => bound_result(result, max_bytes),
+        Err(_) => bound_untyped_result(&result_value, max_bytes),
+    }
+}
+
+fn bound_untyped_result(value: &Value, max_bytes: usize) -> Result<BoundedToolResult> {
+    let text = match value.get("content") {
+        Some(Value::String(text)) => text.clone(),
+        Some(Value::Array(items)) => items
+            .iter()
+            .filter_map(|item| {
+                item.get("text")
+                    .and_then(Value::as_str)
+                    .map(ToOwned::to_owned)
+                    .or_else(|| item.as_str().map(ToOwned::to_owned))
+            })
+            .collect::<Vec<_>>()
+            .join("\n"),
+        _ => String::new(),
+    };
+    let structured = value
+        .get("structuredContent")
+        .cloned()
+        .or_else(|| value.get("structured_content").cloned());
+    let is_error = value
+        .get("isError")
+        .or_else(|| value.get("is_error"))
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let payload = serde_json::json!({
+        "content": text,
+        "structured_content": structured,
+        "is_error": is_error,
+    });
+    let raw_json = serde_json::to_string(&payload).wrap_err("could not serialize mcp result")?;
+    if raw_json.len() > max_bytes {
+        bail!(
+            "mcp response exceeded max_response_bytes ({} > {max_bytes})",
+            raw_json.len()
+        );
+    }
+    Ok(BoundedToolResult {
+        raw_json,
+        text,
+        structured,
+        is_error,
+    })
+}
+
 fn bound_result(result: CallToolResult, max_bytes: usize) -> Result<BoundedToolResult> {
     let text = result
         .content
