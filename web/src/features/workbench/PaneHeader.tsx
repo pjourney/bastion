@@ -69,6 +69,7 @@ export function PaneHeader({
             style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
             onClick={onSwap}
             title="Swap panes"
+            aria-label="Swap panes"
             data-testid={`pane-swap-${pane}`}
           >
             <ArrowLeftRight size={12} />
@@ -80,6 +81,7 @@ export function PaneHeader({
               style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
               onClick={onClose}
               title="Close split"
+              aria-label="Close split"
               data-testid="pane-close-secondary"
             >
               <X size={12} />

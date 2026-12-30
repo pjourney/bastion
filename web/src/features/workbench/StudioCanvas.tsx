@@ -187,7 +187,7 @@ export function StudioCanvas(props: StudioCanvasProps) {
           <button
             type="button"
             className="rounded-[3px] border px-3 py-1.5"
-            style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+            style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
             onClick={props.onNewCase}
             data-testid="empty-new-case"
           >

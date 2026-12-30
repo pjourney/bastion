@@ -199,7 +199,7 @@ export function IntelWorkbench({
                 className="rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
                 style={{ borderColor: "var(--border)" }}
                 data-testid="pivot-ceiling"
-              >
+               aria-label="Pivot ceiling">
                 {MARKING_OPTIONS.map((marking) => (
                   <option key={marking} value={marking}>
                     {marking.toUpperCase()}
@@ -216,7 +216,7 @@ export function IntelWorkbench({
                 className="rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
                 style={{ borderColor: "var(--border)", width: 140 }}
                 data-testid="pivot-kind"
-              />
+               aria-label="Pivot kind" />
               <button
                 type="button"
                 className="rounded-[3px] border px-2 py-1 text-[11px]"
@@ -274,7 +274,7 @@ export function IntelWorkbench({
                             <button
                               type="button"
                               className="hover:underline"
-                              style={{ color: "var(--accent)" }}
+                              style={{ color: "var(--accent-text)" }}
                               onClick={() => onSelectEntity(occurrence.entity_id)}
                               data-testid={`pivot-local-${occurrence.entity_id}`}
                             >

@@ -96,7 +96,7 @@ export function BridgeMatrixPanel({
           className="rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
           style={{ borderColor: "var(--border)" }}
           data-testid="matrix-ceiling"
-        >
+         aria-label="Matrix ceiling">
           {CEILING_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -112,7 +112,7 @@ export function BridgeMatrixPanel({
           className="rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
           style={{ borderColor: "var(--border)", minWidth: 140 }}
           data-testid="matrix-kind"
-        >
+         aria-label="Matrix kind">
           {ENTITY_KIND_OPTIONS.map((kind) => (
             <option key={kind || "all"} value={kind}>
               {kind ? kind : "All kinds"}
@@ -132,7 +132,7 @@ export function BridgeMatrixPanel({
           className="rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
           style={{ borderColor: "var(--border)" }}
           data-testid="matrix-min-cases"
-        >
+         aria-label="Matrix min cases">
           {MIN_CASES_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -173,7 +173,7 @@ export function BridgeMatrixPanel({
             <button
               type="button"
               className="hover:underline"
-              style={{ color: "var(--accent)" }}
+              style={{ color: "var(--accent-text)" }}
               onClick={() => setUi((state) => clearMatrixPair(state))}
               data-testid="matrix-clear-pair"
             >

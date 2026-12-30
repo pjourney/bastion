@@ -336,7 +336,7 @@ function TriageQueue({
               })
             }
             data-testid="proposal-kind-filter"
-          >
+           aria-label="Proposal kind filter">
             {PROPOSAL_KIND_FILTERS.map((kind) => (
               <option key={kind} value={kind}>
                 {kind}
@@ -367,7 +367,7 @@ function TriageQueue({
           value={ui.searchQuery}
           onChange={(event) => onPatch({ searchQuery: event.target.value })}
           data-testid="proposal-search"
-        />
+         aria-label="Proposal search" />
         <div className="mb-2 text-[11px]" style={{ color: "var(--text-faint)" }} data-testid="proposal-pending-count">
           {pendingIds.length} pending in view · j/k to move
         </div>
@@ -401,6 +401,7 @@ function TriageQueue({
                         })
                       }
                       data-testid={`proposal-check-${card.id}`}
+                      aria-label={`Select proposal ${card.short_ref}`}
                     />
                     <button
                       type="button"
@@ -473,7 +474,7 @@ function TriageQueue({
             value={ui.rationale}
             onChange={(event) => onPatch({ rationale: event.target.value })}
             data-testid="proposal-rationale"
-          />
+           aria-label="Proposal rationale" />
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"

@@ -46,7 +46,7 @@ describe("pcapState", () => {
 
   it("encodes bytes, colors protocols, and finds packets", () => {
     expect(bytesToBase64(new Uint8Array([0x0a, 0x0b]))).toBe(btoa("\n\u000b"));
-    expect(protocolTone("DNS")).toBe("#4e80bd");
+    expect(protocolTone("DNS")).toBe("#74a2d8");
     expect(beaconingLabel(0.9)).toBe("regular");
     const packets = [
       {

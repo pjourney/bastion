@@ -197,13 +197,14 @@ export function EntityInspector({
 
   return (
     <aside
-      className="flex h-full flex-col border-l animate-drawer-in"
+      className="flex h-full flex-col border-l animate-drawer-slide"
       style={{
         width: "var(--inspector-width)",
         background: "var(--bg-1)",
         borderColor: "var(--border)",
       }}
       data-testid="entity-inspector"
+      aria-label="Entity inspector"
     >
       <div className="flex items-start gap-2 border-b px-3 py-3" style={{ borderColor: "var(--border)" }}>
         <div className="min-w-0 flex-1">

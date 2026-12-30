@@ -158,7 +158,7 @@ export function CompareStudio({
           value={pendingId}
           onChange={(event) => setPendingId(event.target.value)}
           data-testid="compare-entity-selector"
-        >
+         aria-label="Compare entity selector">
           <option value="">Add entity…</option>
           {selectorOptions
             .filter((option) => !ui.entityIds.includes(option.id))

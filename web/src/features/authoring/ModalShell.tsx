@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useDialogFocus } from "../../lib/dialogFocus";
 
 type Props = {
   open: boolean;
@@ -9,19 +10,14 @@ type Props = {
 };
 
 export function ModalShell({ open, title, onClose, children, testId }: Props) {
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, open]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useDialogFocus({
+    open,
+    containerRef: dialogRef,
+    onClose,
+    initialFocusRef: closeRef,
+  });
 
   if (!open) {
     return null;
@@ -29,16 +25,18 @@ export function ModalShell({ open, title, onClose, children, testId }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-4 pt-[12vh]"
+      className="overlay-backdrop fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]"
       onClick={onClose}
       data-testid={testId}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-lg rounded-[4px] border shadow-lg animate-fade-rise"
+        className="overlay-panel w-full max-w-lg rounded-[4px] border shadow-lg animate-rise"
         style={{ borderColor: "var(--border-strong)", background: "var(--bg-1)" }}
+        data-testid={`${testId}-panel`}
         onClick={(event) => event.stopPropagation()}
       >
         <div
@@ -47,6 +45,7 @@ export function ModalShell({ open, title, onClose, children, testId }: Props) {
         >
           <h2 className="text-[13px] font-semibold">{title}</h2>
           <button
+            ref={closeRef}
             type="button"
             className="rounded-[3px] border px-2 py-0.5 text-[11px]"
             style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}

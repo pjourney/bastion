@@ -265,7 +265,7 @@ export function ReleaseTab({
             <button
               type="button"
               className="rounded-[3px] px-3 py-1.5 text-[12px] font-medium"
-              style={{ background: "var(--accent)", color: "#f4f7fb" }}
+              style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
               onClick={() => void onExport()}
               disabled={busy}
               data-testid="export-download"

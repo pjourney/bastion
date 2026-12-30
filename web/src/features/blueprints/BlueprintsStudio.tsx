@@ -138,7 +138,7 @@ export function BlueprintsStudio({
         </div>
         <span
           className="rounded-[2px] px-1.5 py-0.5 text-[10px] uppercase tracking-wider"
-          style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
+          style={{ background: "var(--accent-soft)", color: "var(--accent-text)" }}
           data-testid="blueprints-passive-badge"
         >
           Passive only
@@ -325,7 +325,7 @@ export function BlueprintsStudio({
                 <button
                   type="button"
                   className="rounded-[3px] border px-3 py-1.5 text-[12px]"
-                  style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                  style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                   onClick={() => void runApply(true)}
                   disabled={busy || !caseId}
                   data-testid="blueprints-dry-run"

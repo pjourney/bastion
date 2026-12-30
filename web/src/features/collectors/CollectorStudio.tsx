@@ -185,8 +185,8 @@ export function CollectorStudio({
             type="button"
             className="rounded-[3px] px-2.5 py-1 text-[11px]"
             style={{
-              background: ui.tab === tab.id ? "var(--accent)" : "transparent",
-              color: ui.tab === tab.id ? "#f4f7fb" : "var(--text-muted)",
+              background: ui.tab === tab.id ? "var(--accent-fill)" : "transparent",
+              color: ui.tab === tab.id ? "var(--on-accent)" : "var(--text-muted)",
             }}
             onClick={() => patch({ tab: tab.id })}
             data-testid={`collector-tab-${tab.id}`}
@@ -197,7 +197,7 @@ export function CollectorStudio({
       </div>
 
       {error ? (
-        <div className="px-4 py-2 text-[12px]" style={{ color: "var(--danger, #c95454)" }}>
+        <div className="px-4 py-2 text-[12px]" style={{ color: "var(--danger)" }}>
           {error}
         </div>
       ) : null}
@@ -282,14 +282,14 @@ function CatalogTab({
           value={ui.search}
           onChange={(event) => onPatch({ search: event.target.value })}
           data-testid="collector-search"
-        />
+         aria-label="Collector search" />
         <select
           className="rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
           style={{ borderColor: "var(--border)", color: "var(--text)" }}
           value={ui.kindFilter}
           onChange={(event) => onPatch({ kindFilter: event.target.value })}
           data-testid="collector-kind-filter"
-        >
+         aria-label="Collector kind filter">
           <option value="">All kinds</option>
           {(kinds.length > 0 ? kinds : [...COLLECTOR_KIND_OPTIONS]).map((kind) => (
             <option key={kind} value={kind}>
@@ -332,7 +332,7 @@ function CatalogTab({
           <button
             type="button"
             className="rounded-[3px] border px-2 py-1 text-[11px]"
-            style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+            style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
             onClick={onOpenPlaybooks}
             data-testid="collector-open-playbooks"
           >
@@ -370,7 +370,7 @@ function CatalogTab({
                       className="rounded-[2px] px-1.5 py-[1px] text-[10px] font-semibold"
                       style={{
                         background: row.admitted ? "rgba(61,153,112,0.12)" : "rgba(180,60,60,0.16)",
-                        color: row.admitted ? "#3d9970" : "#c95454",
+                        color: row.admitted ? "#56b88a" : "var(--danger)",
                       }}
                     >
                       {row.admitted ? "PASSIVE" : "REFUSED"}
@@ -380,7 +380,7 @@ function CatalogTab({
                     {row.id} · {row.description}
                   </div>
                   {row.refusal_reason ? (
-                    <div className="text-[11px]" style={{ color: "#c95454" }}>
+                    <div className="text-[11px]" style={{ color: "var(--danger)" }}>
                       {row.refusal_reason}
                     </div>
                   ) : null}
@@ -462,7 +462,7 @@ function PolicyTab({ view }: { view: CollectorStudioView | null }) {
             className="rounded-[2px] px-1.5 py-[1px] text-[10px] font-semibold"
             style={{
               background: row.ok ? "rgba(61,153,112,0.12)" : "rgba(180,60,60,0.16)",
-              color: row.ok ? "#3d9970" : "#c95454",
+              color: row.ok ? "#56b88a" : "var(--danger)",
             }}
           >
             {row.ok ? "LOCKED" : "OPEN"}
@@ -499,7 +499,7 @@ function ValidatorTab({
               onPatch({ manifestFormat: event.target.value as "toml" | "json" })
             }
             data-testid="collector-manifest-format"
-          >
+           aria-label="Collector manifest format">
             <option value="toml">TOML</option>
             <option value="json">JSON</option>
           </select>
@@ -526,7 +526,7 @@ function ValidatorTab({
           <button
             type="button"
             className="rounded-[3px] px-2.5 py-1 text-[11px] font-semibold"
-            style={{ background: "var(--accent)", color: "#f4f7fb" }}
+            style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
             onClick={onValidate}
             disabled={busy}
             data-testid="collector-validate"
@@ -540,7 +540,7 @@ function ValidatorTab({
           value={ui.manifestText}
           onChange={(event) => onPatch({ manifestText: event.target.value })}
           data-testid="collector-manifest-editor"
-        />
+         aria-label="Collector manifest editor" />
       </div>
       <div
         className="rounded-[3px] border px-3 py-2"
@@ -565,7 +565,7 @@ function ValidatorTab({
               </div>
             ) : null}
             {report.refusal_reasons.map((reason) => (
-              <div key={reason} style={{ color: "#c95454" }}>
+              <div key={reason} style={{ color: "var(--danger)" }}>
                 {reason}
               </div>
             ))}

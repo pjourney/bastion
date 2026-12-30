@@ -256,7 +256,7 @@ export function TemporalReplayStudio({
       <button
         type="button"
         className="w-fit rounded-[3px] px-3 py-1 text-[12px] font-semibold"
-        style={{ background: "var(--accent)", color: "#f4f7fb" }}
+        style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
         onClick={() => {
           void load();
         }}
@@ -348,7 +348,7 @@ export function TemporalReplayStudio({
           onChange={(event) => patch({ playing: false, frameIndex: Number(event.target.value) })}
           className="min-w-[140px] flex-1"
           data-testid="replay-scrubber"
-        />
+         aria-label="Replay scrubber" />
         <button
           type="button"
           className={CONTROL_BUTTON}
@@ -423,7 +423,7 @@ export function TemporalReplayStudio({
             }
             const ring =
               node.status === "added"
-                ? "#3d9970"
+                ? "#56b88a"
                 : node.status === "changed"
                   ? "#c48b3b"
                   : "var(--border-strong)";
@@ -442,7 +442,7 @@ export function TemporalReplayStudio({
                   strokeWidth={node.status === "added" ? 3 : 2}
                 />
                 {node.status === "added" && (
-                  <circle r="20" fill="none" stroke="#3d9970" strokeOpacity="0.45" strokeWidth="2">
+                  <circle r="20" fill="none" stroke="#56b88a" strokeOpacity="0.45" strokeWidth="2">
                     <animate attributeName="r" values="16;22;16" dur="1.4s" repeatCount="indefinite" />
                     <animate
                       attributeName="stroke-opacity"

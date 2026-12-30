@@ -1,6 +1,7 @@
 /** Pinned analytical lenses popover backed by SavedView envelopes. */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "../../lib/dialogFocus";
 import { Pin } from "lucide-react";
 import type { ApiClient } from "../../api/client";
 import type { Marking } from "../../api/types";
@@ -34,6 +35,12 @@ export function PinnedLensesPopover({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus({
+    open,
+    containerRef: dialogRef,
+    onClose: () => onOpenChange(false),
+  });
 
   const refresh = useCallback(async () => {
     setError(null);
@@ -113,6 +120,7 @@ export function PinnedLensesPopover({
       </button>
       {open && (
         <div
+          ref={dialogRef}
           className="absolute right-0 z-30 mt-1 w-[340px] rounded-[3px] border p-3 shadow-lg"
           style={{
             borderColor: "var(--border-strong)",
@@ -138,11 +146,11 @@ export function PinnedLensesPopover({
               className="min-w-0 flex-1 rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
               style={{ borderColor: "var(--border)" }}
               data-testid="pinned-lenses-name"
-            />
+             aria-label="Pinned lenses name" />
             <button
               type="button"
               className="rounded-[3px] border px-2 py-1 text-[11px]"
-              style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+              style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
               disabled={busy}
               onClick={() => void pinLens()}
               data-testid="pinned-lenses-pin"
@@ -173,7 +181,7 @@ export function PinnedLensesPopover({
                   <button
                     type="button"
                     className="rounded-[2px] border px-1.5 py-0.5 text-[10px]"
-                    style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                    style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                     disabled={busy}
                     onClick={() => {
                       onApply(lens.snapshot, lens.name);

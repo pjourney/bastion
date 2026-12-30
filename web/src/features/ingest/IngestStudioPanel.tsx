@@ -253,7 +253,7 @@ export function IngestStudioPanel({
               void onPickFile(file);
               event.target.value = "";
             }}
-          />
+           aria-label="Ingest file input" />
         </div>
 
         <label
@@ -282,7 +282,7 @@ export function IngestStudioPanel({
             type="button"
             className="rounded-[3px] px-3 py-1.5 text-[12px] font-semibold"
             style={{
-              background: "var(--accent)",
+              background: "var(--accent-fill)",
               color: "var(--on-accent)",
               opacity: state.busy ? 0.6 : 1,
             }}
@@ -297,7 +297,7 @@ export function IngestStudioPanel({
             className="rounded-[3px] border px-3 py-1.5 text-[12px] font-semibold"
             style={{
               borderColor: commitEnabled ? "var(--accent)" : "var(--border)",
-              color: commitEnabled ? "var(--accent)" : "var(--text-faint)",
+              color: commitEnabled ? "var(--accent-text)" : "var(--text-faint)",
               opacity: commitEnabled ? 1 : 0.55,
             }}
             disabled={!commitEnabled}
@@ -314,7 +314,7 @@ export function IngestStudioPanel({
             style={{
               borderColor: "rgba(201, 84, 84, 0.28)",
               background: "rgba(201, 84, 84, 0.12)",
-              color: "#c95454",
+              color: "var(--danger)",
             }}
             data-testid="ingest-error"
           >
@@ -346,7 +346,7 @@ export function IngestStudioPanel({
                   className="mono rounded-[2px] border px-1.5 py-0.5 text-[11px]"
                   style={{
                     borderColor: "var(--border)",
-                    color: "var(--accent)",
+                    color: "var(--accent-text)",
                     background: "var(--bg-0)",
                   }}
                   onClick={() => onSelectEntity(ref.id)}
@@ -394,7 +394,7 @@ export function IngestStudioPanel({
                 style={{
                   borderColor: "rgba(201, 84, 84, 0.28)",
                   background: "rgba(201, 84, 84, 0.10)",
-                  color: "#c95454",
+                  color: "var(--danger)",
                 }}
                 data-testid="ingest-row-errors"
               >

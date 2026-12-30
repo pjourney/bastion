@@ -56,6 +56,7 @@ import type { MissionControlDeepLink } from "./features/operations/MissionContro
 import {
   FALLBACK_LAYOUT_PRESETS,
   StudioCanvas,
+  VIEW_LABELS,
   WorkbenchSplitLayout,
   WorkbenchToolbar,
   activeSelectedEntityId,
@@ -589,6 +590,11 @@ export default function App() {
   );
 
   const pendingProposals = pendingCount(bundle.proposals);
+  const focusedView = split.activePane === "secondary" ? split.secondaryView : split.primaryView;
+  const liveStatus =
+    pendingProposals > 0
+      ? `${pendingProposals} proposals queued. ${VIEW_LABELS[focusedView]} studio.`
+      : `${VIEW_LABELS[focusedView]} studio.`;
 
   const inspectorOpen =
     !split.splitEnabled &&
@@ -913,7 +919,12 @@ export default function App() {
 
   if (!client) {
     return (
-      <div className="flex h-full items-center justify-center text-[12px]" style={{ color: "var(--text-muted)" }}>
+      <div
+        className="flex h-full items-center justify-center text-[12px]"
+        style={{ color: "var(--text-muted)" }}
+        role="status"
+        aria-live="polite"
+      >
         Loading workbench…
       </div>
     );
@@ -921,6 +932,12 @@ export default function App() {
 
   return (
     <div className="flex h-full min-h-0">
+      <a className="skip-link" href="#workbench-main">
+        Skip to content
+      </a>
+      <div className="sr-only" role="status" aria-live="polite" data-testid="workbench-live-status">
+        {liveStatus}
+      </div>
       <LeftRail
         active={split.activePane === "secondary" ? split.secondaryView : split.primaryView}
         secondaryActive={split.splitEnabled ? split.secondaryView : null}
@@ -1007,7 +1024,13 @@ export default function App() {
           />
         ) : null}
         <div className="flex min-h-0 flex-1">
-          <main className="flex min-w-0 flex-1 flex-col" style={{ background: "transparent" }}>
+          <main
+            id="workbench-main"
+            tabIndex={-1}
+            className="flex min-w-0 flex-1 flex-col"
+            style={{ background: "transparent" }}
+            aria-label="Studio canvas"
+          >
             <WorkbenchSplitLayout
               state={split}
               onStateChange={setSplit}

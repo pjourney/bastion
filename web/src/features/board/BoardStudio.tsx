@@ -333,7 +333,7 @@ export function BoardStudio({
               void loadBoard(next);
             }
           }}
-        >
+         aria-label="Board selector">
           <option value="">Select board</option>
           {boards.map((board) => (
             <option key={board.id} value={board.id}>
@@ -403,7 +403,7 @@ export function BoardStudio({
         <button
           type="button"
           className={CONTROL}
-          style={{ background: "var(--accent)", borderColor: "var(--accent)", color: "var(--on-accent)" }}
+          style={{ background: "var(--accent-fill)", borderColor: "var(--accent-fill)", color: "var(--on-accent)" }}
           data-testid="board-save"
           onClick={() => void saveBoard()}
           disabled={busy || !draft}
@@ -606,13 +606,13 @@ export function BoardStudio({
             value={noteTitle}
             onChange={(event) => setNoteTitle(event.target.value)}
             data-testid="board-note-title"
-          />
+           aria-label="Board note title" />
           <textarea
             className="field mb-3 min-h-[72px]"
             value={noteBody}
             onChange={(event) => setNoteBody(event.target.value)}
             data-testid="board-note-body"
-          />
+           aria-label="Board note body" />
           {selectedNode?.node.kind.type === "sticky_note" ? (
             <button
               type="button"
@@ -642,7 +642,7 @@ export function BoardStudio({
             value={connectLabel}
             onChange={(event) => setConnectLabel(event.target.value)}
             data-testid="board-edge-label"
-          />
+           aria-label="Board edge label" />
           <div className="mt-2 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
             Frame label
           </div>
@@ -651,7 +651,7 @@ export function BoardStudio({
             value={frameLabel}
             onChange={(event) => setFrameLabel(event.target.value)}
             data-testid="board-frame-label"
-          />
+           aria-label="Board frame label" />
           {selectedNode?.node.kind.type === "group_frame" ? (
             <button
               type="button"

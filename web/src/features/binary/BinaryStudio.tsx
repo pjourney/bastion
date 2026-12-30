@@ -169,7 +169,7 @@ export function BinaryStudio({ client, caseId, caseMarking = "tlp:clear" }: Prop
               void onFile(file);
             }
           }}
-        />
+         aria-label="Binary file input" />
         <label
           className="rounded-[3px] border border-dashed border-[var(--border-default)] px-2 py-1 text-[11px] text-[var(--text-secondary)]"
           onDragOver={(event) => event.preventDefault()}
@@ -203,7 +203,7 @@ export function BinaryStudio({ client, caseId, caseMarking = "tlp:clear" }: Prop
             data-testid={`binary-tab-${item.id}`}
             className={`rounded-[3px] px-2 py-1 ${
               tab === item.id
-                ? "bg-[var(--accent)] font-semibold text-[var(--text-primary)]"
+                ? "bg-[var(--accent-fill)] font-semibold text-[var(--on-accent)]"
                 : "text-[var(--text-secondary)]"
             }`}
             onClick={() => setTab(item.id)}
@@ -231,7 +231,7 @@ export function BinaryStudio({ client, caseId, caseMarking = "tlp:clear" }: Prop
               value={functionQuery}
               onChange={(event) => setFunctionQuery(event.target.value)}
               data-testid="binary-function-filter"
-            />
+             aria-label="Binary function filter" />
             <ul className="min-h-0 flex-1 overflow-auto">
               {visibleFunctions.map((item) => (
                 <li key={`${item.name}:${item.start_va}`}>
@@ -336,6 +336,15 @@ function DisassemblyPane({
       </div>
       {mode === "linear" ? (
         <table className="w-full border-collapse font-mono text-[11px]">
+          <thead>
+            <tr>
+              <th className="px-1 py-1 text-left">VA</th>
+              <th className="px-1 py-1 text-left">Bytes</th>
+              <th className="px-1 py-1 text-left">Mnemonic</th>
+              <th className="px-1 py-1 text-left">Operands</th>
+              <th className="px-1 py-1 text-left">Target</th>
+            </tr>
+          </thead>
           <tbody>
             {functionItem.instructions.map((insn) => (
               <tr key={insn.va} className="border-b border-[var(--border-default)]">
@@ -347,7 +356,7 @@ function DisassemblyPane({
                   {insn.branch_target_va !== null ? (
                     <button
                       type="button"
-                      className="text-[var(--accent)]"
+                      className="text-[var(--accent-text)]"
                       onClick={() => onJump(insn.branch_target_va)}
                     >
                       {formatVa(insn.branch_target_va)}
@@ -540,7 +549,7 @@ function StringsPane({
           value={query}
           placeholder="Filter strings and IOCs"
           onChange={(event) => onQuery(event.target.value)}
-        />
+         aria-label="Filter strings and IOCs" />
         <button
           type="button"
           className={CONTROL}
@@ -552,6 +561,14 @@ function StringsPane({
         </button>
       </div>
       <table className="w-full border-collapse text-[11px]">
+        <thead>
+          <tr>
+            <th className="px-1 py-1 text-left">Select</th>
+            <th className="px-1 py-1 text-left">Encoding</th>
+            <th className="px-1 py-1 text-left">Kind</th>
+            <th className="px-1 py-1 text-left">Value</th>
+          </tr>
+        </thead>
         <tbody>
           {strings.map((item) => {
             const key = stringSelectionKey(item);
@@ -564,6 +581,7 @@ function StringsPane({
                       type="checkbox"
                       checked={selectedKeys.includes(key)}
                       onChange={() => onToggle(key)}
+                      aria-label={`Select string ${item.value}`}
                     />
                   ) : null}
                 </td>

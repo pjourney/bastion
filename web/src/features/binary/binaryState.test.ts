@@ -78,7 +78,7 @@ describe("binaryState", () => {
 
   it("formats addresses and colors branch mnemonics", () => {
     expect(formatVa(0x400100)).toBe("0x00400100");
-    expect(mnemonicTone("call")).toContain("var(--accent)");
+    expect(mnemonicTone("call")).toContain("var(--accent-text)");
     expect(mnemonicTone("je")).toContain("var(--warn)");
     expect(edgeStroke("conditional_true")).toBe("var(--ok)");
     expect(edgeStroke("conditional_false")).toBe("var(--danger)");

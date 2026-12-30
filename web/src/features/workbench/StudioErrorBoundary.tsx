@@ -48,7 +48,7 @@ export class StudioErrorBoundary extends Component<Props, State> {
         <button
           type="button"
           className="rounded-[3px] border px-3 py-1.5 text-[12px]"
-          style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+          style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
           data-testid="studio-load-retry"
           onClick={() => {
             this.setState({ error: null });

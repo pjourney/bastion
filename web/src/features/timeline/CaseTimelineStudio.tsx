@@ -288,7 +288,7 @@ export function CaseTimelineStudio({
             <button
               type="button"
               className="rounded-[3px] border px-2 py-1 text-[11px]"
-              style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+              style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
               onClick={() => setUi((current) => clearTimeWindow(current))}
               data-testid="timeline-reset-window"
             >
@@ -547,7 +547,7 @@ export function CaseTimelineStudio({
               <button
                 type="button"
                 className="rounded-[3px] border px-2 py-1 text-[11px]"
-                style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                 disabled={selectedEvent.entity_ids.length === 0}
                 onClick={() => openGraphForEvent(selectedEvent)}
                 data-testid="timeline-open-graph"
@@ -689,7 +689,13 @@ function StackedTimelineHistogram({
   }
 
   return (
-    <div className="w-full overflow-x-auto" data-testid="timeline-histogram">
+    <div
+      className="w-full overflow-x-auto"
+      data-testid="timeline-histogram"
+      tabIndex={0}
+      role="region"
+      aria-label="Stacked timeline activity histogram"
+    >
       <svg
         role="img"
         aria-label="Stacked timeline activity histogram"

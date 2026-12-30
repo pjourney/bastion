@@ -483,7 +483,7 @@ export function CustodyReleasePanel({
               <button
                 type="button"
                 className="rounded-[3px] px-3 py-1.5 text-[12px] font-medium"
-                style={{ background: "var(--accent)", color: "#f4f7fb" }}
+                style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
                 onClick={() => void onExport()}
                 disabled={!exportEnabled}
                 data-testid="custody-export-btn"
@@ -575,7 +575,7 @@ export function CustodyReleasePanel({
                 className="hidden"
                 onChange={(event) => void onVerifyFile(event.target.files?.[0])}
                 data-testid="custody-verify-file-input"
-              />
+               aria-label="Custody verify file input" />
               <button
                 type="button"
                 className="rounded-[3px] px-2 py-1 text-[11px]"
@@ -602,7 +602,7 @@ export function CustodyReleasePanel({
             <button
               type="button"
               className="mt-3 rounded-[3px] px-3 py-1.5 text-[12px] font-medium"
-              style={{ background: "var(--accent)", color: "#f4f7fb" }}
+              style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
               onClick={() => void onVerify()}
               disabled={busy}
               data-testid="custody-verify-btn"

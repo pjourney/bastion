@@ -183,7 +183,7 @@ export function TemporalAnomaliesStudio({
             patch({ kindFilter: event.target.value as TemporalAnomalyKind | "all" })
           }
           data-testid="temporal-anomalies-kind-filter"
-        >
+         aria-label="Temporal anomalies kind filter">
           <option value="all">All kinds</option>
           {ANOMALY_KINDS.map((kind) => (
             <option key={kind} value={kind}>
@@ -200,7 +200,7 @@ export function TemporalAnomaliesStudio({
             })
           }
           data-testid="temporal-anomalies-severity-filter"
-        >
+         aria-label="Temporal anomalies severity filter">
           <option value="all">All severities</option>
           {ANOMALY_SEVERITIES.map((severity) => (
             <option key={severity} value={severity}>
@@ -217,7 +217,7 @@ export function TemporalAnomaliesStudio({
             })
           }
           data-testid="temporal-anomalies-provenance-filter"
-        >
+         aria-label="Temporal anomalies provenance filter">
           <option value="all">All provenance</option>
           <option value="COL">COL</option>
           <option value="EXT">EXT</option>
@@ -229,7 +229,7 @@ export function TemporalAnomaliesStudio({
           value={ui.entityKindFilter}
           onChange={(event) => patch({ entityKindFilter: event.target.value })}
           data-testid="temporal-anomalies-entity-kind-filter"
-        >
+         aria-label="Temporal anomalies entity kind filter">
           <option value="">All entity kinds</option>
           {(view?.available_entity_kinds ?? []).map((kind) => (
             <option key={kind} value={kind}>
@@ -242,7 +242,7 @@ export function TemporalAnomaliesStudio({
           value={ui.markingCeiling || caseMarking}
           onChange={(event) => patch({ markingCeiling: event.target.value as Marking })}
           data-testid="temporal-anomalies-marking"
-        >
+         aria-label="Temporal anomalies marking">
           {MARKING_CHOICES.map((marking) => (
             <option key={marking} value={marking}>
               {marking}

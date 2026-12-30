@@ -245,13 +245,13 @@ export function YaraStudio({ client, caseId, caseMarking = "tlp:clear" }: Props)
                 void onUpload(file);
               }
             }}
-          />
+           aria-label="Yara upload" />
         </label>
         <span className="text-[11px]" style={{ color: "var(--text-muted)" }} data-testid="yara-filename">
           {filename}
         </span>
         {busy ? (
-          <span className="text-[11px]" style={{ color: "var(--accent)" }}>
+          <span className="text-[11px]" style={{ color: "var(--accent-text)" }}>
             Scanning…
           </span>
         ) : null}
@@ -305,7 +305,7 @@ export function YaraStudio({ client, caseId, caseMarking = "tlp:clear" }: Props)
             value={customRules}
             onChange={(event) => setCustomRules(event.target.value)}
             placeholder={'rule custom_marker {\n  strings:\n    $a = "marker"\n  condition:\n    $a\n}'}
-          />
+           aria-label="Yara rule editor" />
         </aside>
         <div className="flex min-h-0 flex-col">
           <div
@@ -350,6 +350,7 @@ export function YaraStudio({ client, caseId, caseMarking = "tlp:clear" }: Props)
                             setSelectedSignatures((current) => toggleName(current, matched.name));
                           }}
                           onClick={(event) => event.stopPropagation()}
+                          aria-label={`Select signature ${matched.name}`}
                         />
                       </td>
                       <td className="px-2 py-1 font-medium">{matched.name}</td>

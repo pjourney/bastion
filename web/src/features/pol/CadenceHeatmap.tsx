@@ -25,7 +25,7 @@ export function CadenceHeatmap({ matrix, selected, onSelect }: Props) {
       <svg
         width="100%"
         viewBox={`0 0 ${width} ${height}`}
-        role="img"
+        role="group"
         aria-label="7 by 24 day-of-week by hour-of-day cadence heatmap"
         data-testid="pol-heatmap"
       >

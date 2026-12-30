@@ -125,7 +125,7 @@ export function IdentifierCorrelationStudio({
           placeholder="Search identifiers or entities"
           onChange={(event) => patch({ query: event.target.value })}
           data-testid="identifier-correlation-search"
-        />
+         aria-label="Identifier correlation search" />
         <label className="flex items-center gap-1 text-[11px]">
           <input
             type="checkbox"
@@ -142,7 +142,7 @@ export function IdentifierCorrelationStudio({
             patch({ kindFilter: event.target.value as IdentifierKind | "all" })
           }
           data-testid="identifier-correlation-kind-filter"
-        >
+         aria-label="Identifier correlation kind filter">
           <option value="all">All kinds</option>
           {IDENTIFIER_KINDS.map((kind) => (
             <option key={kind} value={kind}>
@@ -157,7 +157,7 @@ export function IdentifierCorrelationStudio({
             patch({ riskFilter: event.target.value as IdentifierCollisionRisk | "all" })
           }
           data-testid="identifier-correlation-risk-filter"
-        >
+         aria-label="Identifier correlation risk filter">
           <option value="all">All risks</option>
           {IDENTIFIER_RISKS.map((risk) => (
             <option key={risk} value={risk}>
@@ -174,7 +174,7 @@ export function IdentifierCorrelationStudio({
             })
           }
           data-testid="identifier-correlation-provenance-filter"
-        >
+         aria-label="Identifier correlation provenance filter">
           <option value="all">All provenance</option>
           <option value="COL">COL</option>
           <option value="EXT">EXT</option>
@@ -186,7 +186,7 @@ export function IdentifierCorrelationStudio({
           value={ui.markingCeiling || caseMarking}
           onChange={(event) => patch({ markingCeiling: event.target.value as Marking })}
           data-testid="identifier-correlation-marking"
-        >
+         aria-label="Identifier correlation marking">
           {MARKING_CHOICES.map((marking) => (
             <option key={marking} value={marking}>
               {marking}

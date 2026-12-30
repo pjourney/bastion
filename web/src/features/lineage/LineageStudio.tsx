@@ -205,7 +205,7 @@ export function LineageStudio({
             label="AI-Only Risk"
             value={studio?.kpis.ai_only_count ?? 0}
             testId="kpi-ai-only"
-            tone="#c95454"
+            tone="var(--danger)"
           />
           <TelemetryTile
             label="Provenance Mix"
@@ -228,7 +228,7 @@ export function LineageStudio({
             className="rounded-[3px] border px-2 py-1 text-[11px]"
             style={{
               borderColor: "var(--accent)",
-              color: "var(--accent)",
+              color: "var(--accent-text)",
               opacity: selectedEntityId ? 1 : 0.5,
             }}
             disabled={!selectedEntityId}
@@ -268,7 +268,12 @@ export function LineageStudio({
         </div>
       ) : null}
 
-      <div className="min-h-0 flex-1 overflow-auto p-4">
+      <div
+        className="min-h-0 flex-1 overflow-auto p-4"
+        tabIndex={0}
+        role="region"
+        aria-label="Lineage studio content"
+      >
         {ui.tab === "dag" ? (
           <div data-testid="lineage-dag">
             <svg
@@ -371,7 +376,7 @@ export function LineageStudio({
                 className="rounded-[3px] border bg-transparent px-2 py-1 text-[12px]"
                 style={{ borderColor: "var(--border)" }}
                 data-testid="lineage-search"
-              />
+               aria-label="Lineage search" />
             </div>
             <table className="w-full text-left text-[12px]">
               <thead>

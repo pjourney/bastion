@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ComponentProps } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import type { ApiClient } from "../../api/client";
 import type {
   Entity,
@@ -10,7 +10,8 @@ import type {
 } from "../../api/types";
 import { MarkingPill } from "../../components/MarkingPill";
 import { ProvenanceBadge } from "../../components/ProvenanceBadge";
-import { formatTimestamp } from "../../lib/format";
+import { entityDisplay, formatTimestamp } from "../../lib/format";
+import { useDialogFocus } from "../../lib/dialogFocus";
 import {
   PLAYBOOK_CEILING_OPTIONS,
   buildPlaybookPlanExportRows,
@@ -337,7 +338,7 @@ export function PlaybookStudio({
               value={ui.catalogSearch}
               onChange={(event) => patch({ catalogSearch: event.target.value })}
               data-testid="playbook-catalog-search"
-            />
+             aria-label="Playbook catalog search" />
             <div className="mt-2 flex flex-wrap gap-1">
               <KindPill
                 label="all kinds"
@@ -549,8 +550,8 @@ export function PlaybookStudio({
                     type="button"
                     className="rounded-[3px] px-3 py-1 text-[11px] font-medium"
                     style={{
-                      background: "var(--accent)",
-                      color: "#f4f7fb",
+                      background: "var(--accent-fill)",
+                      color: "var(--on-accent)",
                     }}
                     disabled={planBusy}
                     onClick={() => void runDryPlan()}
@@ -592,6 +593,7 @@ export function PlaybookStudio({
                                   });
                                 }}
                                 data-testid={`playbook-target-${entity.id}`}
+                                aria-label={`Select target ${entityDisplay(entity)}`}
                               />
                             </td>
                             <td className="px-2 py-1">
@@ -718,7 +720,7 @@ export function PlaybookStudio({
                         className="rounded-[3px] px-3 py-1 text-[11px] font-medium"
                         style={{
                           background: executeReady ? "var(--col)" : "var(--bg-2)",
-                          color: executeReady ? "#f4f7fb" : "var(--text-faint)",
+                          color: executeReady ? "var(--bg-canvas)" : "var(--text-faint)",
                         }}
                         disabled={!executeReady || runBusy}
                         onClick={() => setConfirmExecute(true)}
@@ -769,14 +771,14 @@ export function PlaybookStudio({
                   value={ui.runHistorySearch}
                   onChange={(event) => patch({ runHistorySearch: event.target.value })}
                   data-testid="playbook-history-search"
-                />
+                 aria-label="Playbook history search" />
                 <select
                   className="rounded-[3px] border bg-transparent px-2 py-1 text-[10px]"
                   style={{ borderColor: "var(--border)", color: "var(--text)" }}
                   value={ui.runHistoryStatus}
                   onChange={(event) => patch({ runHistoryStatus: event.target.value })}
                   data-testid="playbook-history-status"
-                >
+                 aria-label="Playbook history status">
                   <option value="">All statuses</option>
                   {runStatuses.map((status) => (
                     <option key={status} value={status}>
@@ -867,47 +869,81 @@ export function PlaybookStudio({
         </div>
       </div>
 
-      {confirmExecute ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: "rgba(12, 14, 18, 0.72)" }}
-          role="dialog"
-          aria-modal="true"
-          data-testid="playbook-execute-dialog"
-        >
-          <div
-            className="w-full max-w-md rounded-[4px] border px-4 py-4"
-            style={{ borderColor: "var(--border)", background: "var(--bg-1)" }}
+      <PlaybookExecuteDialog
+        open={confirmExecute}
+        busy={runBusy}
+        onCancel={() => setConfirmExecute(false)}
+        onConfirm={() => void executePassiveRun()}
+      />
+    </div>
+  );
+}
+
+function PlaybookExecuteDialog({
+  open,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  open: boolean;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  useDialogFocus({
+    open,
+    containerRef: dialogRef,
+    onClose: onCancel,
+    initialFocusRef: cancelRef,
+  });
+  if (!open) {
+    return null;
+  }
+  return (
+    <div
+      className="overlay-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+      data-testid="playbook-execute-dialog"
+    >
+      <div
+        ref={dialogRef}
+        className="overlay-panel w-full max-w-md rounded-[4px] border px-4 py-4"
+        style={{ borderColor: "var(--border)", background: "var(--bg-1)" }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="playbook-execute-title"
+      >
+        <h4 id="playbook-execute-title" className="text-[13px] font-semibold">
+          Execute passive playbook?
+        </h4>
+        <p className="mt-2 text-[11px]" style={{ color: "var(--text-muted)" }}>
+          This calls the run endpoint with <span className="mono">dry_run: true</span> only.
+          Live HTTP execution is refused. A fresh dry-run plan must have succeeded first.
+        </p>
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            ref={cancelRef}
+            type="button"
+            className="rounded-[3px] border px-3 py-1.5 text-[11px]"
+            style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
+            onClick={onCancel}
+            data-testid="playbook-execute-cancel"
           >
-            <h4 className="text-[13px] font-semibold">Execute passive playbook?</h4>
-            <p className="mt-2 text-[11px]" style={{ color: "var(--text-muted)" }}>
-              This calls the run endpoint with <span className="mono">dry_run: true</span> only.
-              Live HTTP execution is refused. A fresh dry-run plan must have succeeded first.
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                className="rounded-[3px] border px-3 py-1.5 text-[11px]"
-                style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
-                onClick={() => setConfirmExecute(false)}
-                data-testid="playbook-execute-cancel"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="rounded-[3px] px-3 py-1.5 text-[11px] font-medium"
-                style={{ background: "var(--col)", color: "#f4f7fb" }}
-                disabled={runBusy}
-                onClick={() => void executePassiveRun()}
-                data-testid="playbook-execute-confirm"
-              >
-                {runBusy ? "Running…" : "Confirm dry-run gate"}
-              </button>
-            </div>
-          </div>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="rounded-[3px] px-3 py-1.5 text-[11px] font-medium"
+            style={{ background: "var(--col)", color: "var(--bg-canvas)" }}
+            disabled={busy}
+            onClick={onConfirm}
+            data-testid="playbook-execute-confirm"
+          >
+            {busy ? "Running…" : "Confirm dry-run gate"}
+          </button>
         </div>
-      ) : null}
+      </div>
     </div>
   );
 }

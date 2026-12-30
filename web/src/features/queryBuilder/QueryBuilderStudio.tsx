@@ -499,11 +499,11 @@ export function QueryBuilderStudio({
                 className="rounded-[3px] border px-2 py-1 text-[12px]"
                 style={{ borderColor: "var(--border)", background: "var(--bg-0)" }}
                 data-testid="qb-save-name"
-              />
+               aria-label="Qb save name" />
               <button
                 type="button"
                 className="rounded-[3px] border px-2 py-1 text-[11px]"
-                style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                 onClick={() => void saveView()}
                 data-testid="qb-save-confirm-btn"
               >
@@ -657,7 +657,7 @@ export function QueryBuilderStudio({
                           <button
                             type="button"
                             className="text-[11px]"
-                            style={{ color: "var(--accent)" }}
+                            style={{ color: "var(--accent-text)" }}
                             onClick={(event) => {
                               event.stopPropagation();
                               onOpenInGraph(row.id);

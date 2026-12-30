@@ -83,7 +83,7 @@ export function WorkflowStepperBar({ session, onBack, onNext, onExit, onSelectSt
         <button
           type="button"
           className="rounded-[3px] px-2 py-1 text-[11px] font-semibold"
-          style={{ background: "var(--accent)", color: "var(--on-accent)" }}
+          style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
           data-testid="workflow-next"
           onClick={onNext}
         >

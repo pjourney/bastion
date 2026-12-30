@@ -183,7 +183,7 @@ export function Dossier360Studio({
             onSelectEntity(next);
           }}
           data-testid="dossier360-entity-selector"
-        >
+         aria-label="Dossier360 entity selector">
           {selectorOptions.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}
@@ -311,7 +311,7 @@ export function Dossier360Studio({
             className="rounded-[3px] border px-2 py-1 text-[11px]"
             style={{
               borderColor: ui.tab === tab.id ? "var(--accent)" : "var(--border)",
-              color: ui.tab === tab.id ? "var(--accent)" : "var(--text-muted)",
+              color: ui.tab === tab.id ? "var(--accent-text)" : "var(--text-muted)",
             }}
             onClick={() => patch({ tab: tab.id })}
             data-testid={`dossier360-tab-${tab.id}`}
@@ -387,7 +387,7 @@ export function Dossier360Studio({
               onChange={(event) => patch({ relationshipQuery: event.target.value })}
               placeholder="Filter predicate or neighbor"
               data-testid="dossier360-relationship-filter"
-            />
+             aria-label="Dossier360 relationship filter" />
             <select
               className="rounded-[3px] border bg-transparent px-2 py-1 text-[12px]"
               style={{ borderColor: "var(--border)" }}
@@ -399,7 +399,7 @@ export function Dossier360Studio({
                 }
               }}
               data-testid="dossier360-direction-filter"
-            >
+             aria-label="Dossier360 direction filter">
               <option value="all">All directions</option>
               <option value="outgoing">Outgoing</option>
               <option value="incoming">Incoming</option>
@@ -443,14 +443,14 @@ export function Dossier360Studio({
               onChange={(event) => patch({ evidenceQuery: event.target.value })}
               placeholder="Filter evidence"
               data-testid="dossier360-evidence-filter"
-            />
+             aria-label="Dossier360 evidence filter" />
             <select
               className="rounded-[3px] border bg-transparent px-2 py-1 text-[12px]"
               style={{ borderColor: "var(--border)" }}
               value={ui.collectorFilter}
               onChange={(event) => patch({ collectorFilter: event.target.value })}
               data-testid="dossier360-collector-filter"
-            >
+             aria-label="Dossier360 collector filter">
               <option value="">All collectors</option>
               {uniqueCollectors(studio.evidence).map((collector) => (
                 <option key={collector} value={collector}>
@@ -464,7 +464,7 @@ export function Dossier360Studio({
               value={ui.natoFilter}
               onChange={(event) => patch({ natoFilter: event.target.value })}
               data-testid="dossier360-nato-filter"
-            >
+             aria-label="Dossier360 nato filter">
               <option value="">All NATO grades</option>
               {uniqueNatoGrades(studio.evidence).map((grade) => (
                 <option key={grade} value={grade}>

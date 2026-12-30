@@ -72,10 +72,10 @@ import {
 } from "./triadState";
 
 const MARKER_COLORS: Record<ProvenanceBadgeCode, string> = {
-  COL: "#3d9970",
+  COL: "#56b88a",
   EXT: "#4e80bd",
   ANL: "#c48b3b",
-  AI: "#8a72c4",
+  AI: "var(--ai)",
 };
 
 const LAYOUT_LABELS: Record<TriadLayout, string> = {
@@ -284,7 +284,7 @@ export function TriadWorkspace({
                 className="rounded-[2px] border px-2 py-0.5 text-[11px] mono"
                 style={{
                   borderColor: active ? MARKER_COLORS[code] : "var(--border)",
-                  color: active ? MARKER_COLORS[code] : "var(--text-muted)",
+                  color: active ? (code === "EXT" ? "var(--accent-text)" : MARKER_COLORS[code]) : "var(--text-muted)",
                   background: active ? "var(--accent-soft)" : "transparent",
                 }}
                 onClick={() => setState((current) => toggleTriadProvenance(current, code))}
@@ -497,7 +497,7 @@ function StatusBar({
         <button
           type="button"
           className="rounded-[2px] border px-1.5 py-0.5"
-          style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+          style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
           onClick={onClearTime}
           data-testid="triad-clear-time"
         >
@@ -525,7 +525,7 @@ function StatusBar({
             className="rounded-[2px] border px-1.5 py-0.5"
             style={{
               borderColor: active ? "var(--accent)" : "var(--border)",
-              color: active ? "var(--accent)" : "var(--text-muted)",
+              color: active ? "var(--accent-text)" : "var(--text-muted)",
               background: active ? "var(--accent-soft)" : "transparent",
             }}
             onClick={() => onSetLayout(layout)}
@@ -547,7 +547,7 @@ function StatusBar({
           className="rounded-[2px] border bg-transparent px-1.5 py-0.5 text-[11px]"
           style={{ borderColor: "var(--border)", width: 110 }}
           data-testid="triad-lens-name"
-        />
+         aria-label="Triad lens name" />
         <button
           type="button"
           className="rounded-[2px] border px-1.5 py-0.5"
@@ -566,7 +566,7 @@ function StatusBar({
                 className="rounded-[2px] border px-1.5 py-0.5"
                 style={{
                   borderColor: active ? "var(--accent)" : "var(--border)",
-                  color: active ? "var(--accent)" : "var(--text-muted)",
+                  color: active ? "var(--accent-text)" : "var(--text-muted)",
                 }}
                 onClick={() => onSwitchLens(lens.id)}
                 data-testid={`triad-lens-${lens.id}`}
@@ -887,7 +887,13 @@ function CompactTimelinePane({
           onSelectBucket(start, end);
         }}
       />
-      <ul className="scroll-thin mt-2 min-h-0 flex-1 space-y-1 overflow-auto">
+      <div
+        className="scroll-thin mt-2 min-h-0 flex-1 overflow-auto"
+        tabIndex={0}
+        role="region"
+        aria-label="Triad timeline events"
+      >
+      <ul className="space-y-1">
         {items.map((item) => {
           const related = isTimelineItemRelated(item, selectedEntityId);
           return (
@@ -918,6 +924,7 @@ function CompactTimelinePane({
           </li>
         )}
       </ul>
+      </div>
     </div>
   );
 }

@@ -262,7 +262,7 @@ export function DossierComposer({
           <button
             type="button"
             className="rounded-[3px] px-2.5 py-1.5 text-[11px]"
-            style={{ border: "1px solid var(--accent)", color: "var(--accent)" }}
+            style={{ border: "1px solid var(--accent)", color: "var(--accent-text)" }}
             disabled={busy}
             onClick={() => void onCaseExport("html")}
             data-testid="export-case-dossier"
@@ -571,7 +571,7 @@ function PickerRow({
           className="mt-0.5 rounded-[2px] px-1.5 py-0.5 text-[10px] font-semibold"
           style={{
             border: "1px solid var(--border)",
-            color: pinned ? "var(--accent)" : "var(--text-muted)",
+            color: pinned ? "var(--accent-text)" : "var(--text-muted)",
           }}
           onClick={onToggle}
           data-testid={`pin-toggle-${kind}`}

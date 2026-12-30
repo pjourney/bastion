@@ -122,7 +122,7 @@ function renderCitedPreview(
         <span
           key={`${part}-${index}`}
           className="mx-0.5 rounded-[2px] px-1 text-[11px] font-semibold"
-          style={{ color: "#c95454", background: "rgba(201, 84, 84, 0.12)" }}
+          style={{ color: "var(--danger)", background: "rgba(201, 84, 84, 0.12)" }}
           data-testid="notebook-redacted-chip"
         >
           {part}
@@ -491,6 +491,7 @@ export function NotebookStudio({
                 <input
                   className="flex-1 rounded-[3px] border bg-transparent px-2 py-1 text-[12px]"
                   style={{ borderColor: "var(--border)" }}
+                  aria-label={`Section heading ${index + 1}`}
                   value={section.heading}
                   onFocus={() =>
                     setState((current) => ({ ...current, activeSectionId: section.id }))
@@ -539,6 +540,7 @@ export function NotebookStudio({
               <textarea
                 className="min-h-[96px] w-full rounded-[3px] border bg-transparent px-2 py-1 text-[12px]"
                 style={{ borderColor: "var(--border)" }}
+                aria-label={`Section body ${index + 1}`}
                 value={section.body}
                 onFocus={() =>
                   setState((current) => ({ ...current, activeSectionId: section.id }))
@@ -580,10 +582,11 @@ export function NotebookStudio({
                       setState((current) => ({ ...current, citeFilter: event.target.value }))
                     }
                     data-testid="notebook-cite-filter"
-                  />
+                   aria-label="Notebook cite filter" />
                   <select
                     className="rounded-[3px] border bg-transparent px-2 py-1 text-[12px]"
                     style={{ borderColor: "var(--border)" }}
+                    aria-label="Citation kind"
                     value={state.citeKind}
                     onChange={(event) =>
                       setState((current) => ({
@@ -601,7 +604,7 @@ export function NotebookStudio({
                   <button
                     type="button"
                     className="rounded-[3px] border px-2 py-1 text-[11px]"
-                    style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                    style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                     onClick={citeSelected}
                     disabled={!selectedEntityId}
                     data-testid="notebook-cite-selected"

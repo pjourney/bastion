@@ -115,7 +115,7 @@ export function HealthStudio({
           value={ui.search}
           data-testid="health-search"
           onChange={(event) => patch({ search: event.target.value })}
-        />
+         aria-label="Health search" />
         <button
           type="button"
           className={CONTROL}

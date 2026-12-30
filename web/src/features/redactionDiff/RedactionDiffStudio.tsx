@@ -181,7 +181,7 @@ export function RedactionDiffStudio({
         <button
           type="button"
           className={CONTROL}
-          style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+          style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
           data-testid="redaction-diff-export"
           onClick={() => {
             void exportAtTarget();
@@ -236,7 +236,7 @@ export function RedactionDiffStudio({
           placeholder="Search labels, ids, reasons"
           data-testid="redaction-diff-search"
           onChange={(event) => patch({ query: event.target.value })}
-        />
+         aria-label="Redaction diff search" />
       </div>
       {error && (
         <div className="px-4 py-2 text-[12px]" style={{ color: "var(--danger)" }} data-testid="redaction-diff-error">

@@ -150,7 +150,7 @@ export function OntologyView({
             className="min-w-[240px] flex-1 rounded-[3px] border bg-transparent px-3 py-1.5 text-[12px] outline-none"
             style={{ borderColor: "var(--border)", background: "var(--bg-2)" }}
             data-testid="ontology-search"
-          />
+           aria-label="Ontology search" />
           <Facet
             label="Kind"
             value={kindFacet}

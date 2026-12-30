@@ -51,7 +51,7 @@ function ViolationRow({
               violation.severity === "error"
                 ? "rgba(201, 84, 84, 0.12)"
                 : "rgba(196, 139, 59, 0.09)",
-            color: violation.severity === "error" ? "#c95454" : "#c48b3b",
+            color: violation.severity === "error" ? "var(--danger)" : "#c48b3b",
             border: "1px solid var(--border)",
           }}
         >
@@ -70,7 +70,7 @@ function ViolationRow({
       <button
         type="button"
         className="mono mt-1 text-[11px]"
-        style={{ color: "var(--accent)" }}
+        style={{ color: "var(--accent-text)" }}
         onClick={() => onSelectEntity(violation.subject_id)}
         data-testid={`violation-subject-${violation.subject_id}`}
       >
@@ -150,7 +150,7 @@ export function SchemaTab({
             value={ceiling}
             onChange={(event) => setCeiling(event.target.value as Marking)}
             data-testid="schema-ceiling"
-          >
+           aria-label="Schema ceiling">
             {MARKING_OPTIONS.map((marking) => (
               <option key={marking} value={marking}>
                 {marking.toUpperCase()}
@@ -161,7 +161,7 @@ export function SchemaTab({
           <button
             type="button"
             className="rounded-[3px] px-2 py-1 text-[11px] font-medium"
-            style={{ background: "var(--accent)", color: "#f4f7fb" }}
+            style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
             onClick={() => void reload()}
             disabled={busy}
             data-testid="schema-revalidate"

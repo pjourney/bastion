@@ -213,7 +213,7 @@ export function CaseCompareStudio({
           value={ui.query}
           data-testid="case-compare-search"
           onChange={(event) => patch({ query: event.target.value })}
-        />
+         aria-label="Case compare search" />
         <ExportButtons view={view} caseId={caseId} otherCaseId={ui.otherCaseId} />
       </header>
       {error && (
@@ -237,7 +237,7 @@ export function CaseCompareStudio({
                 className={CONTROL}
                 style={{
                   borderColor: ui.tab === tab ? "var(--accent)" : "var(--border)",
-                  color: ui.tab === tab ? "var(--accent)" : "inherit",
+                  color: ui.tab === tab ? "var(--accent-text)" : "inherit",
                 }}
                 data-testid={`case-compare-tab-${tab}`}
                 onClick={() => patch({ tab })}

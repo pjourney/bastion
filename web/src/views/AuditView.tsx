@@ -77,12 +77,13 @@ export function AuditView({ entries, verify, onVerify }: Props) {
           className="min-w-[220px] flex-1 rounded-[3px] border bg-transparent px-3 py-1.5 text-[12px] outline-none"
           style={{ borderColor: "var(--border)", background: "var(--bg-2)" }}
           data-testid="audit-search"
-        />
+         aria-label="Audit search" />
         <select
           value={kind}
           onChange={(event) => setKind(event.target.value)}
           className="rounded-[3px] border bg-transparent px-2 py-1.5 text-[11px] outline-none"
           style={{ borderColor: "var(--border)", background: "var(--bg-2)" }}
+          aria-label="Filter audit events by kind"
         >
           {kinds.map((option) => (
             <option key={option} value={option}>

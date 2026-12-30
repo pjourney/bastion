@@ -29,7 +29,7 @@ export function ShortcutHelpModal({ open, onClose }: Props) {
                   key={`${group.title}:${row.keys}`}
                   className="flex items-baseline justify-between gap-3 text-[12px]"
                 >
-                  <span className="mono rounded-[3px] border px-1.5 py-0.5 text-[11px]" style={{ borderColor: "var(--border)", background: "var(--bg-2)", color: "var(--accent)" }}>
+                  <span className="mono rounded-[3px] border px-1.5 py-0.5 text-[11px]" style={{ borderColor: "var(--border)", background: "var(--bg-2)", color: "var(--accent-text)" }}>
                     {row.keys}
                   </span>
                   <span className="flex-1 text-right" style={{ color: "var(--text-muted)" }}>

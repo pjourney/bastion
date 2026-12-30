@@ -194,7 +194,7 @@ export function PortfolioStudio({
           className="min-w-[12rem] flex-1 rounded-[3px] border px-2 py-1.5 text-[12px]"
           style={{ borderColor: "var(--border)", background: "var(--bg-2)", color: "var(--text)" }}
           data-testid="portfolio-search"
-        />
+         aria-label="Portfolio search" />
         <select
           value={filters.pressure}
           onChange={(event) =>
@@ -206,7 +206,7 @@ export function PortfolioStudio({
           className="rounded-[3px] border px-2 py-1.5 text-[12px]"
           style={{ borderColor: "var(--border)", background: "var(--bg-2)", color: "var(--text)" }}
           data-testid="portfolio-pressure-filter"
-        >
+         aria-label="Portfolio pressure filter">
           <option value="all">All pressure</option>
           <option value="critical">Critical</option>
           <option value="elevated">Elevated</option>
@@ -223,7 +223,7 @@ export function PortfolioStudio({
           className="rounded-[3px] border px-2 py-1.5 text-[12px]"
           style={{ borderColor: "var(--border)", background: "var(--bg-2)", color: "var(--text)" }}
           data-testid="portfolio-audit-filter"
-        >
+         aria-label="Portfolio audit filter">
           <option value="all">All audit</option>
           <option value="broken">Broken chains</option>
         </select>
@@ -233,7 +233,7 @@ export function PortfolioStudio({
           className="rounded-[3px] border px-2 py-1.5 text-[12px]"
           style={{ borderColor: "var(--border)", background: "var(--bg-2)", color: "var(--text)" }}
           data-testid="portfolio-sort"
-        >
+         aria-label="Portfolio sort">
           {PORTFOLIO_SORT_KEYS.map((key) => (
             <option key={key} value={key}>
               Sort: {key}
@@ -388,7 +388,7 @@ function OperationsTable({
                   className="rounded-[2px] px-1.5 py-0.5 text-[10px]"
                   style={{
                     background: row.audit_chain_ok ? "var(--accent-soft)" : "rgba(201,84,84,0.12)",
-                    color: row.audit_chain_ok ? "var(--accent)" : "var(--danger)",
+                    color: row.audit_chain_ok ? "var(--accent-text)" : "var(--danger)",
                   }}
                 >
                   {row.audit_chain_ok ? "SHA-256 OK" : "BROKEN"}
@@ -423,7 +423,7 @@ function ProvenanceBar({ row }: { row: PortfolioCaseRow }) {
     { key: "COL", value: mix.collected, color: "var(--col)" },
     { key: "EXT", value: mix.extracted, color: "var(--ext)" },
     { key: "ANL", value: mix.analyst, color: "#c48b3b" },
-    { key: "AI", value: mix.ai, color: "#8a72c4" },
+    { key: "AI", value: mix.ai, color: "var(--ai)" },
   ];
   return (
     <div>

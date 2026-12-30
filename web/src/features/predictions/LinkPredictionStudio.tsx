@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -14,6 +15,7 @@ import type {
   PredictedLink,
 } from "../../api/types";
 import { MarkingPill } from "../../components/MarkingPill";
+import { useDialogFocus } from "../../lib/dialogFocus";
 import { ProvenanceBadge } from "../../components/ProvenanceBadge";
 import {
   MARKING_CEILING_OPTIONS,
@@ -70,6 +72,8 @@ export function LinkPredictionStudio({
   const [draftBusy, setDraftBusy] = useState(false);
   const [draftError, setDraftError] = useState<string | null>(null);
   const [createdHypothesis, setCreatedHypothesis] = useState<Hypothesis | null>(null);
+  const draftDialogRef = useRef<HTMLDivElement>(null);
+  const draftCloseRef = useRef<HTMLButtonElement>(null);
 
   const reload = useCallback(async () => {
     setBusy(true);
@@ -119,6 +123,12 @@ export function LinkPredictionStudio({
     setCreatedHypothesis(null);
     setDraftBusy(false);
   }, []);
+  useDialogFocus({
+    open: draftLead !== null,
+    containerRef: draftDialogRef,
+    onClose: closeDraft,
+    initialFocusRef: draftCloseRef,
+  });
 
   const submitDraft = useCallback(async () => {
     if (!draftTitle.trim()) {
@@ -219,7 +229,7 @@ export function LinkPredictionStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)", minWidth: 200 }}
             data-testid="predict-entity-filter"
-          >
+           aria-label="Predict entity filter">
             <option value="">All entities</option>
             {entities.map((entity) => (
               <option key={entity.id} value={entity.id}>
@@ -239,7 +249,7 @@ export function LinkPredictionStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)" }}
             data-testid="predict-tier-filter"
-          >
+           aria-label="Predict tier filter">
             {SCORE_TIER_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -256,7 +266,7 @@ export function LinkPredictionStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)", minWidth: 160 }}
             data-testid="predict-kind-pair"
-          >
+           aria-label="Predict kind pair">
             <option value="">All pairs</option>
             {kindPairs.map((pair) => (
               <option key={pair} value={pair}>
@@ -276,7 +286,7 @@ export function LinkPredictionStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)" }}
             data-testid="predict-min-common"
-          >
+           aria-label="Predict min common">
             {MIN_COMMON_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -295,7 +305,7 @@ export function LinkPredictionStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)" }}
             data-testid="predict-limit"
-          >
+           aria-label="Predict limit">
             {PREDICT_LIMIT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -314,7 +324,7 @@ export function LinkPredictionStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)" }}
             data-testid="predict-ceiling"
-          >
+           aria-label="Predict ceiling">
             {MARKING_CEILING_OPTIONS.map((marking) => (
               <option key={marking} value={marking}>
                 {marking.toUpperCase()}
@@ -332,7 +342,7 @@ export function LinkPredictionStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)", minWidth: 160 }}
             data-testid="predict-search"
-          />
+           aria-label="Predict search" />
         </Control>
         <button
           type="button"
@@ -383,9 +393,6 @@ export function LinkPredictionStudio({
                 background: selected ? "var(--accent-soft)" : "var(--bg-1)",
               }}
               data-testid={`predict-card-${item.key}`}
-              onClick={() =>
-                setUi((state) => selectPredictionLead(state, item.key))
-              }
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
@@ -462,7 +469,7 @@ export function LinkPredictionStudio({
                       key={neighborId}
                       type="button"
                       className="rounded-[2px] border px-2 py-0.5 text-[10px] hover:underline"
-                      style={{ borderColor: "var(--border)", color: "var(--accent)" }}
+                      style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
                       onClick={(event) => {
                         event.stopPropagation();
                         onSelectEntity(neighborId);
@@ -476,6 +483,11 @@ export function LinkPredictionStudio({
               </div>
 
               <div className="mt-3 flex flex-wrap gap-1.5">
+                <ActionButton
+                  label={selected ? "Selected lead" : "Select lead"}
+                  testId={`predict-select-${item.key}`}
+                  onClick={() => setUi((state) => selectPredictionLead(state, item.key))}
+                />
                 <ActionButton
                   label="Inspect A"
                   testId={`predict-inspect-a-${item.key}`}
@@ -505,15 +517,16 @@ export function LinkPredictionStudio({
 
       {draftLead && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-4 sm:items-center"
+          className="overlay-backdrop fixed inset-0 z-40 flex items-end justify-center p-4 sm:items-center"
           data-testid="predict-ach-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="predict-ach-title"
         >
           <div
-            className="w-full max-w-xl animate-drawer-in rounded-[3px] border p-4 shadow-lg"
-            style={{ borderColor: "var(--border)", background: "var(--bg-0)" }}
+            ref={draftDialogRef}
+            className="overlay-panel w-full max-w-xl animate-drawer-slide rounded-[3px] border p-4 shadow-lg"
+            style={{ borderColor: "var(--border)", background: "var(--bg-1)" }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="predict-ach-title"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -529,6 +542,7 @@ export function LinkPredictionStudio({
                 </p>
               </div>
               <button
+                ref={draftCloseRef}
                 type="button"
                 className="rounded-[3px] border px-2 py-1 text-[11px]"
                 style={{ borderColor: "var(--border)" }}
@@ -707,7 +721,7 @@ function ActionButton({
       style={{
         borderColor: accent ? "var(--accent)" : "var(--border)",
         background: accent ? "var(--accent-soft)" : "transparent",
-        color: accent ? "var(--accent)" : "var(--text)",
+        color: accent ? "var(--accent-text)" : "var(--text)",
       }}
       onClick={(event) => {
         event.stopPropagation();

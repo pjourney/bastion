@@ -134,7 +134,7 @@ export function RelationshipStudio({
           maxLength={200}
           data-testid="relationship-search"
           onChange={(event) => patch({ search: clampSearch(event.target.value) })}
-        />
+         aria-label="Relationship search" />
         <button
           type="button"
           className={CONTROL}
@@ -251,7 +251,7 @@ export function RelationshipStudio({
               value={ui.kind}
               data-testid="relationship-kind"
               onChange={(event) => patch({ kind: event.target.value })}
-            />
+             aria-label="Relationship kind" />
             <input
               className={CONTROL}
               style={{ borderColor: "var(--border)", background: "transparent" }}
@@ -259,7 +259,7 @@ export function RelationshipStudio({
               value={ui.minConfidence}
               data-testid="relationship-min-confidence"
               onChange={(event) => patch({ minConfidence: event.target.value })}
-            />
+             aria-label="Relationship min confidence" />
             <label className="flex items-center gap-1 text-[12px]">
               <input
                 type="checkbox"
@@ -278,7 +278,7 @@ export function RelationshipStudio({
               value={ui.limit}
               data-testid="relationship-limit"
               onChange={(event) => patch({ limit: clampLimit(Number(event.target.value)) })}
-            />
+             aria-label="Relationship limit" />
             {PROVENANCE_PILLS.map((pill) => (
               <button
                 key={pill}

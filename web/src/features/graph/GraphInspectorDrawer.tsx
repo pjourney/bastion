@@ -105,7 +105,7 @@ export function GraphInspectorDrawer({
             <button
               type="button"
               className="text-[11px]"
-              style={{ color: "var(--accent)" }}
+              style={{ color: "var(--accent-text)" }}
               onClick={() => onOpenObjectExplorer?.(entity.id)}
               data-testid="graph-inspector-object"
             >
@@ -114,7 +114,7 @@ export function GraphInspectorDrawer({
             <button
               type="button"
               className="text-[11px]"
-              style={{ color: "var(--accent)" }}
+              style={{ color: "var(--accent-text)" }}
               onClick={() => onSearchAround(entity.id)}
               data-testid="graph-inspector-search-around"
             >
@@ -123,7 +123,7 @@ export function GraphInspectorDrawer({
             <button
               type="button"
               className="text-[11px]"
-              style={{ color: "var(--accent)" }}
+              style={{ color: "var(--accent-text)" }}
               onClick={() => onOpenBiTemporal?.()}
               data-testid="graph-inspector-bitemporal"
             >
@@ -132,7 +132,7 @@ export function GraphInspectorDrawer({
             <button
               type="button"
               className="text-[11px]"
-              style={{ color: "var(--accent)" }}
+              style={{ color: "var(--accent-text)" }}
               onClick={() => onOpenTimeline?.(entity.id)}
               data-testid="graph-inspector-timeline"
             >
@@ -149,7 +149,7 @@ export function GraphInspectorDrawer({
               value={targetId}
               onChange={(event) => setTargetId(event.target.value)}
               data-testid="graph-analyst-link-target"
-            >
+             aria-label="Graph analyst link target">
               <option value="">Target entity…</option>
               {entities
                 .filter((item) => item.id !== entity.id)
@@ -165,7 +165,7 @@ export function GraphInspectorDrawer({
               value={predicate}
               onChange={(event) => setPredicate(event.target.value)}
               data-testid="graph-analyst-link-predicate"
-            />
+             aria-label="Graph analyst link predicate" />
             <label className="mt-1 flex items-center gap-1 text-[11px]">
               <input
                 type="checkbox"

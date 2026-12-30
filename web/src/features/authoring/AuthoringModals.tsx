@@ -198,7 +198,7 @@ export function AuthoringModals({
             value={caseTitle}
             onChange={(event) => setCaseTitle(event.target.value)}
             data-testid="case-title"
-          />
+           aria-label="Case title" />
         </Field>
         <Field label="Summary">
           <textarea
@@ -206,7 +206,7 @@ export function AuthoringModals({
             value={caseSummary}
             onChange={(event) => setCaseSummary(event.target.value)}
             data-testid="case-summary"
-          />
+           aria-label="Case summary" />
         </Field>
         <Field label="Marking">
           <select
@@ -214,7 +214,7 @@ export function AuthoringModals({
             value={caseMarking}
             onChange={(event) => setCaseMarking(event.target.value as Marking)}
             data-testid="case-marking"
-          >
+           aria-label="Case marking">
             {MARKINGS.map((marking) => (
               <option key={marking} value={marking}>
                 {marking}
@@ -237,7 +237,7 @@ export function AuthoringModals({
             value={entityKind}
             onChange={(event) => setEntityKind(event.target.value)}
             data-testid="entity-kind"
-          >
+           aria-label="Entity kind">
             {ENTITY_KINDS.map((item) => (
               <option key={item} value={item}>
                 {item}
@@ -251,7 +251,7 @@ export function AuthoringModals({
             value={entityValue}
             onChange={(event) => setEntityValue(event.target.value)}
             data-testid="entity-value"
-          />
+           aria-label="Entity value" />
         </Field>
         <Field label="Label">
           <input
@@ -259,7 +259,7 @@ export function AuthoringModals({
             value={entityLabel}
             onChange={(event) => setEntityLabel(event.target.value)}
             data-testid="entity-label"
-          />
+           aria-label="Entity label" />
         </Field>
         <Field label="Marking">
           <select
@@ -267,7 +267,7 @@ export function AuthoringModals({
             value={entityMarking}
             onChange={(event) => setEntityMarking(event.target.value as Marking)}
             data-testid="entity-marking"
-          >
+           aria-label="Entity marking">
             {MARKINGS.map((marking) => (
               <option key={marking} value={marking}>
                 {marking}
@@ -281,7 +281,7 @@ export function AuthoringModals({
             value={entityProvenance}
             onChange={(event) => setEntityProvenance(event.target.value as Provenance)}
             data-testid="entity-provenance"
-          >
+           aria-label="Entity provenance">
             {AUTHORING_PROVENANCE.map((item) => (
               <option key={item} value={item}>
                 {item}
@@ -304,7 +304,7 @@ export function AuthoringModals({
             value={fromId}
             onChange={(event) => setFromId(event.target.value)}
             data-testid="rel-from"
-          >
+           aria-label="Rel from">
             <option value="">Select entity</option>
             {entities.map((entity) => (
               <option key={entity.id} value={entity.id}>
@@ -319,7 +319,7 @@ export function AuthoringModals({
             value={toId}
             onChange={(event) => setToId(event.target.value)}
             data-testid="rel-to"
-          >
+           aria-label="Rel to">
             <option value="">Select entity</option>
             {entities.map((entity) => (
               <option key={entity.id} value={entity.id}>
@@ -334,7 +334,7 @@ export function AuthoringModals({
             value={predicate}
             onChange={(event) => setPredicate(event.target.value)}
             data-testid="rel-predicate"
-          />
+           aria-label="Rel predicate" />
         </Field>
         <Field label="Confidence">
           <select
@@ -342,7 +342,7 @@ export function AuthoringModals({
             value={relConfidence}
             onChange={(event) => setRelConfidence(event.target.value as Confidence)}
             data-testid="rel-confidence"
-          >
+           aria-label="Rel confidence">
             {CONFIDENCES.map((item) => (
               <option key={item} value={item}>
                 {item}
@@ -356,7 +356,7 @@ export function AuthoringModals({
             value={relProvenance}
             onChange={(event) => setRelProvenance(event.target.value as Provenance)}
             data-testid="rel-provenance"
-          >
+           aria-label="Rel provenance">
             {AUTHORING_PROVENANCE.map((item) => (
               <option key={item} value={item}>
                 {item}
@@ -379,7 +379,7 @@ export function AuthoringModals({
             value={findingTitle}
             onChange={(event) => setFindingTitle(event.target.value)}
             data-testid="finding-title"
-          />
+           aria-label="Finding title" />
         </Field>
         <Field label="Body">
           <textarea
@@ -387,7 +387,7 @@ export function AuthoringModals({
             value={findingBody}
             onChange={(event) => setFindingBody(event.target.value)}
             data-testid="finding-body"
-          />
+           aria-label="Finding body" />
         </Field>
         <Field label="Provenance">
           <select
@@ -395,7 +395,7 @@ export function AuthoringModals({
             value={findingProvenance}
             onChange={(event) => setFindingProvenance(event.target.value as Provenance)}
             data-testid="finding-provenance"
-          >
+           aria-label="Finding provenance">
             {AUTHORING_PROVENANCE.map((item) => (
               <option key={item} value={item}>
                 {item}
@@ -409,7 +409,7 @@ export function AuthoringModals({
             value={findingMarking}
             onChange={(event) => setFindingMarking(event.target.value as Marking)}
             data-testid="finding-marking"
-          >
+           aria-label="Finding marking">
             {MARKINGS.map((marking) => (
               <option key={marking} value={marking}>
                 {marking}
@@ -451,7 +451,7 @@ function FormFooter({
       <button
         type="button"
         className="rounded-[3px] border px-3 py-1.5 text-[12px]"
-        style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+        style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
         disabled={busy}
         onClick={onSubmit}
         data-testid="authoring-submit"

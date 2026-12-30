@@ -267,6 +267,7 @@ export function LeftRail({
         borderColor: "var(--border)",
       }}
       aria-label="Primary"
+      data-testid="left-rail"
     >
       <div className="flex items-center gap-2 border-b px-3 py-3" style={{ borderColor: "var(--border)" }}>
         <div
@@ -433,7 +434,7 @@ export function LeftRail({
                   {activeItem.id === "proposals" && pendingProposalCount > 0 && (
                     <span
                       className="rounded-[2px] px-1.5 py-0.5 text-[9px] mono"
-                      style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
+                      style={{ background: "var(--accent-soft)", color: "var(--accent-text)" }}
                       data-testid="rail-proposal-badge"
                     >
                       {pendingProposalCount}
@@ -518,7 +519,7 @@ export function LeftRail({
                             {item.id === "proposals" && pendingProposalCount > 0 && (
                               <span
                                 className="rounded-[2px] px-1.5 py-0.5 text-[9px] mono"
-                                style={{ background: "var(--accent-soft)", color: "var(--accent)" }}
+                                style={{ background: "var(--accent-soft)", color: "var(--accent-text)" }}
                                 data-testid="rail-proposal-badge"
                               >
                                 {pendingProposalCount}
