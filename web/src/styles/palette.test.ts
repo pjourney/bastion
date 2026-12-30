@@ -145,6 +145,15 @@ describe("theme token contrast (WCAG 2.1 AA)", () => {
 });
 
 describe("palette CSS and brand sync", () => {
+  it("keeps overlay entrance animations from fading panel opacity", () => {
+    expect(indexCss).toContain("@keyframes rise");
+    expect(indexCss).toContain(".animate-rise");
+    expect(indexCss).toContain(".overlay-panel");
+    expect(indexCss).toContain("background: var(--bg-1)");
+    const riseBlock = indexCss.slice(indexCss.indexOf("@keyframes rise"), indexCss.indexOf("@keyframes pulse-dot"));
+    expect(riseBlock).not.toContain("opacity");
+  });
+
   it("publishes the same tokens as CSS variables", () => {
     expect(indexCss).toContain(`--bg-0: ${PALETTE.bgCanvas}`);
     expect(indexCss).toContain(`--bg-canvas: ${PALETTE.bgCanvas}`);

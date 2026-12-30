@@ -123,6 +123,15 @@ button {
   }
 }
 
+@keyframes rise {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 @keyframes pulse-dot {
   0%,
   100% {
@@ -144,12 +153,38 @@ button {
   }
 }
 
+@keyframes drawer-slide {
+  from {
+    transform: translateX(12px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
 .animate-fade-rise {
   animation: fade-rise 220ms ease-out;
 }
 
+.animate-rise {
+  animation: rise 220ms ease-out;
+}
+
 .animate-drawer-in {
   animation: drawer-in 180ms ease-out;
+}
+
+.animate-drawer-slide {
+  animation: drawer-slide 180ms ease-out;
+}
+
+.overlay-backdrop {
+  background: rgba(12, 14, 18, 0.72);
+}
+
+.overlay-panel {
+  background: var(--bg-1);
+  opacity: 1;
 }
 
 .animate-pulse-dot {

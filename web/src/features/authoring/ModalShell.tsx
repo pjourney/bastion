@@ -25,7 +25,7 @@ export function ModalShell({ open, title, onClose, children, testId }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 p-4 pt-[12vh]"
+      className="overlay-backdrop fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]"
       onClick={onClose}
       data-testid={testId}
     >
@@ -34,8 +34,9 @@ export function ModalShell({ open, title, onClose, children, testId }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-lg rounded-[4px] border shadow-lg animate-fade-rise"
+        className="overlay-panel w-full max-w-lg rounded-[4px] border shadow-lg animate-rise"
         style={{ borderColor: "var(--border-strong)", background: "var(--bg-1)" }}
+        data-testid={`${testId}-panel`}
         onClick={(event) => event.stopPropagation()}
       >
         <div

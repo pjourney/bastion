@@ -1,5 +1,60 @@
+import type { Locator, Page } from "@playwright/test";
 import { assertNoBrowserErrors, expect, openWorkbench, test } from "./fixtures";
 import { STUDIO_ROOT_TEST_IDS } from "./studioRegistry";
+
+type Box = { top: number; bottom: number; left: number; right: number };
+
+function backgroundAlpha(color: string): number {
+  if (color === "transparent") {
+    return 0;
+  }
+  const slash = color.match(/\/\s*([0-9.]+)\s*\)$/);
+  if (slash?.[1] !== undefined) {
+    return Number(slash[1]);
+  }
+  const rgba = color.match(
+    /^rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(?:\s*,\s*([0-9.]+))?\s*\)$/,
+  );
+  if (rgba) {
+    return rgba[1] === undefined ? 1 : Number(rgba[1]);
+  }
+  if (color.startsWith("rgb(") || color.startsWith("oklab(") || color.startsWith("color(")) {
+    return 1;
+  }
+  return 0;
+}
+
+async function expectOpaquePanel(panel: Locator): Promise<void> {
+  const paint = await panel.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { background: style.backgroundColor, opacity: style.opacity };
+  });
+  expect(backgroundAlpha(paint.background), `panel background ${paint.background}`).toBe(1);
+  expect(Number(paint.opacity), "panel opacity").toBe(1);
+}
+
+async function expectNoOverlappingRows(page: Page, selector: string): Promise<void> {
+  const boxes = await page.locator(selector).evaluateAll((elements) =>
+    elements.map((element) => {
+      const rect = element.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
+    }),
+  );
+  expect(boxes.length).toBeGreaterThan(1);
+  for (let index = 0; index < boxes.length; index += 1) {
+    const current = boxes[index] as Box;
+    expect(current.bottom).toBeGreaterThan(current.top);
+    for (let other = index + 1; other < boxes.length; other += 1) {
+      const next = boxes[other] as Box;
+      const overlaps =
+        current.left < next.right &&
+        current.right > next.left &&
+        current.top < next.bottom &&
+        current.bottom > next.top;
+      expect(overlaps, `rows ${index} and ${other} overlap`).toBe(false);
+    }
+  }
+}
 
 test.describe("keyboard accessibility", () => {
   test("opens the command palette and jumps to a studio with the keyboard only", async ({
@@ -78,4 +133,37 @@ test.describe("keyboard accessibility", () => {
     await expect(page.getByTestId("graph-workbench")).toHaveCount(0);
     assertNoBrowserErrors(consoleGuard);
   });
+
+  for (const viewport of [
+    { width: 1024, height: 640 },
+    { width: 1440, height: 900 },
+  ]) {
+    test(`keeps the command palette opaque with non-overlapping result rows at ${viewport.width}x${viewport.height}`, async ({
+      page,
+      consoleGuard,
+    }) => {
+      await page.setViewportSize(viewport);
+      await openWorkbench(page);
+      await page.keyboard.press("Control+K");
+      const panel = page.getByTestId("command-palette-panel");
+      await expect(panel).toBeVisible();
+      await expectOpaquePanel(panel);
+      await expectNoOverlappingRows(page, '[data-testid="palette-list"] [role="option"]');
+      assertNoBrowserErrors(consoleGuard);
+    });
+
+    test(`keeps the shortcut dialog opaque with non-overlapping rows at ${viewport.width}x${viewport.height}`, async ({
+      page,
+      consoleGuard,
+    }) => {
+      await page.setViewportSize(viewport);
+      await openWorkbench(page);
+      await page.getByTestId("open-shortcut-help").click();
+      const panel = page.getByTestId("shortcut-help-panel");
+      await expect(panel).toBeVisible();
+      await expectOpaquePanel(panel);
+      await expectNoOverlappingRows(page, '[data-testid="shortcut-help-panel"] li');
+      assertNoBrowserErrors(consoleGuard);
+    });
+  }
 });

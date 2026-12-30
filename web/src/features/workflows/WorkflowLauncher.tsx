@@ -24,7 +24,7 @@ export function WorkflowLauncher({ open, onClose, onStartWorkflow }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-4 pt-[10vh]"
+      className="overlay-backdrop fixed inset-0 z-50 flex items-start justify-center px-4 pt-[10vh]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -34,7 +34,7 @@ export function WorkflowLauncher({ open, onClose, onStartWorkflow }: Props) {
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-3xl overflow-hidden rounded-[4px] border shadow-2xl animate-fade-rise"
+        className="overlay-panel w-full max-w-3xl overflow-hidden rounded-[4px] border shadow-2xl animate-rise"
         style={{ background: "var(--bg-1)", borderColor: "var(--border-strong)" }}
         role="dialog"
         aria-modal="true"

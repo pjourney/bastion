@@ -197,7 +197,7 @@ export function EntityInspector({
 
   return (
     <aside
-      className="flex h-full flex-col border-l animate-drawer-in"
+      className="flex h-full flex-col border-l animate-drawer-slide"
       style={{
         width: "var(--inspector-width)",
         background: "var(--bg-1)",

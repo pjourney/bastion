@@ -903,13 +903,12 @@ function PlaybookExecuteDialog({
   }
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(12, 14, 18, 0.72)" }}
+      className="overlay-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
       data-testid="playbook-execute-dialog"
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-md rounded-[4px] border px-4 py-4"
+        className="overlay-panel w-full max-w-md rounded-[4px] border px-4 py-4"
         style={{ borderColor: "var(--border)", background: "var(--bg-1)" }}
         role="dialog"
         aria-modal="true"
