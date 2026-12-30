@@ -2,12 +2,14 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import type { ApiClient } from "../../api/client";
 import type {
   BridgesReport,
+  CentralityJobView,
   CentralityReport,
   CommunityReport,
   CyclesReport,
@@ -17,6 +19,7 @@ import type {
   MotifsReport,
   ShortestPathsReport,
 } from "../../api/types";
+import { CentralityMetricBadge, centralityProgressLabel } from "./BetweennessMethodBadge";
 import { MarkingPill } from "../../components/MarkingPill";
 import {
   ANALYTICS_PANEL_OPTIONS,
@@ -110,6 +113,8 @@ export function GraphAnalyticsStudio({
   const [pathBusy, setPathBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [centralityJob, setCentralityJob] = useState<CentralityJobView | null>(null);
+  const centralityAbort = useRef<AbortController | null>(null);
 
   const entityById = useMemo(() => {
     const map = new Map<string, Entity>();
@@ -130,15 +135,25 @@ export function GraphAnalyticsStudio({
     [entityById],
   );
 
+  const cancelCentrality = useCallback(() => {
+    centralityAbort.current?.abort();
+  }, []);
+
   const reload = useCallback(async () => {
+    centralityAbort.current?.abort();
+    const abort = new AbortController();
+    centralityAbort.current = abort;
     setBusy(true);
     setError(null);
+    setCentralityJob(null);
     try {
       const [centralityReport, communitiesReport, bridgesReport, motifsReport, cyclesReport] =
         await Promise.all([
           client.graphCentrality(caseId, {
             top: 50,
             maxMarking: ui.maxMarking,
+            signal: abort.signal,
+            onProgress: setCentralityJob,
           }),
           client.graphCommunities(caseId, {
             minSize: 1,
@@ -154,9 +169,16 @@ export function GraphAnalyticsStudio({
       setMotifs(motifsReport);
       setCycles(cyclesReport);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "graph analytics failed");
+      if (abort.signal.aborted) {
+        setError("Centrality computation cancelled.");
+      } else {
+        setError(err instanceof Error ? err.message : "graph analytics failed");
+      }
     } finally {
-      setBusy(false);
+      if (centralityAbort.current === abort) {
+        setBusy(false);
+        setCentralityJob(null);
+      }
     }
   }, [caseId, client, ui.maxMarking]);
 
@@ -348,7 +370,32 @@ export function GraphAnalyticsStudio({
         >
           {busy ? "Loading…" : "Refresh"}
         </button>
+        {busy && (
+          <button
+            type="button"
+            className="rounded-[3px] border px-2 py-1 text-[11px]"
+            style={{ borderColor: "var(--border)" }}
+            onClick={cancelCentrality}
+            data-testid="centrality-cancel"
+          >
+            Cancel centrality
+          </button>
+        )}
       </section>
+
+      {busy && centralityJob && (
+        <div
+          className="rounded-[3px] border px-3 py-2 text-[12px]"
+          style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
+          data-testid="centrality-progress"
+        >
+          {centralityProgressLabel(
+            centralityJob.progress.completed,
+            centralityJob.progress.total,
+            centralityJob.progress.phase,
+          )}
+        </div>
+      )}
 
       {error && (
         <div
@@ -365,6 +412,7 @@ export function GraphAnalyticsStudio({
           metric={ui.metric}
           onMetricChange={(metric) => setUi((state) => setAnalyticsMetric(state, metric))}
           ranked={rankedPlayers}
+          centrality={centrality}
           onInspect={openEntity}
           onOpenInGraph={openInGraph}
         />
@@ -411,19 +459,24 @@ function KeyPlayersPanel({
   metric,
   onMetricChange,
   ranked,
+  centrality,
   onInspect,
   onOpenInGraph,
 }: {
   metric: CentralityMetric;
   onMetricChange: (metric: CentralityMetric) => void;
   ranked: ReturnType<typeof rankKeyPlayers>;
+  centrality: CentralityReport | null;
   onInspect: (entityId: string) => void;
   onOpenInGraph: (entityId: string) => void;
 }) {
   return (
     <section className="space-y-3" data-testid="analytics-players-pane">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[13px] font-semibold tracking-tight">Key Players · Centrality</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-[13px] font-semibold tracking-tight">Key Players · Centrality</h2>
+          {centrality && <CentralityMetricBadge report={centrality} metric={metric} />}
+        </div>
         <select
           value={metric}
           onChange={(event) => onMetricChange(event.target.value as CentralityMetric)}

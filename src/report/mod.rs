@@ -419,6 +419,10 @@ fn write_graph_centrality_and_communities(out: &mut String, workspace: &Workspac
         centrality.entity_count, centrality.edge_count, centrality.max_core
     ));
     out.push_str("### Top entities by PageRank\n\n");
+    out.push_str(&format!(
+        "PageRank and k-core are exact. Betweenness values in this section are {}.\n\n",
+        centrality.betweenness_method.label()
+    ));
     for entity in &centrality.entities {
         let reference = workspace
             .ref_of(entity.entity_id)
@@ -445,7 +449,10 @@ fn write_graph_centrality_and_communities(out: &mut String, workspace: &Workspac
     });
     by_betweenness.truncate(5);
     if by_betweenness.iter().any(|entity| entity.betweenness > 0.0) {
-        out.push_str("### Top entities by betweenness\n\n");
+        out.push_str(&format!(
+            "### Top entities by betweenness ({})\n\n",
+            centrality.betweenness_method.label()
+        ));
         for entity in &by_betweenness {
             let reference = workspace
                 .ref_of(entity.entity_id)

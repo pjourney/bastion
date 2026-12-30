@@ -5,8 +5,7 @@ use super::{
     PreparedExport, confidence_weight, entity_admiralty, marking_label, relationship_marking,
 };
 
-const NODES_HEADER: &str =
-    "id,kind,value,label,provenance,marking,admiralty,pagerank,betweenness,k_core,community";
+const NODES_HEADER: &str = "id,kind,value,label,provenance,marking,admiralty,pagerank,betweenness,betweenness_method,k_core,community";
 const EDGES_HEADER: &str = "id,from_id,to_id,kind,provenance,marking,weight,confidence";
 
 /// Renders the nodes CSV view.
@@ -38,6 +37,7 @@ pub fn render_csv_nodes(prepared: &PreparedExport) -> String {
             escape_csv_field(&admiralty),
             escape_csv_field(&format!("{pagerank:.8}")),
             escape_csv_field(&format!("{betweenness:.8}")),
+            escape_csv_field(&analytics.betweenness_method_label()),
             escape_csv_field(&k_core.to_string()),
             escape_csv_field(&community.to_string()),
         ];

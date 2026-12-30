@@ -118,6 +118,7 @@ describe("overlay helpers", () => {
       max_core: 1,
       iterations: 10,
       converged: true,
+      method: "exact",
     };
     expect(communityMembership(communities).get("a")).toBe(0);
     expect(centralityRankMap(centrality).get("a")?.rank).toBe(1);

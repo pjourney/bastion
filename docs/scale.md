@@ -64,4 +64,4 @@ Synthetic graph: domains `n{i}.scale.test` with `associated_with` every third no
 
 Those are expected to cost about `load_ms` above. The workbench keeps the snapshot in RAM afterward so Search Around on the Graph screen does not hit SQLite again.
 
-HTTP list endpoints used on web case open (`/entities`, `/relationships`, `/sources`, `/findings`, `/events`, `/hypotheses`, `/proposals`) read only their tables. They do not call `load_investigation`. Realistic 10k / 100k timings, the synthetic generator, and Criterion benches are in [performance.md](performance.md).
+HTTP list endpoints used on web case open (`/entities`, `/relationships`, `/sources`, `/findings`, `/events`, `/hypotheses`, `/proposals`) read only their tables. They do not call `load_investigation`. Realistic 10k / 100k timings, the synthetic generator, Criterion benches, and sampled betweenness above 2,000 nodes are in [performance.md](performance.md).

@@ -109,9 +109,10 @@ fn main() {
     )
     .expect("centrality");
     println!(
-        "centrality_ms={:.3} rows={}",
+        "centrality_ms={:.3} rows={} method={}",
         ms(started),
-        centrality.entities.len()
+        centrality.entities.len(),
+        centrality.betweenness_method.label()
     );
 
     let started = Instant::now();

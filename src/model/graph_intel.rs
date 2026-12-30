@@ -5,6 +5,7 @@
 //! provenance or ontology records. Output ordering is deterministic.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -30,6 +31,22 @@ pub const DEFAULT_PAGERANK_TOLERANCE: f64 = 1e-9;
 pub const DEFAULT_COMMUNITY_MAX_ITERATIONS: usize = 100;
 /// Absolute tolerance for PageRank mass conservation checks.
 pub const PAGERANK_SUM_TOLERANCE: f64 = 1e-6;
+/// Exact Brandes runs when the undirected simple graph has at most this many nodes.
+///
+/// Measured on the Cloud Agent VM (release): 2k exact Brandes ≈ 212 ms and the
+/// full centrality report ≈ 274 ms; 5k exact Brandes ≈ 1.37 s. 2,000 keeps the
+/// interactive path under a few hundred milliseconds on that hardware.
+pub const EXACT_BETWEENNESS_NODE_LIMIT: usize = 2_000;
+/// Pivot count for Brandes–Pich / Riondato–Kornaropoulos sampling above the exact limit.
+pub const BETWEENNESS_SAMPLE_PIVOTS: usize = 512;
+/// SplitMix64 seed for UUID-ordered pivot selection. Same case ⇒ same pivots.
+pub const BETWEENNESS_SAMPLE_SEED: u64 = 0xBA57_10C4_5EED;
+/// Failure probability used when converting pivot count into `estimated_error`.
+pub const BETWEENNESS_SAMPLE_DELTA: f64 = 0.05;
+/// Documented 10k synth quality gate: sampled vs exact top-20 overlap.
+pub const SAMPLED_BETWEENNESS_TOP20_OVERLAP_MIN: f64 = 0.70;
+/// Documented 10k synth quality gate: Spearman rank correlation vs exact.
+pub const SAMPLED_BETWEENNESS_SPEARMAN_MIN: f64 = 0.90;
 
 /// Whether path search follows relationship direction.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -58,6 +75,8 @@ pub enum GraphIntelError {
     UnknownEntity(Uuid),
     /// PageRank damping was outside the open interval `(0.0, 1.0)`.
     InvalidDamping(f64),
+    /// The caller cancelled an in-flight centrality computation.
+    Cancelled,
 }
 
 impl std::fmt::Display for GraphIntelError {
@@ -70,6 +89,7 @@ impl std::fmt::Display for GraphIntelError {
                     "PageRank damping must be in (0.0, 1.0); got {value}"
                 )
             }
+            Self::Cancelled => write!(formatter, "centrality computation cancelled"),
         }
     }
 }
@@ -229,6 +249,31 @@ pub struct EntityCentrality {
     pub core_number: usize,
 }
 
+/// How betweenness was computed. Approximate results cannot be mistaken for exact.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "method", rename_all = "snake_case")]
+pub enum BetweennessMethod {
+    Exact,
+    Sampled {
+        pivots: usize,
+        seed: u64,
+        estimated_error: f64,
+    },
+}
+
+impl BetweennessMethod {
+    pub fn is_exact(&self) -> bool {
+        matches!(self, Self::Exact)
+    }
+
+    pub fn label(&self) -> String {
+        match self {
+            Self::Exact => "exact".into(),
+            Self::Sampled { pivots, .. } => format!("Approximate ({pivots} pivots)"),
+        }
+    }
+}
+
 /// Combined centrality metrics for an investigation snapshot.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CentralityReport {
@@ -238,6 +283,32 @@ pub struct CentralityReport {
     pub max_core: usize,
     pub iterations: usize,
     pub converged: bool,
+    #[serde(flatten)]
+    pub betweenness_method: BetweennessMethod,
+}
+
+/// Betweenness scores plus the method that produced them.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BetweennessScores {
+    pub scores: BTreeMap<Uuid, f64>,
+    pub method: BetweennessMethod,
+}
+
+/// Phase of a cancellable centrality computation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CentralityPhase {
+    PageRank,
+    Betweenness,
+    KCore,
+}
+
+/// Progress snapshot for [`centrality_report_with_control`].
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CentralityProgress {
+    pub phase: CentralityPhase,
+    pub completed: usize,
+    pub total: usize,
 }
 
 /// Sort key for [`centrality_report`] (descending metric, then `entity_id` ascending).
@@ -590,6 +661,18 @@ pub fn pagerank(
     if !(params.damping > 0.0 && params.damping < 1.0) {
         return Err(GraphIntelError::InvalidDamping(params.damping));
     }
+    pagerank_with_control(data, params, None, None)
+}
+
+fn pagerank_with_control(
+    data: &InvestigationData,
+    params: PageRankParams,
+    cancel: Option<&AtomicBool>,
+    mut progress: Option<&mut dyn FnMut(CentralityProgress)>,
+) -> Result<PageRankReport, GraphIntelError> {
+    if !(params.damping > 0.0 && params.damping < 1.0) {
+        return Err(GraphIntelError::InvalidDamping(params.damping));
+    }
     let adjacency = if params.directed {
         build_directed_simple(data)
     } else {
@@ -604,47 +687,76 @@ pub fn pagerank(
             converged: true,
         });
     }
+    let index: HashMap<Uuid, usize> = nodes
+        .iter()
+        .enumerate()
+        .map(|(position, id)| (*id, position))
+        .collect();
+    let adjacency_index: Vec<Vec<usize>> = nodes
+        .iter()
+        .map(|id| {
+            adjacency
+                .get(id)
+                .into_iter()
+                .flatten()
+                .map(|neighbor| index[neighbor])
+                .collect()
+        })
+        .collect();
     let n = node_count as f64;
     let teleport = (1.0 - params.damping) / n;
-    let mut ranks: BTreeMap<Uuid, f64> = nodes.iter().map(|id| (*id, 1.0 / n)).collect();
+    let mut ranks = vec![1.0 / n; node_count];
+    let mut next = vec![0.0_f64; node_count];
     let mut converged = false;
     let mut iterations = 0usize;
     for iteration in 1..=params.max_iterations {
+        check_cancelled(cancel)?;
         iterations = iteration;
-        let dangling_mass: f64 = nodes
+        let dangling_mass: f64 = adjacency_index
             .iter()
-            .filter(|id| adjacency.get(*id).map(|set| set.is_empty()).unwrap_or(true))
-            .map(|id| ranks[id])
+            .enumerate()
+            .filter(|(_, neighbors)| neighbors.is_empty())
+            .map(|(position, _)| ranks[position])
             .sum();
-        let mut next: BTreeMap<Uuid, f64> = BTreeMap::new();
-        for &node in &nodes {
-            next.insert(node, teleport + params.damping * dangling_mass / n);
-        }
-        for (&source, neighbors) in &adjacency {
+        let base = teleport + params.damping * dangling_mass / n;
+        next.fill(base);
+        for (source, neighbors) in adjacency_index.iter().enumerate() {
             let out_degree = neighbors.len();
             if out_degree == 0 {
                 continue;
             }
-            let share = params.damping * ranks[&source] / out_degree as f64;
+            let share = params.damping * ranks[source] / out_degree as f64;
             for &target in neighbors {
-                *next.entry(target).or_insert(teleport) += share;
+                next[target] += share;
             }
         }
         let mut delta = 0.0;
-        for &node in &nodes {
-            delta += (next[&node] - ranks[&node]).abs();
+        for position in 0..node_count {
+            delta += (next[position] - ranks[position]).abs();
         }
-        ranks = next;
+        ranks.copy_from_slice(&next);
+        if let Some(callback) = progress.as_mut() {
+            callback(CentralityProgress {
+                phase: CentralityPhase::PageRank,
+                completed: iteration,
+                total: params.max_iterations,
+            });
+        }
         if delta < params.tolerance {
             converged = true;
             break;
         }
     }
+    let ranks_map: BTreeMap<Uuid, f64> = nodes
+        .iter()
+        .enumerate()
+        .map(|(position, id)| (*id, ranks[position]))
+        .collect();
     debug_assert!(
-        node_count == 0 || (ranks.values().sum::<f64>() - 1.0).abs() < PAGERANK_SUM_TOLERANCE
+        node_count == 0 || (ranks_map.values().sum::<f64>() - 1.0).abs() < PAGERANK_SUM_TOLERANCE
     );
     Ok(PageRankReport {
-        ranks,
+        ranks: ranks_map,
         iterations,
         converged,
     })
@@ -655,12 +767,41 @@ pub fn pagerank(
 /// Raw accumulation is halved (each pair is counted from both directions). When
 /// `normalized` is set and `N > 2`, scores are divided by `(N-1)(N-2)/2`.
 pub fn betweenness_centrality(data: &InvestigationData, normalized: bool) -> BTreeMap<Uuid, f64> {
+    brandes_betweenness(data, normalized, None, None, None)
+        .expect("exact Brandes does not cancel")
+        .scores
+}
+
+/// Deterministic pivot-sampled betweenness (Brandes–Pich scaling).
+///
+/// Pivots are chosen by a SplitMix64 Fisher–Yates shuffle of the UUID-sorted node
+/// list, then processed in UUID order. Scores are scaled by `N / k`.
+pub fn sampled_betweenness_centrality(
+    data: &InvestigationData,
+    normalized: bool,
+    pivot_count: usize,
+    seed: u64,
+    cancel: Option<&AtomicBool>,
+) -> Result<BetweennessScores, GraphIntelError> {
+    brandes_betweenness(data, normalized, Some((pivot_count, seed)), cancel, None)
+}
+
+fn brandes_betweenness(
+    data: &InvestigationData,
+    normalized: bool,
+    sample: Option<(usize, u64)>,
+    cancel: Option<&AtomicBool>,
+    mut progress: Option<&mut dyn FnMut(CentralityProgress)>,
+) -> Result<BetweennessScores, GraphIntelError> {
     let adjacency = build_undirected_simple(data);
     let nodes: Vec<Uuid> = adjacency.keys().copied().collect();
     let node_count = nodes.len();
     let mut scores: BTreeMap<Uuid, f64> = nodes.iter().map(|id| (*id, 0.0)).collect();
     if node_count <= 1 {
-        return scores;
+        return Ok(BetweennessScores {
+            scores,
+            method: BetweennessMethod::Exact,
+        });
     }
     // Dense indices keep Brandes accumulation order identical to the previous
     // BTreeMap walk: `nodes` is UUID-sorted, and each neighbor list is UUID-sorted.
@@ -680,6 +821,12 @@ pub fn betweenness_centrality(data: &InvestigationData, normalized: bool) -> BTr
                 .collect()
         })
         .collect();
+    let sources: Vec<usize> = match sample {
+        Some((pivot_count, seed)) => {
+            select_pivot_indices(node_count, pivot_count.min(node_count).max(1), seed)
+        }
+        None => (0..node_count).collect(),
+    };
     let mut score_values = vec![0.0_f64; node_count];
     let mut stack: Vec<usize> = Vec::with_capacity(node_count);
     let mut predecessors: Vec<Vec<usize>> = vec![Vec::new(); node_count];
@@ -687,7 +834,9 @@ pub fn betweenness_centrality(data: &InvestigationData, normalized: bool) -> BTr
     let mut distance = vec![-1_i64; node_count];
     let mut dependency = vec![0.0_f64; node_count];
     let mut queue = VecDeque::with_capacity(node_count);
-    for source in 0..node_count {
+    let source_total = sources.len();
+    for (completed, &source) in sources.iter().enumerate() {
+        check_cancelled(cancel)?;
         stack.clear();
         queue.clear();
         for predecessor_list in &mut predecessors {
@@ -722,9 +871,20 @@ pub fn betweenness_centrality(data: &InvestigationData, normalized: bool) -> BTr
                 score_values[node] += dependency[node];
             }
         }
+        if let Some(callback) = progress.as_mut() {
+            callback(CentralityProgress {
+                phase: CentralityPhase::Betweenness,
+                completed: completed + 1,
+                total: source_total,
+            });
+        }
     }
+    let sample_scale = match sample {
+        Some(_) if source_total > 0 => node_count as f64 / source_total as f64,
+        _ => 1.0,
+    };
     for (position, id) in nodes.iter().enumerate() {
-        scores.insert(*id, score_values[position] / 2.0);
+        scores.insert(*id, score_values[position] / 2.0 * sample_scale);
     }
     if normalized {
         let scale = if node_count > 2 {
@@ -738,38 +898,122 @@ pub fn betweenness_centrality(data: &InvestigationData, normalized: bool) -> BTr
             }
         }
     }
-    scores
+    let method = match sample {
+        Some((_, seed)) => BetweennessMethod::Sampled {
+            pivots: source_total,
+            seed,
+            estimated_error: sampled_betweenness_estimated_error(source_total, node_count),
+        },
+        None => BetweennessMethod::Exact,
+    };
+    Ok(BetweennessScores { scores, method })
+}
+
+fn select_pivot_indices(node_count: usize, pivot_count: usize, seed: u64) -> Vec<usize> {
+    let mut indices: Vec<usize> = (0..node_count).collect();
+    let mut state = seed ^ (node_count as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    for i in (1..node_count).rev() {
+        let j = (splitmix64(&mut state) as usize) % (i + 1);
+        indices.swap(i, j);
+    }
+    let take = pivot_count.min(node_count);
+    let mut pivots = indices[..take].to_vec();
+    pivots.sort_unstable();
+    pivots
+}
+
+fn splitmix64(state: &mut u64) -> u64 {
+    *state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    let mut z = *state;
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+fn sampled_betweenness_estimated_error(pivot_count: usize, node_count: usize) -> f64 {
+    if pivot_count == 0 {
+        return 1.0;
+    }
+    // Conservative Riondato–Kornaropoulos inversion with VD upper-bounded by N-1.
+    let vertex_diameter = node_count.saturating_sub(1).max(3);
+    let log_term = ((vertex_diameter - 2) as f64).log2().floor() + 1.0;
+    let c = 0.5;
+    ((c / pivot_count as f64) * (log_term + (1.0 / BETWEENNESS_SAMPLE_DELTA).ln())).sqrt()
+}
+
+fn check_cancelled(cancel: Option<&AtomicBool>) -> Result<(), GraphIntelError> {
+    if cancel.is_some_and(|flag| flag.load(Ordering::Relaxed)) {
+        Err(GraphIntelError::Cancelled)
+    } else {
+        Ok(())
+    }
+}
+
+fn reborrow_progress<'a>(
+    progress: &'a mut Option<&mut dyn FnMut(CentralityProgress)>,
+) -> Option<&'a mut dyn FnMut(CentralityProgress)> {
+    match progress {
+        Some(callback) => Some(&mut **callback),
+        None => None,
+    }
+}
+
+fn report_progress(
+    progress: &mut Option<&mut dyn FnMut(CentralityProgress)>,
+    snapshot: CentralityProgress,
+) {
+    if let Some(callback) = progress.as_mut() {
+        callback(snapshot);
+    }
 }
 
 /// Exact Batagelj–Zaversnik k-core decomposition on the undirected simple graph.
 pub fn k_core_decomposition(data: &InvestigationData) -> KCoreReport {
+    k_core_decomposition_with_control(data, None).expect("k-core does not cancel")
+}
+
+fn k_core_decomposition_with_control(
+    data: &InvestigationData,
+    cancel: Option<&AtomicBool>,
+) -> Result<KCoreReport, GraphIntelError> {
+    check_cancelled(cancel)?;
     let adjacency = build_undirected_simple(data);
     let nodes: Vec<Uuid> = adjacency.keys().copied().collect();
     let node_count = nodes.len();
     if node_count == 0 {
-        return KCoreReport {
+        return Ok(KCoreReport {
             core_numbers: BTreeMap::new(),
             max_core: 0,
-        };
+        });
     }
-    let mut degree: BTreeMap<Uuid, usize> = BTreeMap::new();
-    let mut max_degree = 0usize;
-    for &node in &nodes {
-        let value = adjacency.get(&node).map(|set| set.len()).unwrap_or(0);
-        max_degree = max_degree.max(value);
-        degree.insert(node, value);
+    let index: HashMap<Uuid, usize> = nodes
+        .iter()
+        .enumerate()
+        .map(|(position, id)| (*id, position))
+        .collect();
+    let adjacency_index: Vec<Vec<usize>> = nodes
+        .iter()
+        .map(|id| {
+            adjacency
+                .get(id)
+                .into_iter()
+                .flatten()
+                .map(|neighbor| index[neighbor])
+                .collect()
+        })
+        .collect();
+    let mut degree: Vec<usize> = adjacency_index.iter().map(Vec::len).collect();
+    let max_degree = degree.iter().copied().max().unwrap_or(0);
+    let mut bins: Vec<Vec<usize>> = (0..=max_degree).map(|_| Vec::new()).collect();
+    for (position, value) in degree.iter().enumerate() {
+        bins[*value].push(position);
     }
-    let mut bins: Vec<Vec<Uuid>> = (0..=max_degree).map(|_| Vec::new()).collect();
-    for &node in &nodes {
-        bins[degree[&node]].push(node);
-    }
-    for bin in &mut bins {
-        bin.sort();
-    }
-    let mut core_numbers: BTreeMap<Uuid, usize> = BTreeMap::new();
-    let mut remaining: BTreeSet<Uuid> = nodes.iter().copied().collect();
+    let mut core_values = vec![0usize; node_count];
+    let mut remaining = vec![true; node_count];
+    let mut remaining_count = node_count;
     let mut current_bin = 0usize;
-    while !remaining.is_empty() {
+    while remaining_count > 0 {
+        check_cancelled(cancel)?;
         while current_bin <= max_degree && bins[current_bin].is_empty() {
             current_bin += 1;
         }
@@ -777,23 +1021,26 @@ pub fn k_core_decomposition(data: &InvestigationData) -> KCoreReport {
             break;
         }
         let node = bins[current_bin].remove(0);
-        if !remaining.remove(&node) {
+        if !remaining[node] {
             continue;
         }
-        core_numbers.insert(node, degree[&node]);
-        let neighbors: Vec<Uuid> = adjacency
-            .get(&node)
-            .into_iter()
-            .flatten()
-            .copied()
-            .filter(|neighbor| remaining.contains(neighbor))
-            .collect();
-        for neighbor in neighbors {
-            let old_degree = degree[&neighbor];
-            if old_degree > degree[&node] {
-                bins[old_degree].retain(|candidate| *candidate != neighbor);
+        remaining[node] = false;
+        remaining_count -= 1;
+        core_values[node] = degree[node];
+        for &neighbor in &adjacency_index[node] {
+            if !remaining[neighbor] {
+                continue;
+            }
+            let old_degree = degree[neighbor];
+            if old_degree > degree[node] {
+                if let Some(position) = bins[old_degree]
+                    .iter()
+                    .position(|candidate| *candidate == neighbor)
+                {
+                    bins[old_degree].remove(position);
+                }
                 let new_degree = old_degree - 1;
-                degree.insert(neighbor, new_degree);
+                degree[neighbor] = new_degree;
                 let insert_at = bins[new_degree]
                     .binary_search(&neighbor)
                     .unwrap_or_else(|index| index);
@@ -801,42 +1048,86 @@ pub fn k_core_decomposition(data: &InvestigationData) -> KCoreReport {
             }
         }
     }
-    let max_core = core_numbers.values().copied().max().unwrap_or(0);
-    KCoreReport {
+    let mut core_numbers: BTreeMap<Uuid, usize> = BTreeMap::new();
+    for (position, id) in nodes.iter().enumerate() {
+        core_numbers.insert(*id, core_values[position]);
+    }
+    let max_core = core_values.iter().copied().max().unwrap_or(0);
+    Ok(KCoreReport {
         core_numbers,
         max_core,
-    }
+    })
 }
 
 /// Combined degree / PageRank / betweenness / k-core report.
 ///
 /// Entities are sorted by `sort` descending with `entity_id` ascending as the tie-break.
-/// `top` truncates after sorting when set.
+/// `top` truncates after sorting when set. Betweenness is exact at or below
+/// [`EXACT_BETWEENNESS_NODE_LIMIT`] nodes and sampled above it.
 pub fn centrality_report(
     data: &InvestigationData,
     params: PageRankParams,
     sort: CentralitySort,
     top: Option<usize>,
 ) -> Result<CentralityReport, GraphIntelError> {
-    let pagerank_report = pagerank(data, params)?;
-    let betweenness = betweenness_centrality(data, true);
-    let k_core = k_core_decomposition(data);
+    centrality_report_with_control(data, params, sort, top, None, None)
+}
+
+/// Same as [`centrality_report`], with optional cancellation and progress.
+pub fn centrality_report_with_control(
+    data: &InvestigationData,
+    params: PageRankParams,
+    sort: CentralitySort,
+    top: Option<usize>,
+    cancel: Option<&AtomicBool>,
+    mut progress: Option<&mut dyn FnMut(CentralityProgress)>,
+) -> Result<CentralityReport, GraphIntelError> {
+    check_cancelled(cancel)?;
+    let pagerank_report =
+        pagerank_with_control(data, params, cancel, reborrow_progress(&mut progress))?;
     let adjacency = build_undirected_simple(data);
+    let node_count = adjacency.len();
+    let sample = if node_count > EXACT_BETWEENNESS_NODE_LIMIT {
+        Some((BETWEENNESS_SAMPLE_PIVOTS, BETWEENNESS_SAMPLE_SEED))
+    } else {
+        None
+    };
+    let betweenness =
+        brandes_betweenness(data, true, sample, cancel, reborrow_progress(&mut progress))?;
+    report_progress(
+        &mut progress,
+        CentralityProgress {
+            phase: CentralityPhase::KCore,
+            completed: 0,
+            total: 1,
+        },
+    );
+    let k_core = k_core_decomposition_with_control(data, cancel)?;
+    report_progress(
+        &mut progress,
+        CentralityProgress {
+            phase: CentralityPhase::KCore,
+            completed: 1,
+            total: 1,
+        },
+    );
     let edge_count = count_simple_undirected_edges(&adjacency);
+    let entity_by_id: HashMap<Uuid, _> = data
+        .entities
+        .iter()
+        .map(|entity| (entity.id, entity))
+        .collect();
     let mut entities: Vec<EntityCentrality> = adjacency
         .keys()
         .filter_map(|entity_id| {
-            let entity = data
-                .entities
-                .iter()
-                .find(|entity| entity.id == *entity_id)?;
+            let entity = entity_by_id.get(entity_id)?;
             Some(EntityCentrality {
                 entity_id: *entity_id,
                 kind: entity.kind.as_str().to_string(),
                 value: entity.value.clone(),
                 degree: adjacency.get(entity_id).map(|set| set.len()).unwrap_or(0),
                 pagerank: pagerank_report.ranks.get(entity_id).copied().unwrap_or(0.0),
-                betweenness: betweenness.get(entity_id).copied().unwrap_or(0.0),
+                betweenness: betweenness.scores.get(entity_id).copied().unwrap_or(0.0),
                 core_number: k_core.core_numbers.get(entity_id).copied().unwrap_or(0),
             })
         })
@@ -860,6 +1151,7 @@ pub fn centrality_report(
         iterations: pagerank_report.iterations,
         converged: pagerank_report.converged,
         entities,
+        betweenness_method: betweenness.method,
     })
 }
 
@@ -2502,5 +2794,131 @@ mod tests {
                 .iter()
                 .any(|community| { community.members.contains(&secret) })
         );
+    }
+
+    #[test]
+    fn small_graphs_keep_exact_betweenness_and_method_exact() {
+        let (data, _, _) = barbell_fixture();
+        let exact = betweenness_centrality(&data, true);
+        let report = centrality_report(
+            &data,
+            PageRankParams::default(),
+            CentralitySort::Betweenness,
+            None,
+        )
+        .expect("report");
+        assert_eq!(report.betweenness_method, BetweennessMethod::Exact);
+        for row in &report.entities {
+            let expected = exact[&row.entity_id];
+            assert!(
+                (row.betweenness - expected).abs() < 1e-15,
+                "{} vs {expected}",
+                row.betweenness
+            );
+        }
+        let json = serde_json::to_value(&report).expect("json");
+        assert_eq!(json["method"], "exact");
+        assert!(json.get("pivots").is_none());
+    }
+
+    #[test]
+    fn graphs_above_exact_limit_use_seeded_sampled_betweenness() {
+        let data = path_graph(EXACT_BETWEENNESS_NODE_LIMIT + 1);
+        let first = centrality_report(
+            &data,
+            PageRankParams::default(),
+            CentralitySort::Betweenness,
+            None,
+        )
+        .expect("first");
+        let second = centrality_report(
+            &data,
+            PageRankParams::default(),
+            CentralitySort::Betweenness,
+            None,
+        )
+        .expect("second");
+        assert_eq!(first, second);
+        match first.betweenness_method {
+            BetweennessMethod::Sampled {
+                pivots,
+                seed,
+                estimated_error,
+            } => {
+                assert_eq!(pivots, BETWEENNESS_SAMPLE_PIVOTS);
+                assert_eq!(seed, BETWEENNESS_SAMPLE_SEED);
+                assert!(estimated_error.is_finite() && estimated_error > 0.0);
+            }
+            BetweennessMethod::Exact => panic!("expected sampled betweenness"),
+        }
+        let json = serde_json::to_value(&first).expect("json");
+        assert_eq!(json["method"], "sampled");
+        assert_eq!(json["pivots"], BETWEENNESS_SAMPLE_PIVOTS);
+        assert_eq!(json["seed"], BETWEENNESS_SAMPLE_SEED);
+        assert!(json["estimated_error"].as_f64().is_some());
+    }
+
+    #[test]
+    fn sampled_betweenness_with_every_node_matches_exact_scores() {
+        let (data, _, _) = barbell_fixture();
+        let exact = betweenness_centrality(&data, true);
+        let sampled =
+            sampled_betweenness_centrality(&data, true, exact.len(), BETWEENNESS_SAMPLE_SEED, None)
+                .expect("sampled");
+        for (id, score) in &exact {
+            let actual = sampled.scores[id];
+            assert!((actual - score).abs() < 1e-12, "{id}: {actual} vs {score}");
+        }
+    }
+
+    #[test]
+    fn centrality_computation_honours_cancellation() {
+        let (data, _, _) = barbell_fixture();
+        let cancel = std::sync::atomic::AtomicBool::new(true);
+        let err = centrality_report_with_control(
+            &data,
+            PageRankParams::default(),
+            CentralitySort::PageRank,
+            None,
+            Some(&cancel),
+            None,
+        )
+        .expect_err("cancelled");
+        assert_eq!(err, GraphIntelError::Cancelled);
+    }
+
+    fn path_graph(node_count: usize) -> InvestigationData {
+        let inv = uid(90);
+        let nodes: Vec<Uuid> = (0..node_count)
+            .map(|index| uid(1_000 + index as u128))
+            .collect();
+        let entities = nodes
+            .iter()
+            .enumerate()
+            .map(|(index, id)| {
+                entity_with_id(
+                    *id,
+                    EntityKind::Domain,
+                    &format!("p{index}.example"),
+                    (index + 1) as i64,
+                    inv,
+                )
+            })
+            .collect();
+        let relationships = nodes
+            .windows(2)
+            .enumerate()
+            .map(|(index, pair)| {
+                edge_with_id(
+                    uid(10_000 + index as u128),
+                    pair[0],
+                    pair[1],
+                    "linked_to",
+                    (index + 1) as i64,
+                    inv,
+                )
+            })
+            .collect();
+        empty_data(entities, relationships)
     }
 }

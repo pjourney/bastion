@@ -25,6 +25,7 @@ export function workbenchCentrality(view: GraphWorkbenchView): CentralityReport 
     max_core: 0,
     iterations: 0,
     converged: true,
+    method: "exact",
   };
 }
 

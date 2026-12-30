@@ -1623,13 +1623,48 @@ export interface EntityCentralityView {
   core_number: number;
 }
 
-export interface CentralityReport {
+export type BetweennessMethodExact = {
+  method: "exact";
+};
+
+export type BetweennessMethodSampled = {
+  method: "sampled";
+  pivots: number;
+  seed: number;
+  estimated_error: number;
+};
+
+export type BetweennessMethod = BetweennessMethodExact | BetweennessMethodSampled;
+
+export type CentralityReport = {
   entities: EntityCentralityView[];
   entity_count: number;
   edge_count: number;
   max_core: number;
   iterations: number;
   converged: boolean;
+} & BetweennessMethod;
+
+export type CentralityJobStatus =
+  | "queued"
+  | "running"
+  | "succeeded"
+  | "failed"
+  | "cancelled";
+
+export interface CentralityJobProgress {
+  phase: "pagerank" | "betweenness" | "k_core";
+  completed: number;
+  total: number;
+}
+
+export interface CentralityJobView {
+  job_id: string;
+  investigation_id: string;
+  status: CentralityJobStatus;
+  progress: CentralityJobProgress;
+  report: CentralityReport | null;
+  error: string | null;
 }
 
 export interface CommunityMemberView {

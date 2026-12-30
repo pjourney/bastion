@@ -31,6 +31,9 @@ pub fn render_graphml(prepared: &PreparedExport) -> String {
     out.push_str(
         "  <key id=\"n_betweenness\" for=\"node\" attr.name=\"betweenness\" attr.type=\"double\"/>\n",
     );
+    out.push_str(
+        "  <key id=\"n_betweenness_method\" for=\"node\" attr.name=\"betweenness_method\" attr.type=\"string\"/>\n",
+    );
     out.push_str("  <key id=\"n_k_core\" for=\"node\" attr.name=\"k_core\" attr.type=\"int\"/>\n");
     out.push_str(
         "  <key id=\"n_community\" for=\"node\" attr.name=\"community\" attr.type=\"int\"/>\n",
@@ -69,6 +72,11 @@ pub fn render_graphml(prepared: &PreparedExport) -> String {
         push_data(&mut out, "n_admiralty", &admiralty);
         push_data(&mut out, "n_pagerank", &format!("{pagerank:.8}"));
         push_data(&mut out, "n_betweenness", &format!("{betweenness:.8}"));
+        push_data(
+            &mut out,
+            "n_betweenness_method",
+            &analytics.betweenness_method_label(),
+        );
         push_data(&mut out, "n_k_core", &k_core.to_string());
         push_data(&mut out, "n_community", &community.to_string());
         out.push_str("    </node>\n");

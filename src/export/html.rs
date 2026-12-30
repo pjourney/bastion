@@ -50,6 +50,10 @@ pub fn render_html_dossier(prepared: &PreparedExport) -> String {
     out.push_str("</ul>\n</section>\n");
 
     out.push_str("<section>\n<h2>Entities</h2>\n");
+    out.push_str(&format!(
+        "<p class=\"meta\">PageRank and k-core are exact. Betweenness: {}.</p>\n",
+        escape_html(&analytics.betweenness_method_label())
+    ));
     out.push_str("<table>\n<thead><tr><th>Kind</th><th>Value</th><th>Label</th><th>Provenance</th><th>Marking</th><th>Admiralty</th><th>PageRank</th><th>Betweenness</th><th>k-core</th><th>Community</th></tr></thead>\n<tbody>\n");
     for entity in &data.entities {
         let marking = investigation.marking.restrict(entity.marking());

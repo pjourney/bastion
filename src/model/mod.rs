@@ -341,15 +341,19 @@ pub use graph::{
     layout_columns, merge_search_results, offset_hops, search_around,
 };
 pub use graph_intel::{
-    ArticulationPoint, BridgeEdge, BridgesReport, CentralityReport, CentralitySort, CommonNeighbor,
+    ArticulationPoint, BETWEENNESS_SAMPLE_DELTA, BETWEENNESS_SAMPLE_PIVOTS,
+    BETWEENNESS_SAMPLE_SEED, BetweennessMethod, BetweennessScores, BridgeEdge, BridgesReport,
+    CentralityPhase, CentralityProgress, CentralityReport, CentralitySort, CommonNeighbor,
     CommonNeighborsReport, Community, CommunityReport, ComponentSummary, ComponentsReport,
     DEFAULT_COMMUNITY_MAX_ITERATIONS, DEFAULT_MAX_HOPS, DEFAULT_MAX_PATHS,
     DEFAULT_PAGERANK_DAMPING, DEFAULT_PAGERANK_MAX_ITERATIONS, DEFAULT_PAGERANK_TOLERANCE,
-    EntityCentrality, GraphIntelError, GraphPath, HubSummary, KCoreReport, MAX_COMPONENT_HUBS,
-    MAX_PATHS_LIMIT, PAGERANK_SUM_TOLERANCE, PageRankParams, PageRankReport, PathDirection,
-    PathStep, ShortestPathsReport, betweenness_centrality, centrality_report, common_neighbors,
-    connected_components, detect_communities, find_bridges_and_articulations, k_core_decomposition,
-    pagerank, shortest_paths,
+    EXACT_BETWEENNESS_NODE_LIMIT, EntityCentrality, GraphIntelError, GraphPath, HubSummary,
+    KCoreReport, MAX_COMPONENT_HUBS, MAX_PATHS_LIMIT, PAGERANK_SUM_TOLERANCE, PageRankParams,
+    PageRankReport, PathDirection, PathStep, SAMPLED_BETWEENNESS_SPEARMAN_MIN,
+    SAMPLED_BETWEENNESS_TOP20_OVERLAP_MIN, ShortestPathsReport, betweenness_centrality,
+    centrality_report, centrality_report_with_control, common_neighbors, connected_components,
+    detect_communities, find_bridges_and_articulations, k_core_decomposition, pagerank,
+    sampled_betweenness_centrality, shortest_paths,
 };
 pub use graph_workbench::{
     DEFAULT_WORKBENCH_HOPS, GraphWorkbenchEdge, GraphWorkbenchError, GraphWorkbenchNode,

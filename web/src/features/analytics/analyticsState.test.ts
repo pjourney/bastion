@@ -87,6 +87,7 @@ function sampleCentrality(): CentralityReport {
     max_core: 2,
     iterations: 10,
     converged: true,
+    method: "exact",
   };
 }
 

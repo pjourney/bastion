@@ -68,7 +68,10 @@ token = ""
 | `GET` | `/v1/investigations/{id}/graph/predict?entity_id=&min_common=&limit=&max_marking=&as_of=` | Deterministic missing-edge link prediction (Adamic–Adar / Jaccard / preferential attachment). Analytical lead only (`provenance: ANL`); response flags `analytical_lead_only` / `never_auto_link` / `never_writes_store`. Invalid `limit` / `min_common` / `max_marking` / timestamp → **400**; unknown entity or investigation → **404** |
 | `GET` | `/v1/investigations/{id}/graph/components?as_of=…&max_marking=` | Weakly connected components (optional TLP ceiling) |
 | `GET` | `/v1/investigations/{id}/graph/bridges?as_of=…&max_marking=` | Bridges and articulation points (optional TLP ceiling) |
-| `GET` | `/v1/investigations/{id}/graph/centrality?top=&directed=&as_of=&known_at=&max_marking=` | PageRank, betweenness, k-core (optional marking ceiling) |
+| `GET` | `/v1/investigations/{id}/graph/centrality?top=&directed=&as_of=&known_at=&max_marking=` | PageRank, betweenness, k-core (optional marking ceiling). JSON `method` is `exact` or `sampled` with `pivots`, `seed`, and `estimated_error`. Exact Brandes at ≤ 2,000 nodes; sampled above that. PageRank and k-core stay exact |
+| `POST` | `/v1/investigations/{id}/graph/centrality/jobs?top=&directed=&as_of=&known_at=&max_marking=` | Start a cancellable centrality job; returns `job_id`, `status`, and `progress` |
+| `GET` | `/v1/investigations/{id}/graph/centrality/jobs/{job_id}` | Poll job `status`, `progress` (`phase`, `completed`, `total`), and `report` when succeeded |
+| `POST` | `/v1/investigations/{id}/graph/centrality/jobs/{job_id}/cancel` | Request cancellation of a queued or running centrality job |
 | `GET` | `/v1/investigations/{id}/graph/communities?min_size=&as_of=&known_at=&max_marking=` | Deterministic Label Propagation communities + modularity |
 | `GET` | `/v1/investigations/{id}/graph/motifs?min_star_degree=&min_shared_pivots=&limit=&as_of=&known_at=&max_marking=` | Triangles / stars / shared-pivot bicliques. Out-of-range bounds → **400** |
 | `GET` | `/v1/investigations/{id}/graph/cycles?directed=&undirected=&max_len=&limit=&as_of=&known_at=&max_marking=` | Bounded simple cycles (directed default). `max_len` outside 2..=8 or `limit` outside 1..=500 → **400** |
