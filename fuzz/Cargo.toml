@@ -1,0 +1,85 @@
+[package]
+name = "bastion-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+bastion = { path = ".." }
+
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "archive"
+path = "fuzz_targets/archive.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "stix"
+path = "fuzz_targets/stix.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "batch"
+path = "fuzz_targets/batch.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "playbook"
+path = "fuzz_targets/playbook.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "oql"
+path = "fuzz_targets/oql.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pcap"
+path = "fuzz_targets/pcap.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "binary"
+path = "fuzz_targets/binary.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "yara"
+path = "fuzz_targets/yara.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mcp_result"
+path = "fuzz_targets/mcp_result.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dump_seeds"
+path = "dump_seeds.rs"
+test = false
+doc = false
+bench = false

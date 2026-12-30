@@ -32,6 +32,17 @@ pub fn require_timeout_seconds(seconds: u64, field: &str) -> Result<()> {
     Ok(())
 }
 
+/// Rejects a byte cap that is zero or larger than [`MAX_IMPORT_CAP_BYTES`].
+pub fn require_byte_cap(bytes: u64, field: &str) -> Result<()> {
+    if bytes == 0 {
+        bail!("{field} must be at least 1");
+    }
+    if bytes > MAX_IMPORT_CAP_BYTES {
+        bail!("{field} = {bytes} is too large; maximum is {MAX_IMPORT_CAP_BYTES} bytes");
+    }
+    Ok(())
+}
+
 pub const DEFAULT_USER_AGENT: &str = concat!(
     "bastion/",
     env!("CARGO_PKG_VERSION"),
@@ -50,7 +61,11 @@ const DEFAULT_MAX_FILE_IMPORT_BYTES: u64 = 512 * 1024 * 1024;
 const DEFAULT_REPOSITORY_HISTORY_DEPTH: u32 = 200;
 const DEFAULT_MAX_SUBDOMAINS: u32 = 80;
 const DEFAULT_MAX_USERNAME_PROFILES: u32 = 8;
-pub const DEFAULT_MAX_INGEST_BYTES: u64 = 20 * 1024 * 1024;
+/// Default `collectors.max_ingest_bytes`. Matches the STIX / batch parse defaults so
+/// `bastion ingest` can re-read a 100k-entity export.
+pub const DEFAULT_MAX_INGEST_BYTES: u64 = crate::ingest::DEFAULT_MAX_BYTES;
+/// Inclusive upper bound for import and ingest byte caps (2 GiB).
+pub const MAX_IMPORT_CAP_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -67,6 +82,8 @@ pub struct Config {
     pub storage: StorageConfig,
     /// What the built-in collectors fetch, and how many jobs may run at once.
     pub collectors: CollectorConfig,
+    /// Caps for archive import and STIX / evidence-batch parse.
+    pub import: ImportConfig,
     /// Built-in tools to hide, and passive programs you add yourself.
     pub tools: ToolsConfig,
     /// Local actor recorded on audit rows. Empty values fall back to the environment.
@@ -280,6 +297,28 @@ impl Default for CollectorConfig {
             external: Vec::new(),
             api: Vec::new(),
             geo_db_path: None,
+        }
+    }
+}
+
+/// Caps applied when importing an investigation archive or parsing STIX / batch JSON.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ImportConfig {
+    /// Largest investigation archive JSON `bastion import` will accept.
+    pub max_archive_bytes: u64,
+    /// Largest STIX 2.1 document ingest will parse.
+    pub max_stix_bytes: u64,
+    /// Largest evidence-batch JSON ingest will parse.
+    pub max_batch_bytes: u64,
+}
+
+impl Default for ImportConfig {
+    fn default() -> Self {
+        Self {
+            max_archive_bytes: crate::exchange::MAX_ARCHIVE_JSON_BYTES as u64,
+            max_stix_bytes: crate::ingest::DEFAULT_MAX_BYTES,
+            max_batch_bytes: crate::ingest::DEFAULT_MAX_BYTES,
         }
     }
 }
@@ -532,6 +571,12 @@ allow_private_redirects = false
 # data_dir = "~/osint-data"
 max_file_import_bytes = 536870912
 
+[import]
+# Defaults sit above the synth 100k-entity archive and STIX exports. See docs/security-testing.md.
+max_archive_bytes = 536870912
+max_stix_bytes = 536870912
+max_batch_bytes = 536870912
+
 [collectors]
 fetch_robots = true
 check_www = true
@@ -539,7 +584,7 @@ max_concurrent_jobs = 4
 repository_history_depth = 200
 max_subdomains = 80
 max_username_profiles = 8
-max_ingest_bytes = 20971520
+max_ingest_bytes = 536870912
 # Optional local geo database. JSON `{ "records": [{ "network", "country", "latitude", "longitude" }] }`
 # or an MMDB file. Lookups stay on disk; missing files degrade without crashing.
 # geo_db_path = "/var/lib/bastion/GeoLite2-City.mmdb"
@@ -656,8 +701,20 @@ impl Config {
     pub fn parse(text: &str) -> Result<Config> {
         let config: Config = toml::from_str(text)?;
         config.validate_timeouts()?;
+        config.validate_byte_caps()?;
         crate::mcp::client::validate_mcp_config(&config.mcp)?;
         Ok(config)
+    }
+
+    fn validate_byte_caps(&self) -> Result<()> {
+        require_byte_cap(self.import.max_archive_bytes, "import.max_archive_bytes")?;
+        require_byte_cap(self.import.max_stix_bytes, "import.max_stix_bytes")?;
+        require_byte_cap(self.import.max_batch_bytes, "import.max_batch_bytes")?;
+        require_byte_cap(
+            self.collectors.max_ingest_bytes,
+            "collectors.max_ingest_bytes",
+        )?;
+        Ok(())
     }
 
     fn validate_timeouts(&self) -> Result<()> {
@@ -884,6 +941,40 @@ parser = "hostnames"
         assert_eq!(zero, Duration::from_secs(0));
         let one = duration_from_secs(1);
         assert_eq!(one, Duration::from_secs(1));
+    }
+
+    #[test]
+    fn import_caps_parse_and_reject_invalid_values() {
+        let parsed = Config::parse(
+            "[import]\nmax_archive_bytes = 1048576\nmax_stix_bytes = 2097152\nmax_batch_bytes = 3145728\n",
+        )
+        .expect("import caps");
+        assert_eq!(parsed.import.max_archive_bytes, 1_048_576);
+        assert_eq!(parsed.import.max_stix_bytes, 2_097_152);
+        assert_eq!(parsed.import.max_batch_bytes, 3_145_728);
+
+        let zero = Config::parse("[import]\nmax_archive_bytes = 0\n").expect_err("zero");
+        assert!(
+            zero.to_string().contains("import.max_archive_bytes"),
+            "{zero}"
+        );
+
+        let huge = Config::parse("[import]\nmax_stix_bytes = 2147483649\n").expect_err("too large");
+        let huge_text = huge.to_string();
+        assert!(huge_text.contains("import.max_stix_bytes"), "{huge_text}");
+        assert!(huge_text.contains("too large"), "{huge_text}");
+
+        let unknown = Config::parse("[import]\nmax_archive_bytes = 1024\nextra = 1\n")
+            .expect_err("unknown field");
+        assert!(
+            unknown.to_string().contains("extra") || unknown.to_string().contains("unknown"),
+            "{unknown}"
+        );
+
+        require_byte_cap(1, "import.max_batch_bytes").expect("min");
+        require_byte_cap(MAX_IMPORT_CAP_BYTES, "import.max_batch_bytes").expect("max");
+        assert!(require_byte_cap(0, "import.max_batch_bytes").is_err());
+        assert!(require_byte_cap(MAX_IMPORT_CAP_BYTES + 1, "import.max_batch_bytes").is_err());
     }
 
     #[test]

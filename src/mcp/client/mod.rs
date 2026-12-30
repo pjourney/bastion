@@ -14,7 +14,8 @@ pub use call::{McpCallOutcome, McpCallRequest, apply_external_entity, execute_mc
 pub use classify::{classify_tool, refuse_unclassified_or_active};
 pub use fence::{fence_untrusted, neutralize_fence_markers};
 pub use session::{
-    ConfiguredServerSummary, DiscoveredServer, discover_server, list_configured_servers,
+    BoundedToolResult, ConfiguredServerSummary, DEFAULT_MCP_RESULT_BYTES, DiscoveredServer,
+    discover_server, list_configured_servers, parse_arguments, parse_tool_result_json,
 };
 pub use studio::{McpConnectorsStudioView, connectors_studio_view};
 pub use types::{

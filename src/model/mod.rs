@@ -152,9 +152,9 @@ pub use batch::{
 };
 pub use binary::{
     BinaryAnalysisReport, BinaryPromoteReport, BinaryPromoteRequest, BinaryPromotedEntity,
-    MAX_BINARY_BYTES, analyze_binary, decode_binary_base64, sample_binary_filename,
-    sample_elf64_bytes, sample_high_entropy_elf64, sample_pe64_bytes, sample_wx_elf64,
-    validate_binary_promote,
+    MAX_BINARY_BYTES, MAX_BINARY_SECTIONS, MAX_BINARY_STRINGS, analyze_binary,
+    decode_binary_base64, sample_binary_filename, sample_elf64_bytes, sample_high_entropy_elf64,
+    sample_pe64_bytes, sample_wx_elf64, validate_binary_promote,
 };
 pub use blindspot_analysis::{
     BlindSpotCategory, BlindSpotCategoryCounts, BlindSpotCategoryScore, BlindSpotFinding,
@@ -445,9 +445,9 @@ pub use operations::{
     MAX_RECENT_ACTIVITY_LIMIT, OperationsKpis, OperationsOverviewView, RecentAuditActivityItem,
 };
 pub use oql::{
-    MAX_DEPTH, MAX_HOPS, MIN_HOPS, OqlEvalContext, OqlEvalError, OqlExpr, OqlMatch, OqlOrderDir,
-    OqlOrderKey, OqlParseError, OqlPredicate, OqlQuery, SavedView, evaluate_oql, parse_oql,
-    run_oql, stricter_marking,
+    MAX_DEPTH, MAX_HOPS, MAX_OQL_BYTES, MAX_OQL_LIMIT, MIN_HOPS, OqlEvalContext, OqlEvalError,
+    OqlExpr, OqlMatch, OqlOrderDir, OqlOrderKey, OqlParseError, OqlPredicate, OqlQuery, SavedView,
+    evaluate_oql, parse_oql, print_oql, run_oql, stricter_marking,
 };
 pub use page::{Page, PageKind};
 pub use pathfinding::{
@@ -469,9 +469,9 @@ pub use pattern_of_life::{
 };
 pub use pcap::{
     MAX_PCAP_BYTES, MAX_PCAP_FILTER_CHARS, MAX_PCAP_HEX_BYTES, MAX_PCAP_HTTP_BODY_BYTES,
-    MAX_PCAP_PACKETS, MAX_PCAP_RETURNED_PACKETS, PcapAnalysisReport, PcapError, PcapField,
-    PcapFlow, PcapIocs, PcapLayer, PcapPacket, PcapPromotePlan, PcapPromoteSelection,
-    PcapProtocolRow, analyze_pcap, decode_pcap_base64, encode_pcap_base64,
+    MAX_PCAP_PACKETS, MAX_PCAP_RETURNED_PACKETS, MAX_PCAPNG_INTERFACES, PcapAnalysisReport,
+    PcapError, PcapField, PcapFlow, PcapIocs, PcapLayer, PcapPacket, PcapPromotePlan,
+    PcapPromoteSelection, PcapProtocolRow, analyze_pcap, decode_pcap_base64, encode_pcap_base64,
     promote_pcap_iocs_to_case, sample_pcap_bytes, sample_pcapng_bytes, validate_display_filter,
 };
 pub use pivot::{

@@ -723,4 +723,163 @@ mod tests {
         assert!(around.edges.len() <= 400);
         assert!(around.uncapped_node_count >= around.nodes.len());
     }
+
+    /// Pretty Format 6 archive size of the synth 100k case, measured for cap headroom.
+    const SYNTH_100K_ARCHIVE_BYTES: usize = 250_578_577;
+    /// Pretty STIX 2.1 export size of the synth 100k case, measured for cap headroom.
+    const SYNTH_100K_STIX_BYTES: u64 = 224_511_504;
+    /// Previous archive JSON cap that could not re-import a 100k export.
+    const PREVIOUS_ARCHIVE_CAP_BYTES: usize = 32 * 1024 * 1024;
+    /// Previous STIX / batch cap that could not re-import a 10k STIX export.
+    const PREVIOUS_STIX_CAP_BYTES: usize = 20 * 1024 * 1024;
+
+    #[test]
+    fn default_import_caps_have_headroom_above_synth_100k_exports() {
+        const {
+            assert!(crate::exchange::MAX_ARCHIVE_JSON_BYTES > SYNTH_100K_ARCHIVE_BYTES);
+            assert!(crate::ingest::DEFAULT_MAX_BYTES > SYNTH_100K_STIX_BYTES);
+            assert!(
+                crate::exchange::MAX_ARCHIVE_JSON_BYTES
+                    >= SYNTH_100K_ARCHIVE_BYTES.saturating_mul(2)
+            );
+            assert!(crate::ingest::DEFAULT_MAX_BYTES >= SYNTH_100K_STIX_BYTES.saturating_mul(2));
+        }
+        assert_eq!(
+            crate::config::Config::default().import.max_archive_bytes,
+            crate::exchange::MAX_ARCHIVE_JSON_BYTES as u64
+        );
+        assert_eq!(
+            crate::config::Config::default().import.max_stix_bytes,
+            crate::ingest::DEFAULT_MAX_BYTES
+        );
+        assert_eq!(
+            crate::config::Config::default().collectors.max_ingest_bytes,
+            crate::ingest::DEFAULT_MAX_BYTES
+        );
+    }
+
+    #[test]
+    fn import_cap_errors_name_size_limit_and_config_key() {
+        let archive_error = crate::exchange::parse_archive_json_with_limit("{}", 1)
+            .expect_err("archive cap")
+            .to_string();
+        assert!(archive_error.contains("2 bytes"), "{archive_error}");
+        assert!(
+            archive_error.contains("maximum is 1 bytes"),
+            "{archive_error}"
+        );
+        assert!(
+            archive_error.contains(crate::exchange::ARCHIVE_BYTES_CONFIG_KEY),
+            "{archive_error}"
+        );
+
+        let stix_error = crate::ingest::parse_stix_with_limit("{}", "cap", 1)
+            .expect_err("stix cap")
+            .to_string();
+        assert!(stix_error.contains("2 bytes"), "{stix_error}");
+        assert!(stix_error.contains("maximum is 1 bytes"), "{stix_error}");
+        assert!(
+            stix_error.contains(crate::ingest::STIX_BYTES_CONFIG_KEY),
+            "{stix_error}"
+        );
+
+        let batch_error = crate::ingest::parse_batch_json_with_limit(b"{}", "cap", 1)
+            .expect_err("batch cap")
+            .to_string();
+        assert!(batch_error.contains("2 bytes"), "{batch_error}");
+        assert!(batch_error.contains("maximum is 1 bytes"), "{batch_error}");
+        assert!(
+            batch_error.contains(crate::ingest::BATCH_BYTES_CONFIG_KEY),
+            "{batch_error}"
+        );
+    }
+
+    #[test]
+    fn synth_10k_export_import_round_trips_under_default_caps() {
+        round_trip_synth_export(10_000);
+    }
+
+    /// Synth 100k archive export/import is too slow for pull-request CI.
+    /// Run with `cargo test --lib synth_100k_export_import -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "synth 100k archive export/import is too slow for pull-request CI"]
+    fn synth_100k_export_import_round_trips_under_default_caps() {
+        round_trip_synth_export(100_000);
+    }
+
+    fn round_trip_synth_export(entity_count: usize) {
+        let case = generate_case(SynthSpec::new(entity_count));
+        let manifest = crate::exchange::ArchiveManifest::from_data(
+            case.data.clone(),
+            None,
+            "2024-06-15T12:00:00.000+00:00".into(),
+        );
+        let archive_json =
+            crate::exchange::serialize_archive_manifest(&manifest).expect("archive json");
+        assert!(
+            archive_json.len() <= crate::exchange::MAX_ARCHIVE_JSON_BYTES,
+            "archive export is {} bytes; default cap is {}",
+            archive_json.len(),
+            crate::exchange::MAX_ARCHIVE_JSON_BYTES
+        );
+        if entity_count >= 100_000 {
+            assert!(
+                archive_json.len() > PREVIOUS_ARCHIVE_CAP_BYTES,
+                "100k archive should exceed the previous 32 MiB cap"
+            );
+        }
+        let parsed = crate::exchange::parse_archive_json(&archive_json).expect("parse archive");
+        assert_eq!(parsed.data.entities.len(), case.data.entities.len());
+        assert_eq!(
+            parsed.data.relationships.len(),
+            case.data.relationships.len()
+        );
+
+        let stix = serde_json::to_string_pretty(&crate::ingest::export_stix_bundle(&case.data))
+            .expect("stix");
+        assert!(
+            (stix.len() as u64) <= crate::ingest::DEFAULT_MAX_BYTES,
+            "STIX export is {} bytes; default cap is {}",
+            stix.len(),
+            crate::ingest::DEFAULT_MAX_BYTES
+        );
+        if entity_count >= 10_000 {
+            assert!(
+                stix.len() > PREVIOUS_STIX_CAP_BYTES,
+                "synth STIX export should exceed the previous 20 MiB cap"
+            );
+        }
+        crate::ingest::parse_stix(&stix, "synth-round-trip").expect("parse stix");
+
+        let directory = tempfile::tempdir().expect("tempdir");
+        let mut store = crate::storage::Store::open_in_memory().expect("store");
+        insert_case(&mut store, &case).expect("insert");
+        let files_root = directory.path().join("files");
+        std::fs::create_dir_all(&files_root).expect("files");
+        let export_dir = directory.path().join("archive");
+        crate::exchange::export_investigation(
+            &mut store,
+            case.data.investigation.id,
+            &files_root,
+            &export_dir,
+        )
+        .expect("export");
+        let exported_len = std::fs::metadata(export_dir.join(crate::exchange::MANIFEST_NAME))
+            .expect("manifest")
+            .len();
+        assert!(exported_len <= crate::exchange::MAX_ARCHIVE_JSON_BYTES as u64);
+
+        let mut imported = crate::storage::Store::open_in_memory().expect("imported");
+        let paths = crate::paths::AppPaths::new(
+            directory.path().join("cfg"),
+            directory.path().join("data"),
+        );
+        paths.ensure_dirs().expect("dirs");
+        let data = crate::exchange::import_investigation(&mut imported, &export_dir, &paths, false)
+            .expect("import");
+        assert_eq!(data.entities.len(), case.data.entities.len());
+        assert_eq!(data.relationships.len(), case.data.relationships.len());
+        assert_eq!(data.sources.len(), case.data.sources.len());
+        assert_eq!(data.findings.len(), case.data.findings.len());
+    }
 }

@@ -14,6 +14,8 @@ We will acknowledge receipt as soon as we can and work on a fix before any publi
 
 CI runs `cargo audit` on every pull request. Dependabot opens weekly PRs for Cargo and GitHub Actions. That does not replace a private report for a vulnerability in Bastion itself.
 
+Parser hardening is described in [docs/security-testing.md](docs/security-testing.md). Pull requests run deterministic property tests for the untrusted parsers. A weekly workflow fuzzes those parsers and uploads crash artifacts; it does not block merges.
+
 ## What Bastion does
 
 Bastion is a local investigation notebook for observation, monitoring, and diagnosis. It:
@@ -69,4 +71,5 @@ Built-in collectors do not need API keys. Optional URLScan / OTX wrappers read `
 
 - [User guide — using it responsibly](docs/guide.md#using-it-responsibly)
 - [Architecture — principles](docs/ARCHITECTURE.md#principles)
+- [Security testing](docs/security-testing.md)
 - [Contributing](CONTRIBUTING.md)

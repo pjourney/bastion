@@ -289,3 +289,4 @@ Database rows store **relative** paths inside the investigation directory, so an
 - [Phased roadmap](../PHASED_ROADMAP.md)
 - [Contributing](../CONTRIBUTING.md)
 - [Security policy](../SECURITY.md)
+- [Security testing](security-testing.md)

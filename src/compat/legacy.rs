@@ -93,38 +93,43 @@ pub fn normalize_graph_lens_description(description: &str) -> String {
 }
 
 /// Rewrites retired STIX custom properties and object types in place.
+///
+/// Walks the tree iteratively so a hostile nested document cannot overflow the stack.
 pub fn normalize_stix_value(value: &mut Value) {
-    match value {
-        Value::Object(map) => {
-            let keys: Vec<String> = map.keys().cloned().collect();
-            for key in keys {
-                if let Some(rest) = key.strip_prefix(STIX_PROPERTY_PREFIX)
-                    && let Some(entry) = map.remove(&key)
+    let mut stack = vec![value];
+    while let Some(current) = stack.pop() {
+        match current {
+            Value::Object(map) => {
+                let keys: Vec<String> = map.keys().cloned().collect();
+                for key in keys {
+                    if let Some(rest) = key.strip_prefix(STIX_PROPERTY_PREFIX)
+                        && let Some(entry) = map.remove(&key)
+                    {
+                        map.insert(format!("{CURRENT_STIX_PROPERTY_PREFIX}{rest}"), entry);
+                    }
+                }
+                if let Some(Value::String(kind)) = map.get_mut("type")
+                    && let Some(rest) = kind.strip_prefix(STIX_TYPE_PREFIX)
                 {
-                    map.insert(format!("{CURRENT_STIX_PROPERTY_PREFIX}{rest}"), entry);
+                    *kind = format!("{CURRENT_STIX_TYPE_PREFIX}{rest}");
+                }
+                if let Some(id) = map.get_mut("id")
+                    && let Value::String(text) = id
+                    && let Some(rest) = text.strip_prefix(STIX_TYPE_PREFIX)
+                {
+                    *text = format!("{CURRENT_STIX_TYPE_PREFIX}{rest}");
+                }
+                for child in map.values_mut() {
+                    stack.push(child);
                 }
             }
-            if let Some(Value::String(kind)) = map.get_mut("type")
-                && let Some(rest) = kind.strip_prefix(STIX_TYPE_PREFIX)
-            {
-                *kind = format!("{CURRENT_STIX_TYPE_PREFIX}{rest}");
+            Value::Array(items) => {
+                for item in items {
+                    stack.push(item);
+                }
             }
-            if let Some(id) = map.get_mut("id")
-                && let Value::String(text) = id
-                && let Some(rest) = text.strip_prefix(STIX_TYPE_PREFIX)
-            {
-                *text = format!("{CURRENT_STIX_TYPE_PREFIX}{rest}");
-            }
-            for child in map.values_mut() {
-                normalize_stix_value(child);
-            }
+            _ => {}
         }
-        Value::Array(items) => {
-            for item in items {
-                normalize_stix_value(item);
-            }
-        }
-        _ => {}
     }
 }
 
