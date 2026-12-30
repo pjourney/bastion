@@ -67,11 +67,17 @@ pub mod mcp;
 pub mod model;
 pub mod oql;
 pub mod paths;
+#[cfg(test)]
+mod perf_guard;
 pub mod playbook;
 pub mod query;
 pub mod report;
 pub mod sanitize;
 pub mod storage;
+/// Deterministic synthetic investigations for tests and benches. Not compiled into
+/// default library or release builds.
+#[cfg(any(test, feature = "synth"))]
+pub mod synth;
 pub mod tools;
 pub mod tui;
 pub mod ui;

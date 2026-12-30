@@ -697,6 +697,16 @@ pub(crate) fn timeline_by_id(
 }
 
 impl Store {
+    /// Lists sources for one investigation without loading the rest of the snapshot.
+    pub fn list_sources(&self, investigation_id: Uuid) -> Result<Vec<Source>> {
+        Ok(list_sources(self.connection(), investigation_id)?)
+    }
+
+    /// Lists findings for one investigation without loading the rest of the snapshot.
+    pub fn list_findings(&self, investigation_id: Uuid) -> Result<Vec<Finding>> {
+        Ok(list_findings(self.connection(), investigation_id)?)
+    }
+
     /// Adds a source directly (for example original material supplied by the analyst).
     pub fn add_source(&self, record: NewSourceRecord) -> Result<Source> {
         if record.source.title.trim().is_empty() {

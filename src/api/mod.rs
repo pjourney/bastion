@@ -1042,28 +1042,20 @@ async fn audit_verify_handler(
     })))
 }
 
-async fn load_case_data(
-    state: &ApiState,
-    headers: &HeaderMap,
-    id: &str,
-) -> ApiResult<crate::model::InvestigationData> {
-    authorize(headers, &state.token)?;
-    let store = state.store.lock().await;
-    let investigation = store
-        .require_investigation(id)
-        .map_err(ApiError::not_found)?;
-    store
-        .load_investigation(investigation.id)
-        .map_err(ApiError::internal)
-}
-
 async fn list_entities_handler(
     headers: HeaderMap,
     State(state): State<ApiState>,
     Path(id): Path<String>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let data = load_case_data(&state, &headers, &id).await?;
-    Ok(Json(serde_json::json!({ "entities": data.entities })))
+    authorize(&headers, &state.token)?;
+    let store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(ApiError::not_found)?;
+    let entities = store
+        .list_entities(investigation.id)
+        .map_err(ApiError::internal)?;
+    Ok(Json(serde_json::json!({ "entities": entities })))
 }
 
 async fn list_relationships_handler(
@@ -1071,10 +1063,15 @@ async fn list_relationships_handler(
     State(state): State<ApiState>,
     Path(id): Path<String>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let data = load_case_data(&state, &headers, &id).await?;
-    Ok(Json(
-        serde_json::json!({ "relationships": data.relationships }),
-    ))
+    authorize(&headers, &state.token)?;
+    let store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(ApiError::not_found)?;
+    let relationships = store
+        .list_relationships(investigation.id)
+        .map_err(ApiError::internal)?;
+    Ok(Json(serde_json::json!({ "relationships": relationships })))
 }
 
 async fn list_sources_handler(
@@ -1082,8 +1079,15 @@ async fn list_sources_handler(
     State(state): State<ApiState>,
     Path(id): Path<String>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let data = load_case_data(&state, &headers, &id).await?;
-    Ok(Json(serde_json::json!({ "sources": data.sources })))
+    authorize(&headers, &state.token)?;
+    let store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(ApiError::not_found)?;
+    let sources = store
+        .list_sources(investigation.id)
+        .map_err(ApiError::internal)?;
+    Ok(Json(serde_json::json!({ "sources": sources })))
 }
 
 async fn list_findings_handler(
@@ -1091,8 +1095,15 @@ async fn list_findings_handler(
     State(state): State<ApiState>,
     Path(id): Path<String>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let data = load_case_data(&state, &headers, &id).await?;
-    Ok(Json(serde_json::json!({ "findings": data.findings })))
+    authorize(&headers, &state.token)?;
+    let store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(ApiError::not_found)?;
+    let findings = store
+        .list_findings(investigation.id)
+        .map_err(ApiError::internal)?;
+    Ok(Json(serde_json::json!({ "findings": findings })))
 }
 
 async fn list_events_handler(
@@ -1100,8 +1111,15 @@ async fn list_events_handler(
     State(state): State<ApiState>,
     Path(id): Path<String>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let data = load_case_data(&state, &headers, &id).await?;
-    Ok(Json(serde_json::json!({ "events": data.events })))
+    authorize(&headers, &state.token)?;
+    let store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(&id)
+        .map_err(ApiError::not_found)?;
+    let events = store
+        .list_events(investigation.id)
+        .map_err(ApiError::internal)?;
+    Ok(Json(serde_json::json!({ "events": events })))
 }
 
 #[derive(Debug, Deserialize)]
@@ -4382,14 +4400,18 @@ async fn list_hypotheses_handler(
     let investigation = store
         .require_investigation(&id)
         .map_err(ApiError::not_found)?;
-    let data = store
-        .load_investigation(investigation.id)
-        .map_err(ApiError::internal)?;
-    let data = match ceiling {
-        Some(marking) => redact_investigation(&data, marking).0,
-        None => data,
+    let hypotheses = match ceiling {
+        Some(marking) => {
+            let data = store
+                .load_investigation(investigation.id)
+                .map_err(ApiError::internal)?;
+            redact_investigation(&data, marking).0.hypotheses
+        }
+        None => store
+            .list_hypotheses(investigation.id)
+            .map_err(ApiError::internal)?,
     };
-    Ok(Json(serde_json::json!({ "hypotheses": data.hypotheses })))
+    Ok(Json(serde_json::json!({ "hypotheses": hypotheses })))
 }
 
 #[derive(Debug, Deserialize)]
@@ -7873,10 +7895,10 @@ async fn list_proposals(
     let investigation = store
         .require_investigation(&id)
         .map_err(ApiError::not_found)?;
-    let data = store
-        .load_investigation(investigation.id)
+    let proposals = store
+        .list_proposals(investigation.id)
         .map_err(ApiError::internal)?;
-    Ok(Json(data.proposals))
+    Ok(Json(proposals))
 }
 
 #[derive(Debug, Deserialize)]

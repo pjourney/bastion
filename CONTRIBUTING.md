@@ -69,6 +69,7 @@ To publish an external collector or playbook, copy [`examples/community/`](examp
 | MCP server | `src/mcp/server/`, `bastion mcp serve`, [docs/mcp.md](docs/mcp.md) |
 | Embedded web UI | `web/`, `src/ui.rs`, `bastion ui` / `bastion serve` |
 | Incremental UI store / scale benches | `src/model/workspace.rs`, `src/storage/delta.rs`, [docs/scale.md](docs/scale.md) |
+| Large-investigation benches | `src/synth.rs`, `benches/large_investigation.rs`, [docs/performance.md](docs/performance.md) |
 | A playbook or watch set | YAML under `playbooks/`, code in `src/playbook/`, [docs/playbooks.md](docs/playbooks.md) |
 | An external sidecar | `[[collectors.external]]` emitting Evidence Batch JSON; example under `examples/connectors/` |
 | A community plugin (collector or playbook) | Copy [`examples/community/`](examples/community/); follow [docs/plugins.md](docs/plugins.md) |
