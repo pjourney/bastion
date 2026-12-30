@@ -7297,13 +7297,22 @@ fn graph_centrality_command(
         return print_json(&report);
     }
     println!(
-        "CENTRALITY  entities={}  edges={}  max_core={}  iterations={}  converged={}",
+        "CENTRALITY  entities={}  edges={}  max_core={}  iterations={}  converged={}  betweenness={}",
         report.entity_count,
         report.edge_count,
         report.max_core,
         report.iterations,
-        report.converged
+        report.converged,
+        report.betweenness_method.label()
     );
+    if let crate::model::BetweennessMethod::Sampled {
+        pivots,
+        seed,
+        estimated_error,
+    } = report.betweenness_method
+    {
+        println!("  sampled pivots={pivots}  seed={seed:#x}  estimated_error={estimated_error:.4}");
+    }
     for entity in &report.entities {
         println!(
             "  {:<6} {:<10} {:<24} deg={}  pr={:.6}  betw={:.4}  core={}",

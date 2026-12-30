@@ -461,10 +461,56 @@
           { "name": "max_marking", "in": "query", "schema": { "type": "string" }, "description": "TLP ceiling; redacts before analysis" }
         ],
         "responses": {
-          "200": { "description": "Centrality report" },
+          "200": { "description": "Centrality report. `method` is `exact` or `sampled` with `pivots`, `seed`, and `estimated_error`. PageRank and k-core stay exact." },
           "400": { "description": "Invalid as_of / known_at / max_marking / damping" },
           "401": { "description": "Unauthorized" },
           "404": { "description": "Unknown investigation" }
+        }
+      }
+    },
+    "/v1/investigations/{id}/graph/centrality/jobs": {
+      "post": {
+        "summary": "Start a cancellable centrality computation",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "top", "in": "query", "schema": { "type": "integer" } },
+          { "name": "directed", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "as_of", "in": "query", "schema": { "type": "string", "format": "date-time" } },
+          { "name": "known_at", "in": "query", "schema": { "type": "string", "format": "date-time" } },
+          { "name": "max_marking", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Centrality job accepted (`queued` or `running`)" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation" }
+        }
+      }
+    },
+    "/v1/investigations/{id}/graph/centrality/jobs/{job_id}": {
+      "get": {
+        "summary": "Poll centrality job progress and result",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "job_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Job status, progress, and report when succeeded" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation or job" }
+        }
+      }
+    },
+    "/v1/investigations/{id}/graph/centrality/jobs/{job_id}/cancel": {
+      "post": {
+        "summary": "Cancel a running centrality job",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "job_id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Job status after the cancel request" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Unknown investigation or job" }
         }
       }
     },

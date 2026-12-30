@@ -160,6 +160,7 @@ function createClient(overrides: Partial<ApiClient> = {}): ApiClient {
       max_core: 2,
       iterations: 12,
       converged: true,
+      method: "exact" as const,
     })),
     graphCommunities: vi.fn(async () => ({
       communities: [
@@ -867,6 +868,7 @@ describe("GraphWorkbench", () => {
     await user.click(screen.getByTestId("rail-tab-centrality"));
     const table = await screen.findByTestId("centrality-table");
     expect(within(table).getByText("0.4200")).toBeInTheDocument();
-    expect(client.graphCentrality).not.toHaveBeenCalled();
+    expect(client.graphCentrality).toHaveBeenCalled();
+    expect(screen.getByTestId("centrality-exact-badge")).toBeInTheDocument();
   });
 });

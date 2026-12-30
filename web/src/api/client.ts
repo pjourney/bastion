@@ -8,6 +8,7 @@ import type {
   AuditVerifyReport,
   BridgesReport,
   CaseTimelineReport,
+  CentralityJobView,
   CentralityReport,
   CommunityReport,
   CoOccurrenceReport,
@@ -2731,6 +2732,8 @@ export class ApiClient {
       asOf?: string;
       knownAt?: string;
       maxMarking?: Marking;
+      signal?: AbortSignal;
+      onProgress?: (job: CentralityJobView) => void;
     } = {},
   ): Promise<CentralityReport> {
     const params = new URLSearchParams();
@@ -2750,8 +2753,59 @@ export class ApiClient {
       params.set("max_marking", options.maxMarking);
     }
     const suffix = params.toString() ? `?${params}` : "";
-    return this.getJson<CentralityReport>(
-      `/v1/investigations/${encodeURIComponent(id)}/graph/centrality${suffix}`,
+    const started = await this.sendJson<CentralityJobView>(
+      `/v1/investigations/${encodeURIComponent(id)}/graph/centrality/jobs${suffix}`,
+      "POST",
+      undefined,
+      options.signal,
+    );
+    options.onProgress?.(started);
+    let job = started;
+    while (job.status === "queued" || job.status === "running") {
+      if (options.signal?.aborted) {
+        await this.sendJson<CentralityJobView>(
+          `/v1/investigations/${encodeURIComponent(id)}/graph/centrality/jobs/${encodeURIComponent(job.job_id)}/cancel`,
+          "POST",
+        );
+        throw new ApiError(499, "centrality computation cancelled");
+      }
+      await new Promise((resolve) => {
+        const timer = setTimeout(resolve, 150);
+        options.signal?.addEventListener(
+          "abort",
+          () => {
+            clearTimeout(timer);
+            resolve(undefined);
+          },
+          { once: true },
+        );
+      });
+      if (options.signal?.aborted) {
+        await this.sendJson<CentralityJobView>(
+          `/v1/investigations/${encodeURIComponent(id)}/graph/centrality/jobs/${encodeURIComponent(job.job_id)}/cancel`,
+          "POST",
+        );
+        throw new ApiError(499, "centrality computation cancelled");
+      }
+      job = await this.getJson<CentralityJobView>(
+        `/v1/investigations/${encodeURIComponent(id)}/graph/centrality/jobs/${encodeURIComponent(job.job_id)}`,
+        options.signal,
+      );
+      options.onProgress?.(job);
+    }
+    if (job.status === "cancelled") {
+      throw new ApiError(499, job.error ?? "centrality computation cancelled");
+    }
+    if (job.status !== "succeeded" || !job.report) {
+      throw new ApiError(500, job.error ?? "centrality computation failed");
+    }
+    return job.report;
+  }
+
+  async cancelCentralityJob(id: string, jobId: string): Promise<CentralityJobView> {
+    return this.sendJson<CentralityJobView>(
+      `/v1/investigations/${encodeURIComponent(id)}/graph/centrality/jobs/${encodeURIComponent(jobId)}/cancel`,
+      "POST",
     );
   }
 

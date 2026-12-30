@@ -74,6 +74,7 @@ const centrality: CentralityReport = {
   max_core: 2,
   iterations: 8,
   converged: true,
+  method: "exact",
 };
 
 const communities: CommunityReport = {
@@ -224,11 +225,36 @@ describe("GraphAnalyticsStudio", () => {
       expect.objectContaining({ maxMarking: "tlp:green", top: 50 }),
     );
     expect(screen.getByTestId("analytics-articulation-badge-e1")).toBeInTheDocument();
+    expect(screen.getByTestId("centrality-exact-badge")).toBeInTheDocument();
 
     await userEvent.click(screen.getByTestId("analytics-inspect-e1"));
     expect(onSelectEntity).toHaveBeenCalledWith("e1");
     await userEvent.click(screen.getByTestId("analytics-graph-e1"));
     expect(onOpenInGraph).toHaveBeenCalledWith("e1");
+  });
+
+  it("shows an approximate betweenness badge for sampled reports", async () => {
+    const sampled: CentralityReport = {
+      ...centrality,
+      method: "sampled",
+      pivots: 512,
+      seed: 205074056014573,
+      estimated_error: 0.12,
+    };
+    const client = createClient({
+      graphCentrality: vi.fn(async () => sampled),
+    });
+    render(
+      <GraphAnalyticsStudio
+        client={client}
+        caseId="c1"
+        entities={entities}
+        onSelectEntity={vi.fn()}
+      />,
+    );
+    const badge = await screen.findByTestId("centrality-approx-badge");
+    expect(badge).toHaveTextContent("Approximate (512 pivots)");
+    expect(badge).toHaveAttribute("title", expect.stringContaining("512 seeded pivots"));
   });
 
   it("runs shortest-path search and highlights path entities", async () => {

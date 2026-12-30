@@ -15,8 +15,8 @@ use super::common::{Confidence, Provenance, Timestamp};
 use super::entity::{Entity, EntityKind};
 use super::graph::{DEFAULT_EDGE_CAP, DEFAULT_NODE_CAP, SearchAroundQuery, search_around};
 use super::graph_intel::{
-    CentralitySort, DEFAULT_MAX_HOPS, DEFAULT_MAX_PATHS, PageRankParams, PathDirection,
-    centrality_report, detect_communities, find_bridges_and_articulations, shortest_paths,
+    DEFAULT_MAX_HOPS, DEFAULT_MAX_PATHS, PageRankParams, PathDirection, detect_communities,
+    find_bridges_and_articulations, pagerank, shortest_paths,
 };
 use super::marking::Marking;
 use super::redaction::RedactionCounts;
@@ -502,35 +502,56 @@ struct CentralityScore {
 }
 
 fn centrality_scores(data: &InvestigationData) -> HashMap<Uuid, CentralityScore> {
-    let report = match centrality_report(
-        data,
-        PageRankParams::default(),
-        CentralitySort::PageRank,
-        None,
-    ) {
+    let report = match pagerank(data, PageRankParams::default()) {
         Ok(report) => report,
         Err(_) => {
             return HashMap::new();
         }
     };
-    let max = report
-        .entities
-        .iter()
-        .map(|row| row.pagerank)
-        .fold(0.0_f64, f64::max);
+    let degrees = undirected_degrees(data);
+    let max = report.ranks.values().copied().fold(0.0_f64, f64::max);
     let mut scores = HashMap::new();
-    for row in report.entities {
-        let normalized = if max > 0.0 { row.pagerank / max } else { 0.0 };
+    for (entity_id, pagerank_score) in report.ranks {
+        let normalized = if max > 0.0 { pagerank_score / max } else { 0.0 };
         scores.insert(
-            row.entity_id,
+            entity_id,
             CentralityScore {
-                pagerank: row.pagerank,
-                degree: row.degree,
+                pagerank: pagerank_score,
+                degree: degrees.get(&entity_id).copied().unwrap_or(0),
                 normalized,
             },
         );
     }
     scores
+}
+
+fn undirected_degrees(data: &InvestigationData) -> HashMap<Uuid, usize> {
+    let mut neighbors: HashMap<Uuid, BTreeSet<Uuid>> = HashMap::new();
+    for entity in &data.entities {
+        if data.is_absorbed(entity.id) {
+            continue;
+        }
+        neighbors.entry(entity.id).or_default();
+    }
+    for relationship in &data.relationships {
+        let from_id = data.canonical_id(relationship.from_id);
+        let to_id = data.canonical_id(relationship.to_id);
+        if from_id == to_id {
+            continue;
+        }
+        if data.is_absorbed(from_id) || data.is_absorbed(to_id) {
+            continue;
+        }
+        if !neighbors.contains_key(&from_id) || !neighbors.contains_key(&to_id) {
+            continue;
+        }
+        neighbors.entry(from_id).or_default().insert(to_id);
+        neighbors.entry(to_id).or_default().insert(from_id);
+    }
+    neighbors
+        .into_iter()
+        .map(|(id, set)| (id, set.len()))
+        .collect()
 }
 
 fn shortest_path_highlight(

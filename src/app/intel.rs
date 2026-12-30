@@ -654,8 +654,10 @@ impl App {
             return rows;
         }
         rows.push(IntelBoardRow::Header(format!(
-            "PageRank / betweenness / k-core · {} entities · max-core {}",
-            centrality.entity_count, centrality.max_core
+            "PageRank / betweenness / k-core · {} entities · max-core {} · {}",
+            centrality.entity_count,
+            centrality.max_core,
+            centrality.betweenness_method.label()
         )));
         for entity in centrality.entities.iter().take(20) {
             let label = if entity.reference.is_empty() {

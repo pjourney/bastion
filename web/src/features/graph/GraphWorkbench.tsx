@@ -15,6 +15,7 @@ import type { ApiClient } from "../../api/client";
 import type {
   BridgesReport,
   CaseEvent,
+  CentralityJobView,
   CentralityReport,
   CommunityReport,
   CyclesReport,
@@ -43,10 +44,13 @@ import { subgraphToCsv, subgraphToJson } from "./subgraphExport";
 import {
   downloadText,
   workbenchBridges,
-  workbenchCentrality,
   workbenchCommunities,
 } from "./workbenchState";
 import { GraphExportPopover } from "./GraphExportPopover";
+import {
+  BetweennessMethodBadge,
+  centralityProgressLabel,
+} from "../analytics/BetweennessMethodBadge";
 import {
   buildPresentationEdges,
   buildPresentationNodes,
@@ -230,6 +234,8 @@ export function GraphWorkbench({
   const [searchBusy, setSearchBusy] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [centrality, setCentrality] = useState<CentralityReport | null>(null);
+  const [centralityJob, setCentralityJob] = useState<CentralityJobView | null>(null);
+  const centralityAbort = useRef<AbortController | null>(null);
   const [communities, setCommunities] = useState<CommunityReport | null>(null);
   const [bridges, setBridges] = useState<BridgesReport | null>(null);
   const [motifs, setMotifs] = useState<MotifsReport | null>(null);
@@ -901,27 +907,30 @@ export function GraphWorkbench({
     if (!overlays.centrality) {
       return;
     }
-    if (workbenchView) {
-      setCentrality(workbenchCentrality(workbenchView));
-      return;
-    }
-    let cancelled = false;
+    const abort = new AbortController();
+    centralityAbort.current = abort;
     void client
-      .graphCentrality(caseId, { top: 50 })
+      .graphCentrality(caseId, {
+        top: 50,
+        signal: abort.signal,
+        onProgress: setCentralityJob,
+      })
       .then((report) => {
-        if (!cancelled) {
+        if (!abort.signal.aborted) {
           setCentrality(report);
+          setCentralityJob(null);
         }
       })
       .catch(() => {
-        if (!cancelled) {
+        if (!abort.signal.aborted) {
           setCentrality(null);
+          setCentralityJob(null);
         }
       });
     return () => {
-      cancelled = true;
+      abort.abort();
     };
-  }, [caseId, client, overlays.centrality, workbenchView]);
+  }, [caseId, client, overlays.centrality]);
 
   useEffect(() => {
     if (!overlays.communities) {
@@ -2157,15 +2166,37 @@ export function GraphWorkbench({
           {railTab === "centrality" && (
             <div>
               <RailHeading icon={<Waves size={12} />} title="Centrality" />
+              {centrality && (
+                <div className="mt-2">
+                  <BetweennessMethodBadge report={centrality} />
+                </div>
+              )}
               {!overlays.centrality && (
                 <p className="mt-2 text-[11px]" style={{ color: "var(--text-faint)" }}>
                   Enable the Centrality overlay to load PageRank ranks.
                 </p>
               )}
               {overlays.centrality && !centrality && (
-                <p className="mt-2 text-[11px]" style={{ color: "var(--text-faint)" }}>
-                  Loading…
-                </p>
+                <div className="mt-2 space-y-2">
+                  <p className="text-[11px]" style={{ color: "var(--text-faint)" }} data-testid="centrality-progress">
+                    {centralityJob
+                      ? centralityProgressLabel(
+                          centralityJob.progress.completed,
+                          centralityJob.progress.total,
+                          centralityJob.progress.phase,
+                        )
+                      : "Loading…"}
+                  </p>
+                  <button
+                    type="button"
+                    className="rounded-[3px] border px-2 py-1 text-[11px]"
+                    style={{ borderColor: "var(--border)" }}
+                    data-testid="centrality-cancel"
+                    onClick={() => centralityAbort.current?.abort()}
+                  >
+                    Cancel centrality
+                  </button>
+                </div>
               )}
               {centrality && (
                 <table className="mt-2 w-full text-left text-[11px]" data-testid="centrality-table">

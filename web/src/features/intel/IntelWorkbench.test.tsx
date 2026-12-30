@@ -157,6 +157,7 @@ function createClient(overrides: Partial<ApiClient> = {}): ApiClient {
       max_core: 0,
       iterations: 0,
       converged: true,
+      method: "exact" as const,
     })),
     graphCommunities: vi.fn(async () => ({
       communities: [],
@@ -291,6 +292,7 @@ describe("IntelWorkbench", () => {
       max_core: 2,
       iterations: 4,
       converged: true,
+      method: "exact" as const,
     }));
     const onHighlightInGraph = vi.fn();
     render(

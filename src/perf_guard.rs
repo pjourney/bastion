@@ -6,8 +6,10 @@
 use sha2::{Digest, Sha256};
 
 use crate::model::{
-    DEFAULT_MAX_PATHS, Marking, PathDirection, SearchAroundQuery, redact_investigation,
-    search_around, shortest_paths, suggest_resolutions,
+    BetweennessMethod, CentralitySort, DEFAULT_MAX_PATHS, Marking, PageRankParams, PathDirection,
+    SAMPLED_BETWEENNESS_SPEARMAN_MIN, SAMPLED_BETWEENNESS_TOP20_OVERLAP_MIN, SearchAroundQuery,
+    betweenness_centrality, centrality_report, redact_investigation, search_around, shortest_paths,
+    suggest_resolutions,
 };
 use crate::storage::{SearchOptions, Store};
 use crate::synth::{SynthSpec, generate_case, insert_case};
@@ -57,7 +59,7 @@ fn synth_200_equivalence_hashes_are_stable() {
     );
     assert_eq!(
         sha256_json(&centrality),
-        "b32907476cd215cfca9f162a059ebc9bc095e75cf2b308316ff233d1a43393d9"
+        "1c80332cbdc5ffb91422323c4dee00624cdce6a9c2428a0cc762d396c02b86bd"
     );
     assert_eq!(
         sha256_json(&communities),
@@ -78,6 +80,134 @@ fn synth_200_equivalence_hashes_are_stable() {
         sha256_json(&redacted.entities),
         "bbc419ce71644c81836889bc4a562e1f96e4ce76b33503112c0384ad039e8516"
     );
+    assert_eq!(centrality.betweenness_method, BetweennessMethod::Exact);
+}
+
+#[test]
+fn synth_10k_sampled_betweenness_matches_exact_ranking_and_is_deterministic() {
+    let case = generate_case(SynthSpec::new(10_000));
+    let exact = betweenness_centrality(&case.data, true);
+    let first = centrality_report(
+        &case.data,
+        PageRankParams::default(),
+        CentralitySort::Betweenness,
+        None,
+    )
+    .expect("first sampled");
+    let second = centrality_report(
+        &case.data,
+        PageRankParams::default(),
+        CentralitySort::Betweenness,
+        None,
+    )
+    .expect("second sampled");
+    assert_eq!(
+        serde_json::to_vec(&first).expect("first json"),
+        serde_json::to_vec(&second).expect("second json")
+    );
+    match first.betweenness_method {
+        BetweennessMethod::Sampled { pivots, seed, .. } => {
+            assert!(pivots > 0);
+            assert_eq!(seed, crate::model::BETWEENNESS_SAMPLE_SEED);
+        }
+        BetweennessMethod::Exact => panic!("10k case must use sampled betweenness"),
+    }
+
+    let mut exact_ranked: Vec<(uuid::Uuid, f64)> =
+        exact.iter().map(|(id, score)| (*id, *score)).collect();
+    exact_ranked.sort_by(|left, right| {
+        right
+            .1
+            .partial_cmp(&left.1)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then(left.0.cmp(&right.0))
+    });
+    let sampled_top: std::collections::BTreeSet<_> = first
+        .entities
+        .iter()
+        .take(20)
+        .map(|row| row.entity_id)
+        .collect();
+    let exact_top: std::collections::BTreeSet<_> =
+        exact_ranked.iter().take(20).map(|(id, _)| *id).collect();
+    let overlap = sampled_top.intersection(&exact_top).count() as f64 / 20.0;
+    assert!(
+        overlap >= SAMPLED_BETWEENNESS_TOP20_OVERLAP_MIN,
+        "top-20 overlap {overlap} below {SAMPLED_BETWEENNESS_TOP20_OVERLAP_MIN}"
+    );
+
+    let spearman = spearman_rank_correlation(&exact, &first);
+    assert!(
+        spearman >= SAMPLED_BETWEENNESS_SPEARMAN_MIN,
+        "Spearman {spearman} below {SAMPLED_BETWEENNESS_SPEARMAN_MIN}"
+    );
+}
+
+fn spearman_rank_correlation(
+    exact: &std::collections::BTreeMap<uuid::Uuid, f64>,
+    sampled: &crate::model::CentralityReport,
+) -> f64 {
+    let mut ids: Vec<uuid::Uuid> = exact.keys().copied().collect();
+    ids.sort();
+    let exact_scores: Vec<f64> = ids.iter().map(|id| exact[id]).collect();
+    let sampled_scores: Vec<f64> = ids
+        .iter()
+        .map(|id| {
+            sampled
+                .entities
+                .iter()
+                .find(|row| row.entity_id == *id)
+                .map(|row| row.betweenness)
+                .unwrap_or(0.0)
+        })
+        .collect();
+    let exact_ranks = rank_values(&exact_scores);
+    let sampled_ranks = rank_values(&sampled_scores);
+    pearson(&exact_ranks, &sampled_ranks)
+}
+
+fn rank_values(values: &[f64]) -> Vec<f64> {
+    let mut order: Vec<usize> = (0..values.len()).collect();
+    order.sort_by(|left, right| {
+        values[*left]
+            .partial_cmp(&values[*right])
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then(left.cmp(right))
+    });
+    let mut ranks = vec![0.0; values.len()];
+    let mut index = 0usize;
+    while index < order.len() {
+        let mut end = index + 1;
+        while end < order.len() && values[order[end]] == values[order[index]] {
+            end += 1;
+        }
+        let average = (index + end - 1) as f64 / 2.0 + 1.0;
+        for position in index..end {
+            ranks[order[position]] = average;
+        }
+        index = end;
+    }
+    ranks
+}
+
+fn pearson(left: &[f64], right: &[f64]) -> f64 {
+    let n = left.len() as f64;
+    let left_mean = left.iter().sum::<f64>() / n;
+    let right_mean = right.iter().sum::<f64>() / n;
+    let mut numerator = 0.0;
+    let mut left_var = 0.0;
+    let mut right_var = 0.0;
+    for (left_value, right_value) in left.iter().zip(right.iter()) {
+        let left_delta = left_value - left_mean;
+        let right_delta = right_value - right_mean;
+        numerator += left_delta * right_delta;
+        left_var += left_delta * left_delta;
+        right_var += right_delta * right_delta;
+    }
+    if left_var == 0.0 || right_var == 0.0 {
+        return 0.0;
+    }
+    numerator / (left_var.sqrt() * right_var.sqrt())
 }
 
 #[test]

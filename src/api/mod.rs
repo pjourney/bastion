@@ -2,8 +2,12 @@
 //! (watches/alerts, schema, human-confirmed merge / not-same, case/entity/relationship/
 //! finding authoring, proposal approve/reject). Never silent auto-merges.
 
+mod centrality_jobs;
+
 use std::net::SocketAddr;
 use std::sync::Arc;
+
+use centrality_jobs::{CentralityJobRegistry, CentralityJobView, job_not_found};
 
 use axum::body::Bytes;
 use axum::extract::rejection::JsonRejection;
@@ -143,6 +147,7 @@ struct ApiState {
     store: Arc<Mutex<Store>>,
     token: Arc<String>,
     config: Arc<Config>,
+    centrality_jobs: Arc<CentralityJobRegistry>,
 }
 
 #[derive(Clone, Debug)]
@@ -282,6 +287,7 @@ pub fn router_with_ui_and_config(
         store: Arc::new(Mutex::new(store)),
         token: Arc::new(token.clone()),
         config: Arc::new(config),
+        centrality_jobs: Arc::new(CentralityJobRegistry::new()),
     };
     let api = Router::new()
         .route("/health", get(health))
@@ -470,6 +476,18 @@ pub fn router_with_ui_and_config(
         .route(
             "/v1/investigations/{id}/graph/centrality",
             get(graph_centrality_handler),
+        )
+        .route(
+            "/v1/investigations/{id}/graph/centrality/jobs",
+            post(start_centrality_job_handler),
+        )
+        .route(
+            "/v1/investigations/{id}/graph/centrality/jobs/{job_id}",
+            get(centrality_job_handler),
+        )
+        .route(
+            "/v1/investigations/{id}/graph/centrality/jobs/{job_id}/cancel",
+            post(cancel_centrality_job_handler),
         )
         .route(
             "/v1/investigations/{id}/graph/communities",
@@ -2238,6 +2256,28 @@ async fn graph_bridges_handler(
     Ok(Json(bridges_view(&workspace)))
 }
 
+async fn load_centrality_workspace(
+    state: &ApiState,
+    id: &str,
+    query: &GraphCentralityQuery,
+) -> ApiResult<(Uuid, crate::model::Workspace)> {
+    let store = state.store.lock().await;
+    let investigation = store
+        .require_investigation(id)
+        .map_err(ApiError::not_found)?;
+    let data = store
+        .load_investigation(investigation.id)
+        .map_err(ApiError::internal)?;
+    drop(store);
+    let workspace = workspace_as_of_redacted(
+        data,
+        query.as_of.as_deref(),
+        query.known_at.as_deref(),
+        query.max_marking.as_deref(),
+    )?;
+    Ok((investigation.id, workspace))
+}
+
 async fn graph_centrality_handler(
     headers: HeaderMap,
     State(state): State<ApiState>,
@@ -2245,22 +2285,86 @@ async fn graph_centrality_handler(
     Query(query): Query<GraphCentralityQuery>,
 ) -> ApiResult<Json<crate::query::CentralityReportView>> {
     authorize(&headers, &state.token)?;
-    let store = state.store.lock().await;
-    let investigation = store
-        .require_investigation(&id)
-        .map_err(ApiError::not_found)?;
-    let data = store
-        .load_investigation(investigation.id)
-        .map_err(ApiError::internal)?;
-    let workspace = workspace_as_of_redacted(
-        data,
-        query.as_of.as_deref(),
-        query.known_at.as_deref(),
-        query.max_marking.as_deref(),
-    )?;
-    let report = centrality_view(&workspace, query.directed.unwrap_or(false), query.top)
+    let (_investigation_id, workspace) = load_centrality_workspace(&state, &id, &query).await?;
+    let directed = query.directed.unwrap_or(false);
+    let top = query.top;
+    let report = tokio::task::spawn_blocking(move || centrality_view(&workspace, directed, top))
+        .await
+        .map_err(|error| ApiError::internal(color_eyre::eyre::eyre!("{error}")))?
         .map_err(ApiError::bad_request)?;
     Ok(Json(report))
+}
+
+async fn start_centrality_job_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path(id): Path<String>,
+    Query(query): Query<GraphCentralityQuery>,
+) -> ApiResult<Json<CentralityJobView>> {
+    authorize(&headers, &state.token)?;
+    let (investigation_id, workspace) = load_centrality_workspace(&state, &id, &query).await?;
+    let view = state
+        .centrality_jobs
+        .start(
+            investigation_id,
+            workspace,
+            query.directed.unwrap_or(false),
+            query.top,
+        )
+        .await;
+    Ok(Json(view))
+}
+
+async fn centrality_job_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path((id, job_id)): Path<(String, String)>,
+) -> ApiResult<Json<CentralityJobView>> {
+    authorize(&headers, &state.token)?;
+    let investigation_id = {
+        let store = state.store.lock().await;
+        store
+            .require_investigation(&id)
+            .map_err(ApiError::not_found)?
+            .id
+    };
+    let job_id = Uuid::parse_str(&job_id)
+        .map_err(|_| ApiError::bad_request(color_eyre::eyre::eyre!("invalid centrality job id")))?;
+    let view = state
+        .centrality_jobs
+        .view(job_id)
+        .await
+        .ok_or_else(job_not_found)?;
+    if view.investigation_id != investigation_id {
+        return Err(job_not_found());
+    }
+    Ok(Json(view))
+}
+
+async fn cancel_centrality_job_handler(
+    headers: HeaderMap,
+    State(state): State<ApiState>,
+    Path((id, job_id)): Path<(String, String)>,
+) -> ApiResult<Json<CentralityJobView>> {
+    authorize(&headers, &state.token)?;
+    let investigation_id = {
+        let store = state.store.lock().await;
+        store
+            .require_investigation(&id)
+            .map_err(ApiError::not_found)?
+            .id
+    };
+    let job_id = Uuid::parse_str(&job_id)
+        .map_err(|_| ApiError::bad_request(color_eyre::eyre::eyre!("invalid centrality job id")))?;
+    let view = state
+        .centrality_jobs
+        .cancel(job_id)
+        .await
+        .ok_or_else(job_not_found)?;
+    if view.investigation_id != investigation_id {
+        return Err(job_not_found());
+    }
+    Ok(Json(view))
 }
 
 async fn graph_communities_handler(
@@ -9836,6 +9940,7 @@ mod tests {
                 .is_some_and(|count| count >= 1),
             "{centrality_body}"
         );
+        assert_eq!(centrality_body["method"], "exact");
         let communities = client
             .get(format!(
                 "{base}/v1/investigations/{id}/graph/communities?min_size=1"
@@ -9845,6 +9950,46 @@ mod tests {
             .await
             .expect("communities");
         assert_eq!(communities.status(), reqwest::StatusCode::OK);
+        let started = client
+            .post(format!(
+                "{base}/v1/investigations/{id}/graph/centrality/jobs?top=5"
+            ))
+            .header("Authorization", "Bearer secret-token")
+            .send()
+            .await
+            .expect("start centrality job");
+        assert_eq!(started.status(), reqwest::StatusCode::OK);
+        let started_body: serde_json::Value =
+            serde_json::from_slice(&started.bytes().await.expect("bytes")).expect("json");
+        let job_id = started_body["job_id"].as_str().expect("job id").to_string();
+        let mut finished = started_body;
+        for _ in 0..50 {
+            if finished["status"] == "succeeded" {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+            let polled = client
+                .get(format!(
+                    "{base}/v1/investigations/{id}/graph/centrality/jobs/{job_id}"
+                ))
+                .header("Authorization", "Bearer secret-token")
+                .send()
+                .await
+                .expect("poll centrality job");
+            assert_eq!(polled.status(), reqwest::StatusCode::OK);
+            finished = serde_json::from_slice(&polled.bytes().await.expect("bytes")).expect("json");
+        }
+        assert_eq!(finished["status"], "succeeded", "{finished}");
+        assert_eq!(finished["report"]["method"], "exact");
+        let cancelled = client
+            .post(format!(
+                "{base}/v1/investigations/{id}/graph/centrality/jobs/{job_id}/cancel"
+            ))
+            .header("Authorization", "Bearer secret-token")
+            .send()
+            .await
+            .expect("cancel centrality job");
+        assert_eq!(cancelled.status(), reqwest::StatusCode::OK);
         let centrality_unauthorized = client
             .get(format!("{base}/v1/investigations/{id}/graph/centrality"))
             .send()
