@@ -42,6 +42,8 @@ required-features = ["mcp-fake"]
 [features]
 # Builds the in-repo fake MCP server used by client tests. Off by default.
 mcp-fake = []
+# Deterministic large-case generator used by benches and the CI work-cap guard.
+synth = []
 
 [dependencies]
 chrono = { version = "0.4.45", default-features = false, features = ["clock", "serde", "std"] }
@@ -92,8 +94,18 @@ schemars = { version = "1.2.3", features = ["derive"] }
 libc = "0.2"
 
 [dev-dependencies]
+criterion = { version = "0.5", default-features = false, features = ["cargo_bench_support"] }
 rmcp = { version = "3.17.1", features = ["client", "server", "transport-io", "transport-async-rw", "transport-streamable-http-server"] }
 tempfile = "3.27.0"
+
+[[bench]]
+name = "large_investigation"
+harness = false
+required-features = ["synth"]
+
+[[example]]
+name = "synth_baseline"
+required-features = ["synth"]
 
 [profile.release]
 lto = "thin"

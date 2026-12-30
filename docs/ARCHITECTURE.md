@@ -280,6 +280,7 @@ Database rows store **relative** paths inside the investigation directory, so an
 - [Collaboration](collaboration.md)
 - [HTTP API](api.md)
 - [Scale](scale.md)
+- [Performance](performance.md)
 - [Install](install.md)
 - [Plugins](plugins.md)
 - [Success metrics](metrics.md)

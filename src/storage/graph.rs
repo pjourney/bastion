@@ -392,6 +392,16 @@ pub(crate) fn list_page_entities(
 }
 
 impl Store {
+    /// Lists entities for one investigation without loading the rest of the snapshot.
+    pub fn list_entities(&self, investigation_id: Uuid) -> Result<Vec<Entity>> {
+        Ok(list_entities(self.connection(), investigation_id)?)
+    }
+
+    /// Lists relationships for one investigation without loading the rest of the snapshot.
+    pub fn list_relationships(&self, investigation_id: Uuid) -> Result<Vec<Relationship>> {
+        Ok(list_relationships(self.connection(), investigation_id)?)
+    }
+
     /// Adds an entity manually (or returns the existing one), optionally linking it to a page.
     pub fn add_entity(
         &mut self,

@@ -11,6 +11,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use super::assertion::PropertyAssertion;
 use super::common::{Fields, Provenance, Timestamp, now};
 use super::entity::{Entity, EntityKind};
 use super::ids::{RefKind, ShortRef};
@@ -970,8 +971,19 @@ fn emit_normalized_name_groups(
 
 fn push_shared_identifiers(out: &mut Vec<ResolutionSuggestion>, data: &InvestigationData) {
     let mut groups: HashMap<(String, String, String), Vec<(Uuid, String)>> = HashMap::new();
+    let mut assertions_by_entity: HashMap<Uuid, Vec<&PropertyAssertion>> = HashMap::new();
+    for assertion in &data.property_assertions {
+        assertions_by_entity
+            .entry(assertion.entity_id)
+            .or_default()
+            .push(assertion);
+    }
     for entity in &data.entities {
-        for (key, original, canonical) in entity_identifier_values(data, entity) {
+        let assertions = assertions_by_entity
+            .get(&entity.id)
+            .map(Vec::as_slice)
+            .unwrap_or(&[]);
+        for (key, original, canonical) in entity_identifier_values(entity, assertions) {
             groups
                 .entry((entity.kind.as_str().to_string(), key, canonical))
                 .or_default()
@@ -1048,61 +1060,91 @@ fn push_shared_neighbors(out: &mut Vec<ResolutionSuggestion>, data: &Investigati
             .or_default()
             .push(entity.id);
     }
+    let mut neighbor_sets: HashMap<Uuid, HashSet<Uuid>> = HashMap::new();
+    for entity in &data.entities {
+        neighbor_sets.insert(entity.id, non_hub_neighbors(&adjacency, &degree, entity.id));
+    }
     for ids in by_kind.values() {
         if ids.len() < 2 {
             continue;
         }
-        for left_index in 0..ids.len() {
-            for right_index in (left_index + 1)..ids.len() {
-                let left_id = ids[left_index];
-                let right_id = ids[right_index];
-                let left_neighbors = non_hub_neighbors(&adjacency, &degree, left_id);
-                let right_neighbors = non_hub_neighbors(&adjacency, &degree, right_id);
-                if left_neighbors.is_empty() || right_neighbors.is_empty() {
-                    continue;
-                }
-                let shared: Vec<Uuid> = left_neighbors
-                    .intersection(&right_neighbors)
-                    .copied()
-                    .collect();
-                if shared.len() < SHARED_NEIGHBOR_MIN {
-                    continue;
-                }
-                let union_len = left_neighbors.union(&right_neighbors).count();
-                if union_len == 0 {
-                    continue;
-                }
-                let jaccard = shared.len() as f64 / union_len as f64;
-                // Precision: require both ≥2 shared non-hub neighbors and Jaccard ≥ 0.25.
-                if jaccard < SHARED_NEIGHBOR_JACCARD_MIN {
-                    continue;
-                }
-                let mut neighbor_ids = shared;
-                neighbor_ids.sort();
-                let sample_neighbors: Vec<String> = neighbor_ids
-                    .iter()
-                    .take(SAMPLE_NEIGHBOR_CAP)
-                    .map(|id| {
-                        entities_by_id
-                            .get(id)
-                            .map(|entity| entity.display_name().to_string())
-                            .unwrap_or_else(|| id.to_string())
-                    })
-                    .collect();
-                let mut evidence = vec![MatchEvidence::SharedNeighbors {
-                    shared_count: neighbor_ids.len() as u32,
-                    neighbor_ids: neighbor_ids.clone(),
-                    sample_neighbors,
-                }];
-                sort_evidence(&mut evidence);
-                out.push(ResolutionSuggestion {
-                    entity_ids: order_suggestion_ids(data, &[left_id, right_id]),
-                    score: SuggestionRule::SharedNeighbors.score_rank(),
-                    rule: SuggestionRule::SharedNeighbors,
-                    reason: reason_from_evidence(&evidence, "shared neighbors"),
-                    evidence,
-                });
+        let mut inverted: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
+        for &entity_id in ids {
+            let Some(neighbors) = neighbor_sets.get(&entity_id) else {
+                continue;
+            };
+            for neighbor in neighbors {
+                inverted.entry(*neighbor).or_default().push(entity_id);
             }
+        }
+        let mut shared_counts: HashMap<(Uuid, Uuid), usize> = HashMap::new();
+        for members in inverted.values() {
+            if members.len() < 2 {
+                continue;
+            }
+            for left_index in 0..members.len() {
+                for right_index in (left_index + 1)..members.len() {
+                    let left_id = members[left_index];
+                    let right_id = members[right_index];
+                    let pair = if left_id < right_id {
+                        (left_id, right_id)
+                    } else {
+                        (right_id, left_id)
+                    };
+                    *shared_counts.entry(pair).or_default() += 1;
+                }
+            }
+        }
+        for ((left_id, right_id), shared_count) in shared_counts {
+            if shared_count < SHARED_NEIGHBOR_MIN {
+                continue;
+            }
+            let left_neighbors = neighbor_sets.get(&left_id).cloned().unwrap_or_default();
+            let right_neighbors = neighbor_sets.get(&right_id).cloned().unwrap_or_default();
+            if left_neighbors.is_empty() || right_neighbors.is_empty() {
+                continue;
+            }
+            let shared: Vec<Uuid> = left_neighbors
+                .intersection(&right_neighbors)
+                .copied()
+                .collect();
+            if shared.len() < SHARED_NEIGHBOR_MIN {
+                continue;
+            }
+            let union_len = left_neighbors.union(&right_neighbors).count();
+            if union_len == 0 {
+                continue;
+            }
+            let jaccard = shared.len() as f64 / union_len as f64;
+            // Precision: require both ≥2 shared non-hub neighbors and Jaccard ≥ 0.25.
+            if jaccard < SHARED_NEIGHBOR_JACCARD_MIN {
+                continue;
+            }
+            let mut neighbor_ids = shared;
+            neighbor_ids.sort();
+            let sample_neighbors: Vec<String> = neighbor_ids
+                .iter()
+                .take(SAMPLE_NEIGHBOR_CAP)
+                .map(|id| {
+                    entities_by_id
+                        .get(id)
+                        .map(|entity| entity.display_name().to_string())
+                        .unwrap_or_else(|| id.to_string())
+                })
+                .collect();
+            let mut evidence = vec![MatchEvidence::SharedNeighbors {
+                shared_count: neighbor_ids.len() as u32,
+                neighbor_ids: neighbor_ids.clone(),
+                sample_neighbors,
+            }];
+            sort_evidence(&mut evidence);
+            out.push(ResolutionSuggestion {
+                entity_ids: order_suggestion_ids(data, &[left_id, right_id]),
+                score: SuggestionRule::SharedNeighbors.score_rank(),
+                rule: SuggestionRule::SharedNeighbors,
+                reason: reason_from_evidence(&evidence, "shared neighbors"),
+                evidence,
+            });
         }
     }
 }
@@ -1122,13 +1164,13 @@ fn non_hub_neighbors(
 }
 
 fn entity_identifier_values(
-    data: &InvestigationData,
     entity: &Entity,
+    assertions: &[&PropertyAssertion],
 ) -> Vec<(String, String, String)> {
     let mut values = Vec::new();
     let mut seen_keys = HashSet::new();
-    for assertion in &data.property_assertions {
-        if assertion.entity_id != entity.id || !assertion.is_active() {
+    for assertion in assertions {
+        if !assertion.is_active() {
             continue;
         }
         let Some(key) = canonicalize_identifier_key(&assertion.key) else {

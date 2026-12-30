@@ -200,6 +200,11 @@ pub(crate) fn list_proposals(
 }
 
 impl Store {
+    /// Lists proposals for one investigation without loading the rest of the snapshot.
+    pub fn list_proposals(&self, investigation_id: Uuid) -> Result<Vec<Proposal>> {
+        Ok(list_proposals(self.connection(), investigation_id)?)
+    }
+
     /// Persists a new job, assigning its sequence number.
     pub fn insert_job(&self, job: &mut JobRecord) -> Result<()> {
         if let Some(investigation_id) = job.investigation_id {

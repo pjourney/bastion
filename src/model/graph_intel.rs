@@ -662,49 +662,69 @@ pub fn betweenness_centrality(data: &InvestigationData, normalized: bool) -> BTr
     if node_count <= 1 {
         return scores;
     }
-    for &source in &nodes {
-        let mut stack: Vec<Uuid> = Vec::new();
-        let mut predecessors: BTreeMap<Uuid, Vec<Uuid>> =
-            nodes.iter().map(|id| (*id, Vec::new())).collect();
-        let mut sigma: BTreeMap<Uuid, f64> = nodes.iter().map(|id| (*id, 0.0)).collect();
-        let mut distance: BTreeMap<Uuid, i64> = nodes.iter().map(|id| (*id, -1)).collect();
-        sigma.insert(source, 1.0);
-        distance.insert(source, 0);
-        let mut queue = VecDeque::new();
+    // Dense indices keep Brandes accumulation order identical to the previous
+    // BTreeMap walk: `nodes` is UUID-sorted, and each neighbor list is UUID-sorted.
+    let index: HashMap<Uuid, usize> = nodes
+        .iter()
+        .enumerate()
+        .map(|(position, id)| (*id, position))
+        .collect();
+    let adjacency_index: Vec<Vec<usize>> = nodes
+        .iter()
+        .map(|id| {
+            adjacency
+                .get(id)
+                .into_iter()
+                .flatten()
+                .map(|neighbor| index[neighbor])
+                .collect()
+        })
+        .collect();
+    let mut score_values = vec![0.0_f64; node_count];
+    let mut stack: Vec<usize> = Vec::with_capacity(node_count);
+    let mut predecessors: Vec<Vec<usize>> = vec![Vec::new(); node_count];
+    let mut sigma = vec![0.0_f64; node_count];
+    let mut distance = vec![-1_i64; node_count];
+    let mut dependency = vec![0.0_f64; node_count];
+    let mut queue = VecDeque::with_capacity(node_count);
+    for source in 0..node_count {
+        stack.clear();
+        queue.clear();
+        for predecessor_list in &mut predecessors {
+            predecessor_list.clear();
+        }
+        sigma.fill(0.0);
+        distance.fill(-1);
+        dependency.fill(0.0);
+        sigma[source] = 1.0;
+        distance[source] = 0;
         queue.push_back(source);
         while let Some(node) = queue.pop_front() {
             stack.push(node);
-            let node_distance = distance[&node];
-            let Some(neighbors) = adjacency.get(&node) else {
-                continue;
-            };
-            for &neighbor in neighbors {
-                if distance[&neighbor] < 0 {
+            let node_distance = distance[node];
+            for &neighbor in &adjacency_index[node] {
+                if distance[neighbor] < 0 {
                     queue.push_back(neighbor);
-                    distance.insert(neighbor, node_distance + 1);
+                    distance[neighbor] = node_distance + 1;
                 }
-                if distance[&neighbor] == node_distance + 1 {
-                    *sigma.get_mut(&neighbor).expect("sigma") += sigma[&node];
-                    predecessors
-                        .get_mut(&neighbor)
-                        .expect("predecessors")
-                        .push(node);
+                if distance[neighbor] == node_distance + 1 {
+                    sigma[neighbor] += sigma[node];
+                    predecessors[neighbor].push(node);
                 }
             }
         }
-        let mut dependency: BTreeMap<Uuid, f64> = nodes.iter().map(|id| (*id, 0.0)).collect();
         while let Some(node) = stack.pop() {
-            for &predecessor in &predecessors[&node] {
-                let contribution = (sigma[&predecessor] / sigma[&node]) * (1.0 + dependency[&node]);
-                *dependency.get_mut(&predecessor).expect("dependency") += contribution;
+            for &predecessor in &predecessors[node] {
+                let contribution = (sigma[predecessor] / sigma[node]) * (1.0 + dependency[node]);
+                dependency[predecessor] += contribution;
             }
             if node != source {
-                *scores.get_mut(&node).expect("score") += dependency[&node];
+                score_values[node] += dependency[node];
             }
         }
     }
-    for score in scores.values_mut() {
-        *score /= 2.0;
+    for (position, id) in nodes.iter().enumerate() {
+        scores.insert(*id, score_values[position] / 2.0);
     }
     if normalized {
         let scale = if node_count > 2 {

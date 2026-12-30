@@ -1,5 +1,7 @@
 //! First-class Event objects and their entity links.
 
+use std::collections::HashMap;
+
 use rusqlite::{Connection, OptionalExtension, params};
 use uuid::Uuid;
 
@@ -120,11 +122,37 @@ pub(crate) fn list_events(
             source_id: row.opt_uuid(9)?,
             page_id: row.opt_uuid(10)?,
             fields: row.json(11)?,
-            entity_ids: list_event_entities(connection, event_id)?,
+            entity_ids: Vec::new(),
             created_at: row.timestamp(12)?,
         });
     }
+    let mut links = list_investigation_event_entities(connection, investigation_id)?;
+    for event in &mut events {
+        event.entity_ids = links.remove(&event.id).unwrap_or_default();
+    }
     Ok(events)
+}
+
+fn list_investigation_event_entities(
+    connection: &Connection,
+    investigation_id: Uuid,
+) -> rusqlite::Result<HashMap<Uuid, Vec<Uuid>>> {
+    let mut statement = connection.prepare(
+        "SELECT ee.event_id, ee.entity_id
+         FROM event_entities ee
+         JOIN events e ON e.id = ee.event_id
+         WHERE e.investigation_id = ?1
+         ORDER BY ee.event_id, ee.entity_id",
+    )?;
+    let rows = statement.query_map(params![id(&investigation_id)], |row| {
+        Ok((row.uuid(0)?, row.uuid(1)?))
+    })?;
+    let mut links: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
+    for row in rows {
+        let (event_id, entity_id) = row?;
+        links.entry(event_id).or_default().push(entity_id);
+    }
+    Ok(links)
 }
 
 pub(crate) fn event_by_id(
@@ -181,6 +209,11 @@ pub(crate) fn entities_for_source(
 }
 
 impl Store {
+    /// Lists events for one investigation without loading the rest of the snapshot.
+    pub fn list_events(&self, investigation_id: Uuid) -> color_eyre::eyre::Result<Vec<Event>> {
+        Ok(list_events(self.connection(), investigation_id)?)
+    }
+
     pub fn add_event(
         &self,
         investigation_id: Uuid,
