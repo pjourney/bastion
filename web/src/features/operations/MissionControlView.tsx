@@ -202,7 +202,7 @@ export function MissionControlView({ client, onOpenCase }: Props) {
             color: "var(--text)",
           }}
           data-testid="mission-search"
-        />
+         aria-label="Mission search" />
         <select
           className="rounded-[3px] border px-2 py-1.5 text-[12px]"
           style={{
@@ -218,7 +218,7 @@ export function MissionControlView({ client, onOpenCase }: Props) {
             })
           }
           data-testid="mission-marking-filter"
-        >
+         aria-label="Mission marking filter">
           <option value="all">All markings</option>
           {OPERATIONS_CEILINGS.map((marking) => (
             <option key={marking} value={marking}>
@@ -250,7 +250,7 @@ export function MissionControlView({ client, onOpenCase }: Props) {
           value={sortKey}
           onChange={(event) => setSortKey(event.target.value as OperationsSortKey)}
           data-testid="mission-sort"
-        >
+         aria-label="Mission sort">
           {SORT_OPTIONS.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}
@@ -319,7 +319,7 @@ export function MissionControlView({ client, onOpenCase }: Props) {
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <span
                       className="rounded-[2px] border px-1.5 py-0.5 text-[10px] mono"
-                      style={{ borderColor: "var(--border)", color: "var(--accent)" }}
+                      style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
                     >
                       {item.investigation_name}
                     </span>
@@ -527,7 +527,7 @@ function DeepLink({
       type="button"
       onClick={onClick}
       className="rounded-[3px] border px-2 py-1 text-[10px] font-medium uppercase tracking-wider transition-colors"
-      style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+      style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
       data-testid={testId}
     >
       {label}

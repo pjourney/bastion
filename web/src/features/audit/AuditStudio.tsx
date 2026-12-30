@@ -152,7 +152,7 @@ export function AuditStudio({ client, caseId, caseMarking = "tlp:clear" }: Props
   const bannerTone = !chainReady
     ? { background: "var(--bg-2)", color: "var(--text-muted)" }
     : verified
-      ? { background: "rgba(61, 153, 112, 0.12)", color: "#3d9970" }
+      ? { background: "rgba(61, 153, 112, 0.12)", color: "#56b88a" }
       : { background: "rgba(201, 84, 84, 0.12)", color: "var(--danger)" };
 
   return (
@@ -324,7 +324,7 @@ export function AuditStudio({ client, caseId, caseMarking = "tlp:clear" }: Props
           className="rounded-[3px] border bg-transparent px-2 py-1.5 text-[12px]"
           style={{ borderColor: "var(--border)", background: "var(--bg-2)" }}
           data-testid="audit-filter-kind"
-        >
+         aria-label="Audit filter kind">
           <option value="all">All kinds</option>
           {(studio?.available_kinds ?? []).map((kind) => (
             <option key={kind} value={kind}>
@@ -338,7 +338,7 @@ export function AuditStudio({ client, caseId, caseMarking = "tlp:clear" }: Props
           className="rounded-[3px] border bg-transparent px-2 py-1.5 text-[12px]"
           style={{ borderColor: "var(--border)", background: "var(--bg-2)" }}
           data-testid="audit-filter-actor"
-        >
+         aria-label="Audit filter actor">
           <option value="all">All actors</option>
           {(studio?.available_actors ?? []).map((actor) => (
             <option key={actor} value={actor}>
@@ -353,7 +353,7 @@ export function AuditStudio({ client, caseId, caseMarking = "tlp:clear" }: Props
           className="rounded-[3px] border bg-transparent px-2 py-1.5 text-[12px]"
           style={{ borderColor: "var(--border)", background: "var(--bg-2)" }}
           data-testid="audit-filter-from"
-        />
+         aria-label="Audit filter from" />
         <input
           type="date"
           value={ui.to}
@@ -361,7 +361,7 @@ export function AuditStudio({ client, caseId, caseMarking = "tlp:clear" }: Props
           className="rounded-[3px] border bg-transparent px-2 py-1.5 text-[12px]"
           style={{ borderColor: "var(--border)", background: "var(--bg-2)" }}
           data-testid="audit-filter-to"
-        />
+         aria-label="Audit filter to" />
         <input
           value={ui.query}
           onChange={(event) => patch({ query: event.target.value, selectedSeq: null })}
@@ -369,7 +369,7 @@ export function AuditStudio({ client, caseId, caseMarking = "tlp:clear" }: Props
           className="min-w-[220px] flex-1 rounded-[3px] border bg-transparent px-3 py-1.5 text-[12px] outline-none"
           style={{ borderColor: "var(--border)", background: "var(--bg-2)" }}
           data-testid="audit-filter-q"
-        />
+         aria-label="Audit filter q" />
         {busy && (
           <span className="text-[11px]" style={{ color: "var(--text-faint)" }}>
             Loading…
@@ -412,7 +412,7 @@ export function AuditStudio({ client, caseId, caseMarking = "tlp:clear" }: Props
                       </span>
                     )}
                   </td>
-                  <td className="px-2 py-2" style={{ color: event.chain_ok ? "#3d9970" : "var(--danger)" }}>
+                  <td className="px-2 py-2" style={{ color: event.chain_ok ? "#56b88a" : "var(--danger)" }}>
                     {event.chain_ok ? "ok" : "break"}
                   </td>
                 </tr>
@@ -449,6 +449,9 @@ export function AuditStudio({ client, caseId, caseMarking = "tlp:clear" }: Props
                 className="overflow-auto rounded-[3px] border p-2 mono text-[11px]"
                 style={{ borderColor: "var(--border)", background: "var(--bg-2)" }}
                 data-testid="audit-details-json"
+                tabIndex={0}
+                role="region"
+                aria-label="Audit event JSON"
               >
                 {prettyJson({
                   seq: selected.seq,

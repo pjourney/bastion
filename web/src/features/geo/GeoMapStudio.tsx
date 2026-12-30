@@ -46,10 +46,10 @@ import {
 import { WORLD_LAND_POLYGONS, buildGraticuleLines } from "./worldMapPolygons";
 
 const MARKER_COLORS: Record<ProvenanceBadgeCode, string> = {
-  COL: "#3d9970",
+  COL: "#56b88a",
   EXT: "#4e80bd",
   ANL: "#c48b3b",
-  AI: "#8a72c4",
+  AI: "var(--ai)",
 };
 
 type Props = {
@@ -242,7 +242,7 @@ export function GeoMapStudio({
               className="rounded-[3px] border px-2 py-1 text-[11px]"
               style={{
                 borderColor: active ? "var(--accent)" : "var(--border)",
-                color: active ? "var(--accent)" : "var(--text-muted)",
+                color: active ? "var(--accent-text)" : "var(--text-muted)",
                 background: active ? "var(--accent-soft)" : "transparent",
               }}
               onClick={() => patch({ tab: tab.id })}
@@ -389,7 +389,7 @@ function StudioToolbar({
             className="rounded-[2px] border px-2 py-0.5 text-[11px] mono"
             style={{
               borderColor: active ? "var(--accent)" : "var(--border)",
-              color: active ? "var(--accent)" : "var(--text-muted)",
+              color: active ? "var(--accent-text)" : "var(--text-muted)",
             }}
             onClick={() => onPatch({ radiusKm: radius })}
             data-testid={`geo-studio-radius-${radius}`}
@@ -408,7 +408,7 @@ function StudioToolbar({
             className="rounded-[2px] border px-2 py-0.5 text-[11px] mono"
             style={{
               borderColor: active ? MARKER_COLORS[code] : "var(--border)",
-              color: active ? MARKER_COLORS[code] : "var(--text-muted)",
+              color: active ? (code === "EXT" ? "var(--accent-text)" : MARKER_COLORS[code]) : "var(--text-muted)",
             }}
             onClick={() =>
               onPatch({ provenances: toggleGeoStudioSetValue(ui.provenances, code) })
@@ -428,7 +428,7 @@ function StudioToolbar({
             className="rounded-[2px] border px-2 py-0.5 text-[11px]"
             style={{
               borderColor: active ? "var(--accent)" : "var(--border)",
-              color: active ? "var(--accent)" : "var(--text-muted)",
+              color: active ? "var(--accent-text)" : "var(--text-muted)",
             }}
             onClick={() =>
               onPatch({ entityTypes: toggleGeoStudioSetValue(ui.entityTypes, kind) })
@@ -447,7 +447,7 @@ function StudioToolbar({
         value={ui.searchQuery}
         onChange={(event) => onPatch({ searchQuery: event.target.value })}
         data-testid="geo-studio-search"
-      />
+       aria-label="Geo studio search" />
       <label className="flex items-center gap-1 text-[11px]" style={{ color: "var(--text-muted)" }}>
         TLP
         <select
@@ -696,6 +696,9 @@ function PointsTable({
       className="overflow-auto rounded-[3px] border"
       style={{ borderColor: "var(--border)", background: "var(--bg-1)", maxHeight: 220 }}
       data-testid="geo-studio-points-table"
+      tabIndex={0}
+      role="region"
+      aria-label="Geo points table"
     >
       <table className="w-full border-collapse text-left text-[11px]">
         <thead style={{ color: "var(--text-faint)" }}>
@@ -744,7 +747,7 @@ function PointsTable({
                     <button
                       type="button"
                       className="text-[10px]"
-                      style={{ color: "var(--accent)" }}
+                      style={{ color: "var(--accent-text)" }}
                       onClick={(event) => {
                         event.stopPropagation();
                         onOpenInspector(point.id);
@@ -956,7 +959,7 @@ function InspectorDrawer({
               <button
                 type="button"
                 className="rounded-[3px] border px-2 py-1 text-[11px]"
-                style={{ borderColor: "var(--border)", color: "var(--accent)" }}
+                style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
                 onClick={() => onOpenInspector(point.id)}
                 data-testid="geo-studio-inspect-entity"
               >

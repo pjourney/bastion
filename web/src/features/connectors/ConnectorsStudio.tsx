@@ -226,7 +226,7 @@ export function ConnectorsStudio({
           <button
             type="button"
             className="mt-2 rounded-[3px] border px-3 py-1.5 text-[11px]"
-            style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+            style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
             onClick={() => void runCall()}
             disabled={runBusy || !selectedTool || selectedTool.refused}
             data-testid="connectors-run"

@@ -120,7 +120,7 @@ export function GlobalSearchStudio({ client, cases, caseMarking = "tlp:amber", o
           onChange={(event) => patch({ query: event.target.value })}
           placeholder="Search all visible cases"
           data-testid="global-search-input"
-        />
+         aria-label="Global search input" />
         <div className="flex flex-wrap items-center gap-1.5" data-testid="global-search-kind-pills">
           {GLOBAL_SEARCH_KIND_PILLS.map((pill) => {
             const active = ui.kind === pill.id;
@@ -132,7 +132,7 @@ export function GlobalSearchStudio({ client, cases, caseMarking = "tlp:amber", o
                 className={CONTROL}
                 style={{
                   borderColor: active ? "var(--accent)" : "var(--border)",
-                  color: active ? "var(--accent)" : "var(--text-muted)",
+                  color: active ? "var(--accent-text)" : "var(--text-muted)",
                 }}
                 onClick={() => patch({ kind: pill.id })}
                 data-testid={`global-search-kind-${pill.id}`}
@@ -153,7 +153,7 @@ export function GlobalSearchStudio({ client, cases, caseMarking = "tlp:amber", o
                 className={CONTROL}
                 style={{
                   borderColor: active ? "var(--accent)" : "var(--border)",
-                  color: active ? "var(--accent)" : "var(--text-muted)",
+                  color: active ? "var(--accent-text)" : "var(--text-muted)",
                 }}
                 onClick={() => patch({ provenance: active ? "" : badge })}
                 data-testid={`global-search-prov-${badge}`}
@@ -168,7 +168,7 @@ export function GlobalSearchStudio({ client, cases, caseMarking = "tlp:amber", o
             value={ui.maxTlp}
             onChange={(event) => patch({ maxTlp: event.target.value as Marking | "" })}
             data-testid="global-search-tlp"
-          >
+           aria-label="Global search tlp">
             {GLOBAL_SEARCH_TLP_OPTIONS.map((option) => (
               <option key={option.label} value={option.id}>
                 {option.label}
@@ -182,7 +182,7 @@ export function GlobalSearchStudio({ client, cases, caseMarking = "tlp:amber", o
             className={CONTROL}
             style={{
               borderColor: ui.caseId ? "var(--border)" : "var(--accent)",
-              color: ui.caseId ? "var(--text-muted)" : "var(--accent)",
+              color: ui.caseId ? "var(--text-muted)" : "var(--accent-text)",
             }}
             onClick={() => patch({ caseId: "" })}
           >
@@ -198,7 +198,7 @@ export function GlobalSearchStudio({ client, cases, caseMarking = "tlp:amber", o
                 className={CONTROL}
                 style={{
                   borderColor: active ? "var(--accent)" : "var(--border)",
-                  color: active ? "var(--accent)" : "var(--text-muted)",
+                  color: active ? "var(--accent-text)" : "var(--text-muted)",
                 }}
                 onClick={() => patch({ caseId: active ? "" : row.investigation.id })}
               >
@@ -260,7 +260,7 @@ export function GlobalSearchStudio({ client, cases, caseMarking = "tlp:amber", o
               <button
                 type="button"
                 className={`${CONTROL} ml-auto`}
-                style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                 onClick={() => onOpenHit(hit)}
                 data-testid="global-search-open"
               >

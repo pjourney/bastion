@@ -67,7 +67,7 @@ export function GraphMiniMap({
               cx={projected.x}
               cy={projected.y}
               r={selectedNodeId === id ? 3.2 : 2.2}
-              fill={selectedNodeId === id ? "var(--accent)" : "var(--text-muted)"}
+              fill={selectedNodeId === id ? "var(--accent-text)" : "var(--text-muted)"}
               style={{ cursor: "pointer" }}
               onClick={(event) => {
                 event.stopPropagation();

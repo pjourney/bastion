@@ -145,7 +145,7 @@ export function BlindspotAnalysisStudio({
               severityFilter: event.target.value as BlindSpotUiState["severityFilter"],
             })
           }
-        >
+         aria-label="Blindspot severity filter">
           <option value="all">All severities</option>
           {BLINDSPOT_SEVERITIES.map((severity) => (
             <option key={severity} value={severity}>
@@ -163,7 +163,7 @@ export function BlindspotAnalysisStudio({
               categoryFilter: event.target.value as BlindSpotUiState["categoryFilter"],
             })
           }
-        >
+         aria-label="Blindspot category filter">
           <option value="all">All categories</option>
           {BLINDSPOT_CATEGORIES.map((category) => (
             <option key={category} value={category}>
@@ -177,7 +177,7 @@ export function BlindspotAnalysisStudio({
           value={ui.markingCeiling}
           data-testid="blindspot-tlp-ceiling"
           onChange={(event) => patch({ markingCeiling: event.target.value as Marking | "" })}
-        >
+         aria-label="Blindspot tlp ceiling">
           <option value="">Case ceiling</option>
           {MARKING_CHOICES.map((marking) => (
             <option key={marking} value={marking}>

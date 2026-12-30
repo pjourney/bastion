@@ -137,7 +137,7 @@ export function EvidenceVaultStudio({
           maxLength={200}
           data-testid="evidence-vault-search"
           onChange={(event) => patch({ search: clampSearch(event.target.value) })}
-        />
+         aria-label="Evidence vault search" />
         <button
           type="button"
           className={CONTROL}
@@ -358,7 +358,7 @@ export function EvidenceVaultStudio({
                 value={ui.limit}
                 data-testid="evidence-vault-limit"
                 onChange={(event) => patch({ limit: clampLimit(Number(event.target.value)) })}
-              />
+               aria-label="Evidence vault limit" />
             </section>
 
             <section data-testid="evidence-vault-table">

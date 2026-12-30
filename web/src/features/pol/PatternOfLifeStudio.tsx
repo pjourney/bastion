@@ -184,7 +184,7 @@ export function PatternOfLifeStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)", minWidth: 200 }}
             data-testid="pol-entity-filter"
-          >
+           aria-label="Pol entity filter">
             <option value="">All Entities</option>
             {entities.map((entity) => (
               <option key={entity.id} value={entity.id}>
@@ -202,7 +202,7 @@ export function PatternOfLifeStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)" }}
             data-testid="pol-tz-offset"
-          >
+           aria-label="Pol tz offset">
             {TZ_OFFSET_OPTIONS.map((option) => (
               <option key={option.minutes} value={option.minutes}>
                 {option.label}
@@ -221,7 +221,7 @@ export function PatternOfLifeStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)" }}
             data-testid="pol-bucket-size"
-          >
+           aria-label="Pol bucket size">
             {BUCKET_SIZE_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -240,7 +240,7 @@ export function PatternOfLifeStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)" }}
             data-testid="pol-z-threshold"
-          >
+           aria-label="Pol z threshold">
             {Z_THRESHOLD_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -259,7 +259,7 @@ export function PatternOfLifeStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)" }}
             data-testid="pol-cooccur-window"
-          >
+           aria-label="Pol cooccur window">
             {CO_OCCUR_WINDOW_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -281,7 +281,7 @@ export function PatternOfLifeStudio({
             className="field rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)" }}
             data-testid="pol-min-cooccur"
-          >
+           aria-label="Pol min cooccur">
             {MIN_CO_OCCUR_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -352,7 +352,7 @@ export function PatternOfLifeStudio({
               <button
                 type="button"
                 className="ml-2 hover:underline"
-                style={{ color: "var(--accent)" }}
+                style={{ color: "var(--accent-text)" }}
                 onClick={() => setUi((state) => clearCadenceCell(state))}
               >
                 Clear
@@ -409,7 +409,7 @@ export function PatternOfLifeStudio({
                     key={id}
                     type="button"
                     className="text-[10px] hover:underline"
-                    style={{ color: "var(--accent)" }}
+                    style={{ color: "var(--accent-text)" }}
                     onClick={() => openEntity(id)}
                   >
                     {entityLabel(id)}
@@ -492,7 +492,11 @@ export function PatternOfLifeStudio({
                     className="mt-1 h-1.5 overflow-hidden rounded-[2px]"
                     style={{ background: "var(--bg-3)" }}
                     data-testid={`cooccur-strength-${pair.entity_a}-${pair.entity_b}`}
+                    role="meter"
                     aria-label={`Strength ${strengthPercent} percent`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={strengthPercent}
                   >
                     <div
                       className="h-full"

@@ -204,6 +204,7 @@ export function EntityInspector({
         borderColor: "var(--border)",
       }}
       data-testid="entity-inspector"
+      aria-label="Entity inspector"
     >
       <div className="flex items-start gap-2 border-b px-3 py-3" style={{ borderColor: "var(--border)" }}>
         <div className="min-w-0 flex-1">

@@ -53,7 +53,7 @@ export function filterStrings(strings: readonly BinaryString[], query: string): 
 export function mnemonicTone(mnemonic: string): string {
   const head = mnemonic.trim().toLowerCase();
   if (head.startsWith("call")) {
-    return "text-[var(--accent)]";
+    return "text-[var(--accent-text)]";
   }
   if (head.startsWith("j") || head === "ret" || head === "retn") {
     return "text-[var(--warn)]";

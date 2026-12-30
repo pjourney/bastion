@@ -182,7 +182,7 @@ export function AssertionConflictsStudio({
           value={ui.search}
           onChange={(event) => patch({ search: clampSearch(event.target.value) })}
           data-testid="assertion-conflicts-search"
-        />
+         aria-label="Assertion conflicts search" />
         <select
           className={CONTROL}
           value={ui.severity}
@@ -190,7 +190,7 @@ export function AssertionConflictsStudio({
             patch({ severity: event.target.value as AssertionConflictsUiState["severity"] })
           }
           data-testid="assertion-conflicts-severity"
-        >
+         aria-label="Assertion conflicts severity">
           <option value="">All severities</option>
           {SEVERITY_PILLS.map((pill) => (
             <option key={pill} value={pill}>
@@ -205,7 +205,7 @@ export function AssertionConflictsStudio({
             patch({ conflictKind: event.target.value as AssertionConflictsUiState["conflictKind"] })
           }
           data-testid="assertion-conflicts-kind"
-        >
+         aria-label="Assertion conflicts kind">
           <option value="">All kinds</option>
           {CONFLICT_KIND_PILLS.map((pill) => (
             <option key={pill} value={pill}>
@@ -219,14 +219,14 @@ export function AssertionConflictsStudio({
           value={ui.entityKind}
           onChange={(event) => patch({ entityKind: event.target.value })}
           data-testid="assertion-conflicts-entity-kind"
-        />
+         aria-label="Assertion conflicts entity kind" />
         <input
           className={CONTROL}
           placeholder="Attribute key"
           value={ui.key}
           onChange={(event) => patch({ key: event.target.value })}
           data-testid="assertion-conflicts-key"
-        />
+         aria-label="Assertion conflicts key" />
         <select
           className={CONTROL}
           value={ui.provenance}
@@ -234,7 +234,7 @@ export function AssertionConflictsStudio({
             patch({ provenance: event.target.value as AssertionConflictsUiState["provenance"] })
           }
           data-testid="assertion-conflicts-provenance"
-        >
+         aria-label="Assertion conflicts provenance">
           <option value="">All provenance</option>
           {PROVENANCE_PILLS.map((pill) => (
             <option key={pill} value={pill}>
@@ -420,6 +420,7 @@ function ConflictDetail({
                 name="assertion-winner"
                 checked={ui.selectedAssertionId === candidate.assertion_id}
                 onChange={() => onPatch({ selectedAssertionId: candidate.assertion_id })}
+                aria-label={`Select assertion ${candidate.value}`}
               />
               <ProvenanceBadge provenance={candidate.provenance_badge} />
               {candidate.assertion_id === group.recommended_winner.assertion_id && (
@@ -447,7 +448,7 @@ function ConflictDetail({
             onPatch({ operation: event.target.value as AssertionConflictsUiState["operation"] })
           }
           data-testid="assertion-conflicts-operation"
-        >
+         aria-label="Assertion conflicts operation">
           <option value="confirm_winner">Confirm winner (insert ANL)</option>
           <option value="retire_assertion">Retire assertion</option>
         </select>
@@ -469,7 +470,7 @@ function ConflictDetail({
         value={ui.rationale}
         onChange={(event) => onPatch({ rationale: clampRationale(event.target.value) })}
         data-testid="assertion-conflicts-rationale"
-      />
+       aria-label="Assertion conflicts rationale" />
       <div className="flex flex-wrap gap-2">
         <button
           type="button"

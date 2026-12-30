@@ -1,6 +1,7 @@
 /** Presentation export popover for Graph & Triad toolbars. */
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useDialogFocus } from "../../lib/dialogFocus";
 import { Download } from "lucide-react";
 import {
   copySvgMarkup,
@@ -38,6 +39,12 @@ export function GraphExportPopover({
 }: Props) {
   const [options, setOptions] = useState<PresentationOptions>(defaultPresentationOptions);
   const [status, setStatus] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus({
+    open,
+    containerRef: dialogRef,
+    onClose: () => onOpenChange(false),
+  });
   const [busy, setBusy] = useState(false);
 
   const input = useMemo(
@@ -113,6 +120,7 @@ export function GraphExportPopover({
       </button>
       {open && (
         <div
+          ref={dialogRef}
           className="absolute right-0 z-30 mt-1 w-[320px] rounded-[3px] border p-3 shadow-lg"
           style={{
             borderColor: "var(--border-strong)",

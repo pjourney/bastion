@@ -238,7 +238,7 @@ export function ViewsStudio({
               value={ui.maxMarking}
               onChange={(event) => patch({ maxMarking: event.target.value as Marking })}
               data-testid="views-ceiling"
-            >
+             aria-label="Views ceiling">
               {VIEWS_CEILING_OPTIONS.map((marking) => (
                 <option key={marking} value={marking}>
                   {marking}
@@ -287,7 +287,7 @@ export function ViewsStudio({
       </div>
 
       {error && (
-        <div className="px-4 py-2 text-[12px]" style={{ color: "var(--danger, #c95454)" }} data-testid="views-error">
+        <div className="px-4 py-2 text-[12px]" style={{ color: "var(--danger)" }} data-testid="views-error">
           {error}
         </div>
       )}
@@ -308,7 +308,7 @@ export function ViewsStudio({
                 value={ui.query}
                 onChange={(event) => patch({ query: event.target.value })}
                 data-testid="views-search"
-              />
+               aria-label="Views search" />
               {(["", "oql", "graph_lens"] as const).map((kind) => (
                 <button
                   key={kind || "all"}

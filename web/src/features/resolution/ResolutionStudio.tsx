@@ -360,14 +360,14 @@ function CandidatesPane({
             value={ui.searchQuery}
             onChange={(event) => onPatch({ searchQuery: event.target.value })}
             data-testid="resolution-search"
-          />
+           aria-label="Resolution search" />
           <select
             className="rounded-[3px] border bg-transparent px-1 py-1 text-[11px]"
             style={{ borderColor: "var(--border)" }}
             value={String(ui.minScore)}
             onChange={(event) => onPatch({ minScore: Number(event.target.value) })}
             data-testid="resolution-min-score"
-          >
+           aria-label="Resolution min score">
             {RESOLUTION_SCORE_STEPS.map((score) => (
               <option key={score} value={score}>
                 min {score}
@@ -380,7 +380,7 @@ function CandidatesPane({
             value={ui.entityKind}
             onChange={(event) => onPatch({ entityKind: event.target.value })}
             data-testid="resolution-kind"
-          >
+           aria-label="Resolution kind">
             {RESOLUTION_KIND_OPTIONS.map((kind) => (
               <option key={kind} value={kind}>
                 {kind}
@@ -426,7 +426,7 @@ function CandidatesPane({
                     className="h-full"
                     style={{
                       width: scoreBarWidth(candidate.score),
-                      background: candidate.high_confidence ? "var(--accent)" : "var(--text-faint)",
+                      background: candidate.high_confidence ? "var(--accent-text)" : "var(--text-faint)",
                     }}
                   />
                 </div>
@@ -559,7 +559,7 @@ function ComparePane({
         <button
           type="button"
           className="rounded-[3px] px-3 py-1.5 text-[12px] font-medium disabled:opacity-40"
-          style={{ background: "var(--accent)", color: "#f4f7fb" }}
+          style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
           disabled={busy || !canConfirmMerge(ui.survivorId, ui.rationale, ui.confirmMerge)}
           onClick={onConfirmMerge}
           data-testid="resolution-merge"
@@ -613,12 +613,12 @@ function EntityCard({
         background: selected ? "var(--accent-soft)" : "var(--bg-2)",
       }}
     >
-      <div className="text-[10px] uppercase tracking-wider" style={{ color: "var(--text-faint)" }}>
+      <div className="text-[10px] uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
         {selected ? `${title} · survivor` : title}
       </div>
       <button type="button" className="mt-1 text-left" onClick={onSelect}>
         <div className="text-[13px] font-medium">{entity.label}</div>
-        <div className="mono text-[10px]" style={{ color: "var(--text-faint)" }}>
+        <div className="mono text-[10px]" style={{ color: "var(--text-muted)" }}>
           {entity.short_ref} · {entity.kind} · {entity.neighbor_count} neighbors
         </div>
       </button>
@@ -637,7 +637,7 @@ function EntityCard({
         <button
           type="button"
           className="text-[11px]"
-          style={{ color: "var(--accent)" }}
+          style={{ color: "var(--accent-text)" }}
           onClick={onInspect}
           data-testid={`resolution-inspect-${entity.id}`}
         >
@@ -646,7 +646,7 @@ function EntityCard({
         <button
           type="button"
           className="text-[11px]"
-          style={{ color: "var(--accent)" }}
+          style={{ color: "var(--accent-text)" }}
           onClick={onGraph}
           data-testid={`resolution-graph-${entity.id}`}
         >
@@ -693,7 +693,7 @@ function ConflictsPane({
         value={query}
         onChange={(event) => onQuery(event.target.value)}
         data-testid="resolution-conflict-search"
-      />
+       aria-label="Resolution conflict search" />
       {rows.length === 0 && (
         <div className="text-[12px]" style={{ color: "var(--text-faint)" }}>
           No property conflicts under the current ceiling.
@@ -739,7 +739,7 @@ function ConflictsPane({
               <button
                 type="button"
                 className="text-[11px]"
-                style={{ color: "var(--accent)" }}
+                style={{ color: "var(--accent-text)" }}
                 onClick={() => onSelectEntity(row.entity_id)}
               >
                 Inspect Entity
@@ -747,7 +747,7 @@ function ConflictsPane({
               <button
                 type="button"
                 className="text-[11px]"
-                style={{ color: "var(--accent)" }}
+                style={{ color: "var(--accent-text)" }}
                 onClick={() => onOpenInGraph(row.entity_id)}
               >
                 Open in Graph
@@ -781,7 +781,7 @@ function RegistryPane({
           value={query}
           onChange={(event) => onQuery(event.target.value)}
           data-testid="resolution-registry-search"
-        />
+         aria-label="Resolution registry search" />
         <button
           type="button"
           className="rounded-[3px] border px-2 py-1 text-[11px]"

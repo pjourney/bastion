@@ -273,7 +273,7 @@ export function CaseArchiveStudio({
         {state.error && (
           <div
             className="mb-3 rounded-[3px] border px-3 py-2 text-[12px]"
-            style={{ borderColor: "rgba(201, 84, 84, 0.28)", color: "#c95454" }}
+            style={{ borderColor: "rgba(201, 84, 84, 0.28)", color: "var(--danger)" }}
             data-testid="cases-error"
           >
             {state.error}
@@ -313,7 +313,7 @@ export function CaseArchiveStudio({
                 value={state.search}
                 onChange={(event) => patch({ search: event.target.value })}
                 data-testid="cases-search"
-              />
+               aria-label="Cases search" />
             </div>
             <form
               className="mb-3 flex flex-wrap items-end gap-2 rounded-[3px] border p-3"
@@ -347,7 +347,7 @@ export function CaseArchiveStudio({
               <button
                 type="submit"
                 className="rounded-[3px] border px-3 py-1.5 text-[12px]"
-                style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                 data-testid="cases-create-submit"
               >
                 Create New Case
@@ -401,7 +401,7 @@ export function CaseArchiveStudio({
                       <button
                         type="button"
                         className="rounded-[3px] border px-2 py-1 text-[11px]"
-                        style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                        style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                         onClick={() => onActivateCase(row.investigation_id)}
                         data-testid={`cases-activate-${row.investigation_id}`}
                       >
@@ -440,7 +440,7 @@ export function CaseArchiveStudio({
               <button
                 type="button"
                 className="rounded-[3px] border px-3 py-1.5 text-[12px]"
-                style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                 onClick={() => void onPreviewExport()}
                 data-testid="cases-preview-export"
               >
@@ -541,11 +541,11 @@ export function CaseArchiveStudio({
                   void onLoadFile(file);
                 }}
                 data-testid="cases-file-input"
-              />
+               aria-label="Cases file input" />
               <button
                 type="button"
                 className="rounded-[3px] border px-3 py-1.5 text-[12px]"
-                style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                 onClick={() => void onDryRun()}
                 data-testid="cases-dry-run"
               >
@@ -582,7 +582,7 @@ export function CaseArchiveStudio({
                 patch({ importPayload: event.target.value, importPreview: null })
               }
               data-testid="cases-import-payload"
-            />
+             aria-label="Cases import payload" />
             {state.importPreview && (
               <div data-testid="cases-import-preview">
                 <div

@@ -392,7 +392,7 @@ export function SnapshotDeltaStudio({
               className="self-end rounded-[3px] border px-2 py-1 text-[10px]"
               style={{
                 borderColor: latestPresetAvailable ? "var(--accent)" : "var(--border)",
-                color: latestPresetAvailable ? "var(--accent)" : "var(--text-faint)",
+                color: latestPresetAvailable ? "var(--accent-text)" : "var(--text-faint)",
               }}
               disabled={!latestPresetAvailable}
               onClick={applyLatestVsPrevious}
@@ -451,7 +451,7 @@ export function SnapshotDeltaStudio({
                         <ProvenanceBadge provenance={snapshot.provenance} />
                         <span
                           className="mono text-[11px]"
-                          style={{ color: "var(--accent)" }}
+                          style={{ color: "var(--accent-text)" }}
                         >
                           {snapshot.collector}
                         </span>
@@ -489,7 +489,7 @@ export function SnapshotDeltaStudio({
                         className="rounded-[2px] border px-1.5 py-0.5 text-[10px]"
                         style={{
                           borderColor: isBaseline ? "var(--accent)" : "var(--border)",
-                          color: isBaseline ? "var(--accent)" : "var(--text-muted)",
+                          color: isBaseline ? "var(--accent-text)" : "var(--text-muted)",
                         }}
                         onClick={() => selectAsBaseline(snapshot.id)}
                         data-testid={`snapshot-baseline-${snapshot.id}`}
@@ -812,7 +812,7 @@ function DiffCard({
             <button
               type="button"
               className="rounded-[2px] border px-1.5 py-0.5 text-[10px]"
-              style={{ borderColor: "var(--border)", color: "var(--accent)" }}
+              style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
               onClick={() => {
                 const entityId = row.entityId;
                 if (!entityId) {

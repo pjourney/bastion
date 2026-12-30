@@ -309,7 +309,7 @@ export function GraphAnalyticsStudio({
               className="rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
               style={{ borderColor: "var(--border)", minWidth: 140 }}
               data-testid="analytics-ceiling"
-            >
+             aria-label="Analytics ceiling">
               {MARKING_CEILING_OPTIONS.map((marking) => (
                 <option key={marking} value={marking}>
                   {marking.toUpperCase()}
@@ -430,7 +430,7 @@ function KeyPlayersPanel({
           className="rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
           style={{ borderColor: "var(--border)" }}
           data-testid="analytics-metric"
-        >
+         aria-label="Analytics metric">
           {CENTRALITY_METRIC_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -475,7 +475,7 @@ function KeyPlayersPanel({
                     {row.bridgeCount > 0 && (
                       <span
                         className="rounded-[2px] border px-1.5 py-0.5 text-[10px]"
-                        style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                        style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                         data-testid={`analytics-bridge-badge-${row.entity.entity_id}`}
                       >
                         Bridge×{row.bridgeCount}
@@ -514,7 +514,7 @@ function KeyPlayersPanel({
                   <button
                     type="button"
                     className="rounded-[3px] border px-2 py-1 text-[11px]"
-                    style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                    style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                     onClick={() => onOpenInGraph(row.entity.entity_id)}
                     data-testid={`analytics-graph-${row.entity.entity_id}`}
                   >
@@ -580,7 +580,7 @@ function PathsBridgesPanel({
               className="rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
               style={{ borderColor: "var(--border)", minWidth: 180 }}
               data-testid="analytics-path-from"
-            >
+             aria-label="Analytics path from">
               <option value="">Select…</option>
               {entities.map((entity) => (
                 <option key={entity.id} value={entity.id}>
@@ -596,7 +596,7 @@ function PathsBridgesPanel({
               className="rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
               style={{ borderColor: "var(--border)", minWidth: 180 }}
               data-testid="analytics-path-to"
-            >
+             aria-label="Analytics path to">
               <option value="">Select…</option>
               {entities.map((entity) => (
                 <option key={entity.id} value={entity.id}>
@@ -617,7 +617,7 @@ function PathsBridgesPanel({
           <button
             type="button"
             className="rounded-[3px] border px-3 py-1.5 text-[11px]"
-            style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+            style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
             onClick={onRunPath}
             disabled={pathBusy}
             data-testid="analytics-path-run"
@@ -647,7 +647,7 @@ function PathsBridgesPanel({
                   <button
                     type="button"
                     className="rounded-[3px] border px-2 py-1 text-[11px]"
-                    style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                    style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                     onClick={() => onHighlight(pathEntityIds(primaryPath))}
                     data-testid="analytics-highlight-path"
                   >
@@ -662,7 +662,7 @@ function PathsBridgesPanel({
                         <button
                           type="button"
                           className="rounded-[2px] border px-1.5 py-0.5 text-[11px] hover:underline"
-                          style={{ borderColor: "var(--border)", color: "var(--accent)" }}
+                          style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
                           onClick={() => onInspect(entityId)}
                           data-testid={`analytics-path-chip-${entityId}`}
                         >
@@ -716,7 +716,7 @@ function PathsBridgesPanel({
               <button
                 type="button"
                 className="rounded-[3px] border px-2 py-1 text-[11px]"
-                style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                 onClick={() => onHighlight(bridgeEntityIds(bridge))}
                 data-testid={`analytics-highlight-bridge-${bridge.relationship_id}`}
               >
@@ -740,7 +740,7 @@ function PathsBridgesPanel({
               <button
                 type="button"
                 className="rounded-[3px] border px-2 py-1 text-[11px]"
-                style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                 onClick={() => onHighlight([point.entity_id])}
                 data-testid={`analytics-highlight-articulation-${point.entity_id}`}
               >
@@ -819,7 +819,7 @@ function CommunitiesMotifsPanel({
                           <button
                             type="button"
                             className="hover:underline"
-                            style={{ color: "var(--accent)" }}
+                            style={{ color: "var(--accent-text)" }}
                             onClick={() => onInspect(summary.topHub!.entityId)}
                           >
                             {summary.topHub.reference} · {summary.topHub.label}
@@ -841,7 +841,7 @@ function CommunitiesMotifsPanel({
                     <button
                       type="button"
                       className="rounded-[3px] border px-2 py-1 text-[11px]"
-                      style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                      style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                       onClick={() => onHighlight(communityEntityIds(summary))}
                       data-testid={`analytics-highlight-community-${summary.community.id}`}
                     >
@@ -854,7 +854,7 @@ function CommunitiesMotifsPanel({
                         key={member.entity_id}
                         type="button"
                         className="rounded-[2px] border px-1.5 py-0.5 text-[10px] hover:underline"
-                        style={{ borderColor: "var(--border)", color: "var(--accent)" }}
+                        style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
                         onClick={() => onInspect(member.entity_id)}
                       >
                         {member.reference}
@@ -906,7 +906,7 @@ function CommunitiesMotifsPanel({
               <button
                 type="button"
                 className="rounded-[3px] border px-2 py-1 text-[11px]"
-                style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                 onClick={() => onHighlight(entry.entityIds)}
                 data-testid={`analytics-highlight-motif-${entry.key}`}
               >

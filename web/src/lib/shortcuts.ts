@@ -183,6 +183,8 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
   {
     title: "Inspector & Modals",
     rows: [
+      { keys: "Tab", description: "Move through the skip link, rail, toolbar, and studio" },
+      { keys: "Skip to content", description: "Jump from the first tab stop to the studio canvas" },
       { keys: "?", description: "Toggle this keyboard shortcuts reference" },
       { keys: "Esc", description: "Close modal, or clear a pending g-chord" },
     ],

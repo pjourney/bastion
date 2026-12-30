@@ -247,7 +247,7 @@ export function OverviewView({
           <button
             type="button"
             className="mt-3 text-[11px] underline-offset-2 hover:underline"
-            style={{ color: "var(--accent)" }}
+            style={{ color: "var(--accent-text)" }}
             onClick={onOpenAudit}
           >
             Open custody log →

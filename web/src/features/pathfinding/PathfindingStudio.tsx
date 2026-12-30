@@ -141,7 +141,7 @@ export function PathfindingStudio({
             onPathSource?.(next);
           }}
           data-testid="pathfinding-source-selector"
-        >
+         aria-label="Pathfinding source selector">
           <option value="">Source entity</option>
           {selectorOptions.map((option) => (
             <option key={`source-${option.id}`} value={option.id}>
@@ -159,7 +159,7 @@ export function PathfindingStudio({
             onPathTarget?.(next);
           }}
           data-testid="pathfinding-target-selector"
-        >
+         aria-label="Pathfinding target selector">
           <option value="">Target entity</option>
           {selectorOptions.map((option) => (
             <option key={`target-${option.id}`} value={option.id}>
@@ -187,7 +187,7 @@ export function PathfindingStudio({
           value={ui.direction}
           onChange={(event) => patch({ direction: event.target.value === "directed" ? "directed" : "undirected" })}
           data-testid="pathfinding-direction"
-        >
+         aria-label="Pathfinding direction">
           <option value="undirected">Undirected</option>
           <option value="directed">Directed</option>
         </select>
@@ -203,7 +203,7 @@ export function PathfindingStudio({
             });
           }}
           data-testid="pathfinding-weight-mode"
-        >
+         aria-label="Pathfinding weight mode">
           <option value="hops">Hops</option>
           <option value="confidence">Confidence</option>
           <option value="provenance_weighted">Provenance-Weighted</option>
@@ -300,7 +300,7 @@ export function PathfindingStudio({
               className="rounded-[3px] border px-2 py-0.5 text-[11px]"
               style={{
                 borderColor: active ? "var(--accent)" : "var(--border)",
-                color: active ? "var(--accent)" : "var(--text-muted)",
+                color: active ? "var(--accent-text)" : "var(--text-muted)",
               }}
               onClick={() => patch({ allowedPredicates: toggleListValue(ui.allowedPredicates, predicate) })}
               data-testid={`pathfinding-predicate-${predicate}`}

@@ -1128,7 +1128,7 @@ export function GraphWorkbench({
           style={{ borderColor: "var(--border)", background: "var(--bg-1)" }}
         >
           <ToolbarButton
-            label="Zoom in"
+            label="Fit"
             onClick={() => setFitToken((value) => value + 1)}
             testId="graph-fit"
           >
@@ -1136,7 +1136,7 @@ export function GraphWorkbench({
             Fit
           </ToolbarButton>
           <ToolbarButton
-            label="Fit to selection"
+            label="Fit selection"
             onClick={() => setFitSelectionToken((value) => value + 1)}
             testId="graph-fit-selection"
           >
@@ -1328,7 +1328,7 @@ export function GraphWorkbench({
 
           <div className="ml-auto flex items-center gap-3 mono text-[10px]" style={{ color: "var(--text-faint)" }}>
             {activeLensName && (
-              <span data-testid="graph-active-lens" style={{ color: "var(--accent)" }}>
+              <span data-testid="graph-active-lens" style={{ color: "var(--accent-text)" }}>
                 Lens: {activeLensName}
               </span>
             )}
@@ -1354,7 +1354,7 @@ export function GraphWorkbench({
             className="rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)", width: 140 }}
             data-testid="graph-lens-search"
-          />
+           aria-label="Graph lens search" />
           <select
             className="rounded-[3px] border bg-transparent px-1.5 py-1 text-[11px]"
             style={{ borderColor: "var(--border)", background: "var(--bg-2)" }}
@@ -1372,7 +1372,7 @@ export function GraphWorkbench({
               setActiveLensName(null);
             }}
             data-testid="graph-lens-kind-add"
-          >
+           aria-label="Graph lens kind add">
             <option value="">Kind filter…</option>
             {availableKinds.map((kind) => (
               <option key={kind} value={kind}>
@@ -1385,7 +1385,7 @@ export function GraphWorkbench({
               key={kind}
               type="button"
               className="rounded-[2px] border px-1.5 py-0.5 text-[10px] mono"
-              style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+              style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
               onClick={() => {
                 setLensKinds((current) => current.filter((item) => item !== kind));
                 setActiveLensName(null);
@@ -1404,7 +1404,7 @@ export function GraphWorkbench({
                 className="rounded-[2px] border px-1.5 py-0.5 text-[10px] mono"
                 style={{
                   borderColor: active ? "var(--accent)" : "var(--border)",
-                  color: active ? "var(--accent)" : "var(--text-muted)",
+                  color: active ? "var(--accent-text)" : "var(--text-muted)",
                 }}
                 onClick={() => {
                   setLensProvenances((current) =>
@@ -1430,7 +1430,7 @@ export function GraphWorkbench({
               setActiveLensName(null);
             }}
             data-testid="graph-lens-ceiling"
-          >
+           aria-label="Graph lens ceiling">
             <option value="">TLP ceiling…</option>
             {LENS_MARKINGS.map((marking) => (
               <option key={marking} value={marking}>
@@ -1484,7 +1484,7 @@ export function GraphWorkbench({
               }
             }}
             data-testid="graph-toolbar-seed"
-          >
+           aria-label="Graph toolbar seed">
             <option value="">Seed…</option>
             {entities.map((entity) => (
               <option key={entity.id} value={entity.id}>
@@ -1498,7 +1498,7 @@ export function GraphWorkbench({
             value={hops}
             onChange={(event) => setHops(Number(event.target.value))}
             data-testid="graph-toolbar-hops"
-          >
+           aria-label="Graph toolbar hops">
             <option value={1}>1 hop</option>
             <option value={2}>2 hops</option>
             <option value={3}>3 hops</option>
@@ -1509,7 +1509,7 @@ export function GraphWorkbench({
             value={predicateFilter}
             onChange={(event) => setPredicateFilter(event.target.value)}
             data-testid="graph-predicate-filter"
-          >
+           aria-label="Graph predicate filter">
             <option value="">Predicate…</option>
             {availablePredicates.map((predicate) => (
               <option key={predicate} value={predicate}>
@@ -1525,7 +1525,7 @@ export function GraphWorkbench({
               setTemporalAxisLive(event.target.value === "recorded" ? "recorded" : "valid")
             }
             data-testid="graph-temporal-axis"
-          >
+           aria-label="Graph temporal axis">
             <option value="valid">Valid time</option>
             <option value="recorded">Recorded time</option>
           </select>
@@ -1536,7 +1536,7 @@ export function GraphWorkbench({
             onChange={(event) => setAsOf(event.target.value)}
             placeholder="as_of ISO"
             data-testid="graph-toolbar-asof"
-          />
+           aria-label="Graph toolbar asof" />
           <button
             type="button"
             className="rounded-[3px] border px-2 py-1 text-[11px]"
@@ -2312,7 +2312,7 @@ export function GraphWorkbench({
                 onChange={(event) => setEgoFrom(event.target.value)}
                 placeholder="2024-01-01T00:00:00Z"
                 data-testid="ego-from"
-              />
+               aria-label="Ego from" />
               <label className="block text-[10px] uppercase tracking-wider" style={{ color: "var(--text-faint)" }}>
                 To
               </label>
@@ -2323,7 +2323,7 @@ export function GraphWorkbench({
                 onChange={(event) => setEgoTo(event.target.value)}
                 placeholder="2024-12-01T00:00:00Z"
                 data-testid="ego-to"
-              />
+               aria-label="Ego to" />
               <label className="block text-[10px] uppercase tracking-wider" style={{ color: "var(--text-faint)" }}>
                 Depth
               </label>
@@ -2333,7 +2333,7 @@ export function GraphWorkbench({
                 value={egoDepth}
                 onChange={(event) => setEgoDepth(Number(event.target.value))}
                 data-testid="ego-depth"
-              >
+               aria-label="Ego depth">
                 {[1, 2, 3, 4, 5, 6].map((value) => (
                   <option key={value} value={value}>
                     {value}
@@ -2558,6 +2558,7 @@ function EntitySelect({
       value={value ?? ""}
       onChange={(event) => onChange(event.target.value || null)}
       data-testid={testId}
+      aria-label={testId === "path-source" ? "Path source" : testId === "path-target" ? "Path target" : "Search around anchor"}
     >
       <option value="">—</option>
       {entities.map((entity) => (

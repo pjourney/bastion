@@ -294,7 +294,7 @@ export function OqlStudio({
               className="min-w-0 rounded-[3px] border bg-transparent px-2 py-1 text-[11px] outline-none"
               style={{ borderColor: "var(--border)" }}
               data-testid="oql-view-name"
-            />
+             aria-label="Oql view name" />
             <input
               value={viewDescription}
               onChange={(event) => setViewDescription(event.target.value)}
@@ -302,11 +302,11 @@ export function OqlStudio({
               className="min-w-0 rounded-[3px] border bg-transparent px-2 py-1 text-[11px] outline-none"
               style={{ borderColor: "var(--border)" }}
               data-testid="oql-view-description"
-            />
+             aria-label="Oql view description" />
             <button
               type="button"
               className="rounded-[3px] px-2 py-1.5 text-[10px] font-medium"
-              style={{ background: "var(--accent)", color: "#f4f7fb" }}
+              style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
               onClick={() => void onSaveView()}
               disabled={!canSaveView({ name: viewName, query, busy })}
               data-testid="oql-save-view"
@@ -429,7 +429,7 @@ export function OqlStudio({
             className="mono w-full rounded-[3px] border bg-transparent px-3 py-2 text-[12px] outline-none"
             style={{ borderColor: "var(--border-strong)", background: "var(--bg-2)" }}
             data-testid="oql-editor"
-          />
+           aria-label="Oql editor" />
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-1.5 text-[10px]" style={{ color: "var(--text-faint)" }}>
               Ceiling
@@ -462,7 +462,7 @@ export function OqlStudio({
             <button
               type="button"
               className="rounded-[3px] px-3 py-1.5 text-[11px] font-medium"
-              style={{ background: "var(--accent)", color: "#f4f7fb" }}
+              style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
               onClick={() => void runQuery(query)}
               disabled={busy}
               data-testid="oql-run"
@@ -501,7 +501,7 @@ export function OqlStudio({
                 className="rounded-[2px] border px-1.5 py-0.5 mono text-[10px]"
                 style={{
                   borderColor: "var(--border)",
-                  color: chip.kind === "operator" ? "var(--accent)" : "var(--text-muted)",
+                  color: chip.kind === "operator" ? "var(--accent-text)" : "var(--text-muted)",
                   background: "var(--bg-2)",
                 }}
                 onClick={() => applyInsert(chip.insert)}
@@ -715,7 +715,7 @@ export function OqlStudio({
                           <button
                             type="button"
                             className="rounded-[2px] border px-2 py-0.5 text-[10px]"
-                            style={{ borderColor: "var(--border)", color: "var(--accent)" }}
+                            style={{ borderColor: "var(--border)", color: "var(--accent-text)" }}
                             onClick={() => onOpenInGraph(match.entity_id)}
                             data-testid={`oql-open-graph-${match.entity_id}`}
                           >

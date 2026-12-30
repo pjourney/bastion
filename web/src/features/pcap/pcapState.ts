@@ -31,7 +31,7 @@ export const PCAP_IOC_KINDS: ReadonlyArray<{ id: PcapIocKind; label: string }> =
 ];
 
 const PROTOCOL_TONES: Record<string, string> = {
-  DNS: PALETTE.accent,
+  DNS: PALETTE.accentText,
   TLS: PALETTE.warning,
   HTTP: PALETTE.success,
   TCP: PALETTE.textMuted,

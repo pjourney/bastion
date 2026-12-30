@@ -48,7 +48,7 @@ function MergeStatusBadge({ record }: { record: EntityMergeRecord }) {
       className="mono rounded-[2px] px-1.5 py-[1px] text-[10px] font-semibold uppercase tracking-wide"
       style={{
         background: isActive ? "var(--accent-soft)" : "var(--bg-2)",
-        color: isActive ? "var(--accent)" : "var(--text-faint)",
+        color: isActive ? "var(--accent-text)" : "var(--text-faint)",
         border: `1px solid ${isActive ? "var(--accent)" : "var(--border)"}`,
       }}
       data-testid={`merge-status-${record.id}`}
@@ -251,7 +251,7 @@ export function MergeLedgerPanel({
             <button
               type="button"
               className="mono rounded-[3px] px-2 py-0.5 text-[11px] font-medium"
-              style={{ background: "var(--accent)", color: "#f4f7fb" }}
+              style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
               onClick={() => onSelectEntity(restoredEntityId)}
               data-testid="jump-restored-entity"
             >
@@ -283,7 +283,7 @@ export function MergeLedgerPanel({
           <button
             type="button"
             className="rounded-[3px] px-3 py-1.5 text-[12px] font-medium"
-            style={{ background: "var(--accent)", color: "#f4f7fb" }}
+            style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
             onClick={() => {
               setCompareOpen(true);
               setError(null);
@@ -392,8 +392,8 @@ export function MergeLedgerPanel({
               type="button"
               className="rounded-[3px] px-3 py-1.5 text-[12px] font-medium"
               style={{
-                background: canSubmitMerge(draft) ? "var(--accent)" : "var(--bg-2)",
-                color: canSubmitMerge(draft) ? "#f4f7fb" : "var(--text-faint)",
+                background: canSubmitMerge(draft) ? "var(--accent-fill)" : "var(--bg-2)",
+                color: canSubmitMerge(draft) ? "var(--on-accent)" : "var(--text-faint)",
               }}
               disabled={busy || !canSubmitMerge(draft)}
               onClick={() => void onConfirmMerge()}
@@ -435,7 +435,7 @@ export function MergeLedgerPanel({
               className="rounded-[3px] px-2 py-1 text-[11px]"
               style={{
                 background: statusFilter === id ? "var(--accent-soft)" : "transparent",
-                color: statusFilter === id ? "var(--accent)" : "var(--text-muted)",
+                color: statusFilter === id ? "var(--accent-text)" : "var(--text-muted)",
                 border: `1px solid ${statusFilter === id ? "var(--accent)" : "var(--border)"}`,
               }}
               onClick={() => setStatusFilter(id)}
@@ -449,7 +449,7 @@ export function MergeLedgerPanel({
           <button
             type="button"
             className="rounded-[3px] px-2.5 py-1 text-[11px] font-medium"
-            style={{ border: "1px solid var(--accent)", color: "var(--accent)" }}
+            style={{ border: "1px solid var(--accent)", color: "var(--accent-text)" }}
             onClick={() => setCompareOpen(true)}
             data-testid="open-compare-merge-embedded"
           >
@@ -485,7 +485,7 @@ export function MergeLedgerPanel({
                 <button
                   type="button"
                   className="mono rounded-[3px] border px-2 py-0.5 font-medium"
-                  style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+                  style={{ borderColor: "var(--accent)", color: "var(--accent-text)" }}
                   onClick={() => onSelectEntity(record.kept_entity_id)}
                   data-testid={`survivor-chip-${record.id}`}
                 >
@@ -539,7 +539,7 @@ export function MergeLedgerPanel({
                     value={unmergeReason}
                     onChange={(event) => setUnmergeReason(event.target.value)}
                     data-testid={`unmerge-reason-${record.id}`}
-                  />
+                   aria-label="Required unmerge rationale" />
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -549,7 +549,7 @@ export function MergeLedgerPanel({
                           ? "var(--danger)"
                           : "var(--bg-1)",
                         color: canSubmitUnmerge(unmergeReason)
-                          ? "#f4f7fb"
+                          ? "var(--bg-canvas)"
                           : "var(--text-faint)",
                       }}
                       onClick={() => void onConfirmUnmerge(record)}

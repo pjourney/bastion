@@ -38,8 +38,8 @@ type Props = {
 const CONFIDENCE_TONE: Record<Confidence, string> = {
   unknown: "var(--text-muted)",
   low: "#c48b3b",
-  medium: "#4e80bd",
-  high: "#3d9970",
+  medium: "#74a2d8",
+  high: "#56b88a",
   confirmed: "var(--ok)",
 };
 
@@ -579,7 +579,7 @@ export function BriefingStudioView({
               <button
                 type="button"
                 className="rounded-[3px] px-2.5 py-1.5 text-[11px]"
-                style={{ border: "1px solid var(--accent)", color: "var(--accent)" }}
+                style={{ border: "1px solid var(--accent)", color: "var(--accent-text)" }}
                 disabled={!exportEnabled}
                 onClick={() => void onExport("html")}
                 data-testid="briefing-export-html"

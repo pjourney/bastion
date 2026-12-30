@@ -216,7 +216,7 @@ export function StixInteropStudio({
             className="mb-3 rounded-[3px] border px-3 py-2 text-[12px]"
             style={{
               borderColor: "rgba(201, 84, 84, 0.28)",
-              color: "#c95454",
+              color: "var(--danger)",
             }}
             data-testid="stix-error"
           >
@@ -325,7 +325,7 @@ export function StixInteropStudio({
                 value={state.query}
                 onChange={(event) => patch({ query: event.target.value })}
                 data-testid="stix-indicator-search"
-              />
+               aria-label="Stix indicator search" />
               <select
                 className="rounded-[3px] border px-2 py-1.5 text-[12px]"
                 style={{
@@ -336,7 +336,7 @@ export function StixInteropStudio({
                 value={state.typeFilter}
                 onChange={(event) => patch({ typeFilter: event.target.value })}
                 data-testid="stix-type-filter"
-              >
+               aria-label="Stix type filter">
                 <option value="all">All types</option>
                 {typeOptions.map((type) => (
                   <option key={type} value={type}>
@@ -354,7 +354,7 @@ export function StixInteropStudio({
                 value={state.tlpFilter}
                 onChange={(event) => patch({ tlpFilter: event.target.value })}
                 data-testid="stix-tlp-filter"
-              >
+               aria-label="Stix tlp filter">
                 <option value="all">All TLP</option>
                 {STIX_MARKING_OPTIONS.map((option) => (
                   <option key={option} value={option}>
@@ -435,6 +435,9 @@ export function StixInteropStudio({
 
             <pre
               className="mt-3 max-h-[280px] overflow-auto rounded-[3px] border p-3 text-[11px] mono"
+              tabIndex={0}
+              role="region"
+              aria-label="STIX bundle JSON"
               style={{
                 borderColor: "var(--border)",
                 background: "var(--bg-0)",
@@ -483,7 +486,7 @@ export function StixInteropStudio({
                   void onPickFile(event.target.files?.[0]);
                 }}
                 data-testid="stix-file-input"
-              />
+               aria-label="Stix file input" />
               <button
                 type="button"
                 className="rounded-[3px] border px-2.5 py-1.5 text-[11px] font-medium"
@@ -500,8 +503,8 @@ export function StixInteropStudio({
                 type="button"
                 className="rounded-[3px] px-2.5 py-1.5 text-[11px] font-medium"
                 style={{
-                  background: commitEnabled ? "var(--accent)" : "var(--bg-1)",
-                  color: commitEnabled ? "#f4f7fb" : "var(--text-faint)",
+                  background: commitEnabled ? "var(--accent-fill)" : "var(--bg-1)",
+                  color: commitEnabled ? "var(--on-accent)" : "var(--text-faint)",
                 }}
                 onClick={() => {
                   void onCommit();
@@ -528,7 +531,7 @@ export function StixInteropStudio({
                 })
               }
               data-testid="stix-import-payload"
-            />
+             aria-label="Stix import payload" />
 
             {state.importPreview && importSummary && conflicts && (
               <div className="mt-3" data-testid="stix-import-preview">

@@ -236,7 +236,7 @@ export function SchemaStudioPanel({
             value={ceiling}
             onChange={(event) => setCeiling(event.target.value as Marking)}
             data-testid="schema-ceiling"
-          >
+           aria-label="Schema ceiling">
             {MARKING_OPTIONS.map((marking) => (
               <option key={marking} value={marking}>
                 {marking.toUpperCase()}
@@ -277,7 +277,7 @@ export function SchemaStudioPanel({
           <button
             type="button"
             className="rounded-[3px] px-2 py-1 text-[11px] font-medium"
-            style={{ background: "var(--accent)", color: "#f4f7fb" }}
+            style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
             onClick={() => void onSave()}
             disabled={busy}
             data-testid="schema-save"
@@ -362,7 +362,7 @@ export function SchemaStudioPanel({
                 }}
                 spellCheck={false}
                 data-testid="schema-json-editor"
-              />
+               aria-label="Schema json editor" />
               <button
                 type="button"
                 className="mt-2 self-start rounded-[3px] border px-2 py-1 text-[11px]"
@@ -440,7 +440,7 @@ export function SchemaStudioPanel({
                             syncJsonFromDraft(next);
                           }}
                           data-testid={`schema-object-name-${objectIndex}`}
-                        />
+                         aria-label="object type name" />
                         <input
                           className="min-w-[160px] flex-[2] rounded-[3px] border bg-transparent px-2 py-1 text-[12px]"
                           style={{ borderColor: "var(--border)" }}
@@ -453,7 +453,7 @@ export function SchemaStudioPanel({
                             setDraft(next);
                             syncJsonFromDraft(next);
                           }}
-                        />
+                         aria-label="description" />
                         <button
                           type="button"
                           className="text-[11px]"
@@ -492,7 +492,7 @@ export function SchemaStudioPanel({
                                 syncJsonFromDraft(next);
                               }}
                               data-testid={`schema-property-key-${objectIndex}-${propertyIndex}`}
-                            />
+                             aria-label="property key" />
                             <select
                               className="rounded-[3px] border bg-transparent px-2 py-1 text-[11px]"
                               style={{ borderColor: "var(--border)" }}
@@ -513,6 +513,7 @@ export function SchemaStudioPanel({
                                 syncJsonFromDraft(next);
                               }}
                               data-testid={`schema-property-type-${objectIndex}-${propertyIndex}`}
+                              aria-label={`Property type ${objectIndex + 1}.${propertyIndex + 1}`}
                             >
                               {PROPERTY_VALUE_TYPE_OPTIONS.map((option) => (
                                 <option key={option} value={option}>
@@ -578,7 +579,7 @@ export function SchemaStudioPanel({
                                   syncJsonFromDraft(next);
                                 }}
                                 data-testid={`schema-property-enum-${objectIndex}-${propertyIndex}`}
-                              />
+                               aria-label="enum values (comma-separated)" />
                             )}
                             <input
                               className="md:col-span-3 rounded-[3px] border bg-transparent px-2 py-1 text-[12px]"
@@ -595,7 +596,7 @@ export function SchemaStudioPanel({
                                 setDraft(next);
                                 syncJsonFromDraft(next);
                               }}
-                            />
+                             aria-label="description" />
                           </div>
                         ))}
                         <button
@@ -658,7 +659,7 @@ export function SchemaStudioPanel({
                             syncJsonFromDraft(next);
                           }}
                           data-testid={`schema-link-kind-${linkIndex}`}
-                        />
+                         aria-label="link kind" />
                         <button
                           type="button"
                           className="text-[11px]"
@@ -685,7 +686,7 @@ export function SchemaStudioPanel({
                             setDraft(next);
                             syncJsonFromDraft(next);
                           }}
-                        />
+                         aria-label="allowed sources (comma-separated)" />
                         <input
                           className="rounded-[3px] border bg-transparent px-2 py-1 text-[12px]"
                           style={{ borderColor: "var(--border)" }}
@@ -698,7 +699,7 @@ export function SchemaStudioPanel({
                             setDraft(next);
                             syncJsonFromDraft(next);
                           }}
-                        />
+                         aria-label="allowed targets (comma-separated)" />
                       </div>
                       <label className="mt-2 flex items-center gap-1 text-[11px]">
                         <input
@@ -768,7 +769,7 @@ export function SchemaStudioPanel({
                     style={{
                       background: "rgba(78, 128, 189, 0.14)",
                       border: "1px solid var(--border)",
-                      color: "var(--accent)",
+                      color: "var(--accent-text)",
                     }}
                   >
                     {violation.entity_kind || "unknown"}
@@ -783,7 +784,7 @@ export function SchemaStudioPanel({
                 <button
                   type="button"
                   className="mono mt-1 text-[11px]"
-                  style={{ color: "var(--accent)" }}
+                  style={{ color: "var(--accent-text)" }}
                   onClick={() => onSelectEntity(violation.entity_id)}
                   data-testid={`schema-jump-${violation.entity_id}`}
                 >

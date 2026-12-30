@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDialogFocus } from "../lib/dialogFocus";
 import type { AppView, GlobalSearchHit, InvestigationSummary, Marking } from "../api/types";
 import { STUDIO_INTENTS, searchIntentsAndWorkflows } from "../features/workflows";
 import { NAV_CHORDS } from "../lib/shortcuts";
@@ -107,6 +108,13 @@ export function CommandPalette({
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus({
+    open,
+    containerRef: dialogRef,
+    onClose,
+    initialFocusRef: inputRef,
+  });
 
   const studioEntries = useMemo(() => listStudioPaletteEntries(), []);
 
@@ -235,8 +243,6 @@ export function CommandPalette({
     setGlobalHits([]);
     setSearchError(null);
     setSearchLoading(false);
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 10);
-    return () => window.clearTimeout(timer);
   }, [open]);
 
   useEffect(() => {
@@ -290,11 +296,6 @@ export function CommandPalette({
       return;
     }
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-        return;
-      }
       if (event.key === "ArrowDown") {
         event.preventDefault();
         setIndex((value) => Math.min(value + 1, Math.max(flatItems.length - 1, 0)));
@@ -335,6 +336,7 @@ export function CommandPalette({
   const studioIndexById = new Map(
     studioItems.map((item, itemIndex) => [item.id, workflowItems.length + itemIndex]),
   );
+  const activeOptionId = flatItems[index] ? `palette-option-${index}` : undefined;
 
   return (
     <div
@@ -347,8 +349,12 @@ export function CommandPalette({
       data-testid="command-palette"
     >
       <div
+        ref={dialogRef}
         className="w-full max-w-2xl overflow-hidden rounded-[4px] border shadow-2xl animate-fade-rise"
         style={{ background: "var(--bg-1)", borderColor: "var(--border-strong)" }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
       >
         <input
           ref={inputRef}
@@ -358,8 +364,20 @@ export function CommandPalette({
           className="w-full border-b bg-transparent px-4 py-3 text-[13px] outline-none"
           style={{ borderColor: "var(--border)" }}
           data-testid="palette-input"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-listbox"
+          aria-autocomplete="list"
+          aria-activedescendant={activeOptionId}
+          aria-label="Search workflows, studios, and cases"
         />
-        <ul className="max-h-[min(560px,62vh)] overflow-auto scroll-thin py-1" data-testid="palette-list">
+        <ul
+          id="palette-listbox"
+          role="listbox"
+          aria-label="Command palette results"
+          className="max-h-[min(560px,62vh)] overflow-auto scroll-thin py-1"
+          data-testid="palette-list"
+        >
           {flatItems.length === 0 && !searchLoading && (
             <li className="px-4 py-3 text-[12px]" style={{ color: "var(--text-faint)" }}>
               {showGlobalSection && searchError
@@ -382,7 +400,12 @@ export function CommandPalette({
                 {workflowItems.map((item, itemIndex) => {
                   const selected = itemIndex === index;
                   return (
-                    <li key={item.id}>
+                    <li
+                      key={item.id}
+                      id={`palette-option-${itemIndex}`}
+                      role="option"
+                      aria-selected={selected}
+                    >
                       <button
                         type="button"
                         className="flex w-full flex-col gap-0.5 px-4 py-2 text-left"
@@ -423,7 +446,12 @@ export function CommandPalette({
                     const itemIndex = studioIndexById.get(item.id) ?? 0;
                     const selected = itemIndex === index;
                     return (
-                      <li key={item.id}>
+                      <li
+                        key={item.id}
+                        id={`palette-option-${itemIndex}`}
+                        role="option"
+                        aria-selected={selected}
+                      >
                         <div
                           className="flex w-full items-center gap-2 px-3 py-1"
                           style={{
@@ -460,7 +488,7 @@ export function CommandPalette({
                                 style={{
                                   borderColor: "var(--border)",
                                   background: "var(--bg-2)",
-                                  color: "var(--accent)",
+                                  color: "var(--accent-text)",
                                 }}
                                 data-testid={`palette-chord-${item.viewId}`}
                               >
@@ -492,7 +520,12 @@ export function CommandPalette({
             const itemIndex = workflowItems.length + studioItems.length + offset;
             const selected = itemIndex === index;
             return (
-              <li key={item.id}>
+              <li
+                key={item.id}
+                id={`palette-option-${itemIndex}`}
+                role="option"
+                aria-selected={selected}
+              >
                 <button
                   type="button"
                   className="flex w-full items-center gap-3 px-4 py-2 text-left"
@@ -540,7 +573,12 @@ export function CommandPalette({
             const selected = itemIndex === index;
             const hit = item.hit;
             return (
-              <li key={item.id}>
+              <li
+                key={item.id}
+                id={`palette-option-${itemIndex}`}
+                role="option"
+                aria-selected={selected}
+              >
                 <button
                   type="button"
                   className="flex w-full flex-col gap-1 px-4 py-2 text-left"

@@ -234,7 +234,7 @@ export function WatchTriagePanel({
           <button
             type="button"
             className="rounded-[3px] px-2.5 py-1.5 text-[11px] font-medium"
-            style={{ background: "var(--accent)", color: "#f4f7fb" }}
+            style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
             onClick={() => void onEvaluate()}
             disabled={busy}
             data-testid="evaluate-watches"
@@ -365,7 +365,7 @@ export function WatchTriagePanel({
               value={name}
               onChange={(event) => setName(event.target.value)}
               data-testid="watch-name"
-            />
+             aria-label="Watch name" />
             <div className="grid grid-cols-2 gap-2">
               <select
                 className="rounded-[3px] border bg-transparent px-2 py-1.5 text-[12px]"
@@ -373,7 +373,7 @@ export function WatchTriagePanel({
                 value={severity}
                 onChange={(event) => setSeverity(event.target.value as WatchSeverity)}
                 data-testid="watch-severity"
-              >
+               aria-label="Watch severity">
                 {WATCH_SEVERITIES.map((item) => (
                   <option key={item} value={item}>
                     {item}
@@ -390,7 +390,7 @@ export function WatchTriagePanel({
                   )
                 }
                 data-testid="watch-condition-kind"
-              >
+               aria-label="Watch condition kind">
                 {CONDITION_KINDS.map((item) => (
                   <option key={item.kind} value={item.kind}>
                     {item.label}
@@ -407,7 +407,7 @@ export function WatchTriagePanel({
                   setDraft((current) => ({ ...current, query: event.target.value }))
                 }
                 data-testid="watch-oql-query"
-              />
+               aria-label="Watch oql query" />
             )}
             <div className="grid grid-cols-2 gap-2">
               <label className="text-[11px]" style={{ color: "var(--text-muted)" }}>
@@ -495,7 +495,7 @@ export function WatchTriagePanel({
             <button
               type="submit"
               className="rounded-[3px] px-3 py-1.5 text-[12px] font-medium"
-              style={{ background: "var(--accent)", color: "#f4f7fb" }}
+              style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
               disabled={busy}
               data-testid="add-watch-submit"
             >
@@ -520,7 +520,7 @@ export function WatchTriagePanel({
                   setStatusFilter(event.target.value as AlertStatusFilter)
                 }
                 data-testid="alert-status-filter"
-              >
+               aria-label="Alert status filter">
                 {ALERT_STATUS_FILTERS.map((status) => (
                   <option key={status} value={status}>
                     status: {status}
@@ -535,7 +535,7 @@ export function WatchTriagePanel({
                   setSeverityFilter(event.target.value as AlertSeverityFilter)
                 }
                 data-testid="alert-severity-filter"
-              >
+               aria-label="Alert severity filter">
                 {ALERT_SEVERITY_FILTERS.map((item) => (
                   <option key={item} value={item}>
                     severity: {item}
@@ -552,7 +552,7 @@ export function WatchTriagePanel({
               value={textQuery}
               onChange={(event) => setTextQuery(event.target.value)}
               data-testid="alert-text-filter"
-            />
+             aria-label="Alert text filter" />
           </div>
           <ul className="min-h-0 flex-1 overflow-auto" data-testid="alert-queue">
             {queue.length === 0 && (
@@ -601,7 +601,7 @@ export function WatchTriagePanel({
                         className="mono rounded-[2px] px-1.5 py-[1px] text-[10px]"
                         style={{
                           border: "1px solid var(--border)",
-                          color: "var(--accent)",
+                          color: "var(--accent-text)",
                         }}
                         onClick={() => onSelectEntity(entityId)}
                         data-testid={`alert-entity-${entityId}`}
@@ -625,7 +625,7 @@ export function WatchTriagePanel({
                         }))
                       }
                       data-testid={`triage-note-${item.id}`}
-                    />
+                     aria-label="Analyst triage note / rationale" />
                     <div className="flex flex-wrap gap-1">
                       {item.status === "open" && (
                         <button

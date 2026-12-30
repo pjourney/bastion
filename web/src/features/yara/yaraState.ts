@@ -9,7 +9,7 @@ export const YARA_SEVERITY_TONES: Record<string, { fg: string; bg: string; borde
   critical: { fg: PALETTE.danger, bg: PALETTE.dangerSoft, border: PALETTE.dangerBorder },
   high: { fg: PALETTE.danger, bg: PALETTE.dangerSoft, border: PALETTE.dangerBorder },
   medium: { fg: PALETTE.warning, bg: PALETTE.warningSoft, border: PALETTE.warningBorder },
-  low: { fg: PALETTE.accent, bg: PALETTE.accentSoft, border: PALETTE.accentFocus },
+  low: { fg: PALETTE.accentText, bg: PALETTE.accentSoft, border: PALETTE.accentFocus },
   info: { fg: PALETTE.textMuted, bg: "rgba(156, 166, 184, 0.12)", border: "rgba(156, 166, 184, 0.28)" },
 };
 

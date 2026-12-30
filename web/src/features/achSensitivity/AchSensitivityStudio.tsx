@@ -138,7 +138,7 @@ export function AchSensitivityStudio({
           placeholder="Search visible evidence"
           data-testid="ach-sens-query"
           onChange={(event) => patch({ query: event.target.value })}
-        />
+         aria-label="Ach sens query" />
         <button type="button" className={CONTROL} style={{ borderColor: "var(--border)" }} onClick={() => onOpenStudio("ach")}>
           ACH Matrix
         </button>
@@ -318,6 +318,7 @@ export function AchSensitivityStudio({
                             excludedEvidenceIds: toggleExcludedEvidence(ui.excludedEvidenceIds, row.evidence_id),
                           })
                         }
+                        aria-label={`Exclude evidence ${row.label}`}
                       />
                     </td>
                     <td className="px-3 py-2">{row.label}</td>
@@ -366,7 +367,7 @@ export function AchSensitivityStudio({
                 value={ui.overrideEvidenceId}
                 data-testid="ach-sens-override-evidence"
                 onChange={(event) => patch({ overrideEvidenceId: event.target.value })}
-              >
+               aria-label="Ach sens override evidence">
                 <option value="">Evidence</option>
                 {leaveOneOut.map((row) => (
                   <option key={row.evidence_id} value={row.evidence_id}>
@@ -380,7 +381,7 @@ export function AchSensitivityStudio({
                 value={ui.overrideHypothesisId}
                 data-testid="ach-sens-override-hypothesis"
                 onChange={(event) => patch({ overrideHypothesisId: event.target.value })}
-              >
+               aria-label="Ach sens override hypothesis">
                 <option value="">Hypothesis</option>
                 {view.baseline_ranking.map((row) => (
                   <option key={row.hypothesis_id} value={row.hypothesis_id}>
@@ -399,7 +400,7 @@ export function AchSensitivityStudio({
                     patch({ overrideRating: rating });
                   }
                 }}
-              >
+               aria-label="Ach sens override rating">
                 <option value="consistent">Consistent</option>
                 <option value="inconsistent">Inconsistent</option>
                 <option value="neutral">Neutral</option>

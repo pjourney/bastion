@@ -86,7 +86,7 @@ export function TopBar({
             className="mono inline-flex items-center rounded-[3px] border px-2 py-1 text-[11px]"
             style={{
               borderColor: "var(--accent)",
-              color: "var(--accent)",
+              color: "var(--accent-text)",
               background: "var(--accent-soft)",
             }}
             data-testid="pending-chord"
@@ -102,6 +102,7 @@ export function TopBar({
             className="inline-flex items-center rounded-[3px] border px-2 py-1 text-[11px]"
             style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
             title="Keyboard shortcuts (?)"
+            aria-label="Keyboard shortcuts"
             data-testid="open-shortcut-help"
           >
             ?
@@ -138,11 +139,12 @@ export function TopBar({
             className="inline-flex items-center gap-1.5 rounded-[3px] border px-2 py-1 text-[11px]"
             style={{
               borderColor: pendingProposalCount > 0 ? "var(--accent)" : "var(--border)",
-              color: pendingProposalCount > 0 ? "var(--accent)" : "var(--text-muted)",
+              color: pendingProposalCount > 0 ? "var(--accent-text)" : "var(--text-muted)",
               background: pendingProposalCount > 0 ? "var(--accent-soft)" : "transparent",
             }}
             data-testid="proposal-badge"
             title="Proposal review queue"
+            aria-label={`${pendingProposalCount} proposals queued`}
           >
             <Inbox size={12} />
             <span>{pendingProposalCount}</span>
@@ -155,6 +157,7 @@ export function TopBar({
           className="inline-flex items-center gap-1.5 rounded-[3px] border px-2 py-1 text-[11px] transition-colors hover:border-[var(--border-strong)]"
           style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
           title="Command palette (Ctrl/Cmd+K)"
+          aria-label="Ctrl+K command palette"
           data-testid="open-palette"
         >
           <Command size={12} />

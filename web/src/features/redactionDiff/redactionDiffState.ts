@@ -191,7 +191,7 @@ export function statusTone(status: RedactionDiffStatus): string {
     case "pruned":
       return PALETTE.warning;
     case "scrubbed":
-      return PALETTE.accent;
+      return PALETTE.accentText;
   }
 }
 

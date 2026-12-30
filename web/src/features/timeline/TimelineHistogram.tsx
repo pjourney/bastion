@@ -19,7 +19,13 @@ export function TimelineHistogram({
   const barWidth = width / Math.max(buckets.length, 1);
 
   return (
-    <div className="w-full overflow-x-auto" data-testid="timeline-histogram">
+    <div
+      className="w-full overflow-x-auto"
+      data-testid="timeline-histogram"
+      tabIndex={0}
+      role="region"
+      aria-label="Event density histogram"
+    >
       <svg
         role="img"
         aria-label="Event density histogram"

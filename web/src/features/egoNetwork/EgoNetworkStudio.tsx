@@ -151,7 +151,7 @@ export function EgoNetworkStudio({
           value={ui.seedEntityId ?? ""}
           onChange={(event) => patch({ seedEntityId: event.target.value || null })}
           data-testid="ego-network-seed-selector"
-        >
+         aria-label="Ego network seed selector">
           <option value="">Select seed entity</option>
           {selectorOptions.map((option) => (
             <option key={option.id} value={option.id}>
@@ -167,7 +167,7 @@ export function EgoNetworkStudio({
               className="rounded-[3px] border px-2 py-1 text-[12px]"
               style={{
                 borderColor: ui.hops === hop ? "var(--accent)" : "var(--border)",
-                color: ui.hops === hop ? "var(--accent)" : "var(--text)",
+                color: ui.hops === hop ? "var(--accent-text)" : "var(--text)",
               }}
               onClick={() => patch({ hops: hop })}
               data-testid={`ego-network-hop-${hop}`}
@@ -184,7 +184,7 @@ export function EgoNetworkStudio({
             patch({ direction: event.target.value as EgoNetworkUiState["direction"] })
           }
           data-testid="ego-network-direction"
-        >
+         aria-label="Ego network direction">
           <option value="both">Both</option>
           <option value="outbound">Outbound</option>
           <option value="inbound">Inbound</option>
@@ -195,7 +195,7 @@ export function EgoNetworkStudio({
           value={ui.maxNodes}
           onChange={(event) => patch({ maxNodes: Number(event.target.value) || DEFAULT_EGO_NETWORK_NODES })}
           data-testid="ego-network-max-nodes"
-        >
+         aria-label="Ego network max nodes">
           {NODE_CHOICES.map((value) => (
             <option key={value} value={value}>
               {value} nodes

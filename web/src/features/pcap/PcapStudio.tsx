@@ -226,7 +226,7 @@ export function PcapStudio({ client, caseId, caseMarking = "tlp:clear" }: Props)
                 void onUpload(file);
               }
             }}
-          />
+           aria-label="Pcap upload" />
         </label>
         <button
           type="button"
@@ -249,7 +249,7 @@ export function PcapStudio({ client, caseId, caseMarking = "tlp:clear" }: Props)
               void analyze(filter);
             }
           }}
-        />
+         aria-label="Pcap filter" />
         <span
           data-testid="pcap-filter-badge"
           className="rounded-[3px] px-2 py-1 text-[11px]"
@@ -345,7 +345,14 @@ function PacketList({
   onSelect: (number: number) => void;
 }) {
   return (
-    <div className="min-h-0 overflow-auto border-b" style={{ borderColor: "var(--border)" }} data-testid="pcap-packet-list">
+    <div
+      className="min-h-0 overflow-auto border-b"
+      style={{ borderColor: "var(--border)" }}
+      data-testid="pcap-packet-list"
+      tabIndex={0}
+      role="region"
+      aria-label="Packet list"
+    >
       <table className="w-full border-collapse text-left text-[12px]">
         <thead className="sticky top-0" style={{ background: "var(--bg-2)" }}>
           <tr>
@@ -395,7 +402,14 @@ function ProtocolTree({
   onToggle: (name: string) => void;
 }) {
   return (
-    <div className="min-h-0 overflow-auto border-b px-3 py-2" style={{ borderColor: "var(--border)" }} data-testid="pcap-protocol-tree">
+    <div
+      className="min-h-0 overflow-auto border-b px-3 py-2"
+      style={{ borderColor: "var(--border)" }}
+      data-testid="pcap-protocol-tree"
+      tabIndex={0}
+      role="region"
+      aria-label="Protocol tree"
+    >
       <div className="mb-1 text-[11px] uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
         Protocol Tree
       </div>
@@ -434,7 +448,13 @@ function ProtocolTree({
 function HexViewer({ packet }: { packet: PcapPacket | null }) {
   const rows = packet ? hexDumpRows(packet.hex, packet.ascii) : [];
   return (
-    <div className="min-h-0 overflow-auto px-3 py-2" data-testid="pcap-hex-viewer">
+    <div
+      className="min-h-0 overflow-auto px-3 py-2"
+      data-testid="pcap-hex-viewer"
+      tabIndex={0}
+      role="region"
+      aria-label="Hex and ASCII dump"
+    >
       <div className="mb-1 text-[11px] uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
         Hex & ASCII
       </div>
@@ -447,7 +467,13 @@ function HexViewer({ packet }: { packet: PcapPacket | null }) {
 
 function FlowsTable({ report }: { report: PcapAnalysisReport | null }) {
   return (
-    <div className="min-h-0 flex-1 overflow-auto px-3 py-2" data-testid="pcap-flows">
+    <div
+      className="min-h-0 flex-1 overflow-auto px-3 py-2"
+      data-testid="pcap-flows"
+      tabIndex={0}
+      role="region"
+      aria-label="Flow table"
+    >
       <table className="w-full border-collapse text-left text-[12px]">
         <thead>
           <tr>
@@ -487,7 +513,13 @@ function FlowsTable({ report }: { report: PcapAnalysisReport | null }) {
 
 function HierarchyTable({ report }: { report: PcapAnalysisReport | null }) {
   return (
-    <div className="min-h-0 flex-1 overflow-auto px-3 py-2" data-testid="pcap-hierarchy">
+    <div
+      className="min-h-0 flex-1 overflow-auto px-3 py-2"
+      data-testid="pcap-hierarchy"
+      tabIndex={0}
+      role="region"
+      aria-label="Protocol hierarchy"
+    >
       <table className="w-full border-collapse text-left text-[12px]">
         <thead>
           <tr>
@@ -531,7 +563,13 @@ function IocPromotePanel({
   onPromote: () => void;
 }) {
   return (
-    <div className="min-h-0 flex-1 overflow-auto px-3 py-2" data-testid="pcap-iocs">
+    <div
+      className="min-h-0 flex-1 overflow-auto px-3 py-2"
+      data-testid="pcap-iocs"
+      tabIndex={0}
+      role="region"
+      aria-label="Extracted IOCs"
+    >
       <div className="mb-2 flex gap-2">
         <button
           type="button"

@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { useDialogFocus } from "../../lib/dialogFocus";
 import { GUIDED_WORKFLOWS } from "./workflowCatalog";
 
 type Props = {
@@ -7,6 +9,15 @@ type Props = {
 };
 
 export function WorkflowLauncher({ open, onClose, onStartWorkflow }: Props) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useDialogFocus({
+    open,
+    containerRef: dialogRef,
+    onClose,
+    initialFocusRef: closeRef,
+  });
+
   if (!open) {
     return null;
   }
@@ -22,9 +33,11 @@ export function WorkflowLauncher({ open, onClose, onStartWorkflow }: Props) {
       data-testid="workflow-launcher"
     >
       <div
+        ref={dialogRef}
         className="w-full max-w-3xl overflow-hidden rounded-[4px] border shadow-2xl animate-fade-rise"
         style={{ background: "var(--bg-1)", borderColor: "var(--border-strong)" }}
         role="dialog"
+        aria-modal="true"
         aria-labelledby="workflow-launcher-title"
       >
         <div className="border-b px-5 py-4" style={{ borderColor: "var(--border)" }}>
@@ -62,7 +75,7 @@ export function WorkflowLauncher({ open, onClose, onStartWorkflow }: Props) {
               <button
                 type="button"
                 className="mt-3 self-start rounded-[3px] px-2.5 py-1 text-[11px] font-semibold"
-                style={{ background: "var(--accent)", color: "var(--on-accent)" }}
+                style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
                 data-testid={`workflow-start-${workflow.id}`}
                 onClick={() => {
                   onStartWorkflow(workflow.id);
@@ -76,6 +89,7 @@ export function WorkflowLauncher({ open, onClose, onStartWorkflow }: Props) {
         </ul>
         <div className="flex justify-end border-t px-4 py-2" style={{ borderColor: "var(--border)" }}>
           <button
+            ref={closeRef}
             type="button"
             className="rounded-[3px] px-2 py-1 text-[11px]"
             style={{ color: "var(--text-muted)" }}

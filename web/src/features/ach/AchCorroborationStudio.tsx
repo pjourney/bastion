@@ -352,7 +352,7 @@ export function AchCorroborationStudio({
               className="rounded-[3px] border bg-transparent px-2 py-1.5 text-[12px] outline-none"
               style={{ borderColor: "var(--border)" }}
               data-testid="ach-title-input"
-            />
+             aria-label="Ach title input" />
             <textarea
               value={statement}
               onChange={(event) => setStatement(event.target.value)}
@@ -361,12 +361,12 @@ export function AchCorroborationStudio({
               className="rounded-[3px] border bg-transparent px-2 py-1.5 text-[12px] outline-none"
               style={{ borderColor: "var(--border)" }}
               data-testid="ach-statement-input"
-            />
+             aria-label="Ach statement input" />
             <div>
               <button
                 type="button"
                 className="rounded-[3px] px-3 py-1.5 text-[11px] font-medium"
-                style={{ background: "var(--accent)", color: "#f4f7fb" }}
+                style={{ background: "var(--accent-fill)", color: "var(--on-accent)" }}
                 onClick={() => void onCreate()}
                 disabled={busy || !title.trim()}
                 data-testid="ach-create-submit"
@@ -397,7 +397,7 @@ export function AchCorroborationStudio({
               style={{
                 borderColor: ui.diagnosticOnly ? "rgba(78,128,189,0.40)" : "var(--border)",
                 background: ui.diagnosticOnly ? "rgba(78,128,189,0.14)" : "transparent",
-                color: ui.diagnosticOnly ? "#4e80bd" : "var(--text-muted)",
+                color: ui.diagnosticOnly ? "var(--accent-text)" : "var(--text-muted)",
               }}
               onClick={() => patch({ diagnosticOnly: !ui.diagnosticOnly })}
               data-testid="ach-diagnostic-only"
@@ -466,6 +466,7 @@ export function AchCorroborationStudio({
                               )
                             }
                             data-testid={`ach-status-${row.seq}`}
+                            aria-label={`Hypothesis ${row.seq} status`}
                           >
                             {STATUS_OPTIONS.map((status) => (
                               <option key={status} value={status}>
@@ -534,7 +535,7 @@ export function AchCorroborationStudio({
                                 <span
                                   className="mono rounded-[2px] px-1.5 py-[1px] text-[9px] font-semibold tracking-wide"
                                   style={{
-                                    color: "#4e80bd",
+                                    color: "var(--accent-text)",
                                     background: "rgba(78, 128, 189, 0.14)",
                                     border: "1px solid rgba(78, 128, 189, 0.28)",
                                   }}
@@ -561,7 +562,7 @@ export function AchCorroborationStudio({
                                 <span
                                   className="mono rounded-[2px] px-1.5 py-[1px] text-[9px] font-semibold"
                                   style={{
-                                    color: "#c95454",
+                                    color: "var(--danger)",
                                     background: "rgba(201, 84, 84, 0.12)",
                                     border: "1px solid rgba(201, 84, 84, 0.28)",
                                   }}
@@ -801,7 +802,7 @@ export function AchCorroborationStudio({
                     })
                   }
                   data-testid="ach-claim-bucket"
-                >
+                 aria-label="Ach claim bucket">
                   <option value="all">All claims</option>
                   <option value="corroborated">Corroborated</option>
                   <option value="contested">Contested</option>
@@ -932,9 +933,9 @@ function ClaimCard({
   const entityId = item.claim.entity_id;
   const tone =
     item.bucket === "corroborated"
-      ? { fg: "#3d9970", bg: "rgba(61,153,112,0.12)" }
+      ? { fg: "#56b88a", bg: "rgba(61,153,112,0.12)" }
       : item.bucket === "contested"
-        ? { fg: "#c95454", bg: "rgba(201,84,84,0.12)" }
+        ? { fg: "var(--danger)", bg: "rgba(201,84,84,0.12)" }
         : { fg: "#c48b3b", bg: "rgba(196,139,59,0.09)" };
   return (
     <div
@@ -997,12 +998,12 @@ function ClaimCard({
 function StatusBadge({ status }: { status: HypothesisStatus }) {
   const tone =
     status === "supported"
-      ? { fg: "#3d9970", bg: "rgba(61,153,112,0.12)" }
+      ? { fg: "#56b88a", bg: "rgba(61,153,112,0.12)" }
       : status === "refuted"
-        ? { fg: "#c95454", bg: "rgba(201,84,84,0.12)" }
+        ? { fg: "var(--danger)", bg: "rgba(201,84,84,0.12)" }
         : status === "archived"
-          ? { fg: "#6b7588", bg: "rgba(107,117,136,0.12)" }
-          : { fg: "#4e80bd", bg: "rgba(78,128,189,0.14)" };
+          ? { fg: "var(--text-faint)", bg: "rgba(107,117,136,0.12)" }
+          : { fg: "var(--accent-text)", bg: "rgba(78,128,189,0.14)" };
   return (
     <span
       className="mono rounded-[2px] px-1.5 py-[1px] text-[9px] font-semibold uppercase tracking-wide"
@@ -1031,13 +1032,13 @@ function cellStyle(cell: CellScore): CSSProperties {
   switch (cell) {
     case "C":
       return {
-        color: "#3d9970",
+        color: "#56b88a",
         borderColor: "rgba(61, 153, 112, 0.28)",
         background: "rgba(61, 153, 112, 0.12)",
       };
     case "I":
       return {
-        color: "#c95454",
+        color: "var(--danger)",
         borderColor: "rgba(201, 84, 84, 0.28)",
         background: "rgba(201, 84, 84, 0.12)",
       };

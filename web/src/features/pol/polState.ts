@@ -456,7 +456,7 @@ export function severityTone(severity: BurstSeverity): string {
     case "High":
       return "var(--warn)";
     case "Elevated":
-      return "var(--accent)";
+      return "var(--accent-text)";
   }
 }
 

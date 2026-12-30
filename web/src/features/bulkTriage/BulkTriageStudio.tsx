@@ -121,8 +121,8 @@ export function BulkTriageStudio({
               value={ui.search}
               onChange={(event) => patch({ search: event.target.value })}
               data-testid="bulk-triage-search"
-            />
-            <select className={CONTROL} value={ui.kind} onChange={(event) => patch({ kind: event.target.value })} data-testid="bulk-triage-kind">
+             aria-label="Bulk triage search" />
+            <select className={CONTROL} value={ui.kind} onChange={(event) => patch({ kind: event.target.value })} data-testid="bulk-triage-kind" aria-label="Bulk triage kind">
               <option value="">All kinds</option>
               {kinds.map((kind) => (
                 <option key={kind} value={kind}>
@@ -135,7 +135,7 @@ export function BulkTriageStudio({
               value={ui.provenance}
               onChange={(event) => patch({ provenance: event.target.value as Provenance | "" })}
               data-testid="bulk-triage-provenance"
-            >
+             aria-label="Bulk triage provenance">
               <option value="">All provenance</option>
               {PROVENANCES.map((provenance) => (
                 <option key={provenance} value={provenance}>
@@ -148,7 +148,7 @@ export function BulkTriageStudio({
               value={ui.marking}
               onChange={(event) => patch({ marking: event.target.value as Marking | "" })}
               data-testid="bulk-triage-marking"
-            >
+             aria-label="Bulk triage marking">
               <option value="">All markings</option>
               {TLP_OPTIONS.map((marking) => (
                 <option key={marking} value={marking}>
@@ -156,7 +156,7 @@ export function BulkTriageStudio({
                 </option>
               ))}
             </select>
-            <select className={CONTROL} value={ui.tag} onChange={(event) => patch({ tag: event.target.value })} data-testid="bulk-triage-tag">
+            <select className={CONTROL} value={ui.tag} onChange={(event) => patch({ tag: event.target.value })} data-testid="bulk-triage-tag" aria-label="Bulk triage tag">
               <option value="">All tags</option>
               {tags.map((tag) => (
                 <option key={tag} value={tag}>
@@ -188,7 +188,7 @@ export function BulkTriageStudio({
             <table className="w-full text-left text-[12px]">
               <thead>
                 <tr>
-                  <th className="p-1"> </th>
+                  <th className="p-1">Select</th>
                   <th className="p-1">Entity</th>
                   <th className="p-1">Kind</th>
                   <th className="p-1">Provenance</th>
@@ -209,6 +209,7 @@ export function BulkTriageStudio({
                         checked={ui.selectedIds.includes(entity.id)}
                         onChange={() => patch({ selectedIds: toggleSelected(ui.selectedIds, entity.id) })}
                         data-testid={`bulk-triage-check-${entity.id}`}
+                        aria-label={`Select ${entityDisplayName(entity)}`}
                       />
                     </td>
                     <td className="p-1">
@@ -238,7 +239,7 @@ export function BulkTriageStudio({
               value={ui.operation}
               onChange={(event) => patch({ operation: event.target.value as BulkTriageOperationKind })}
               data-testid="bulk-triage-operation"
-            >
+             aria-label="Bulk triage operation">
               {BULK_TRIAGE_OPERATIONS.map((operation) => (
                 <option key={operation} value={operation}>
                   {OPERATION_LABELS[operation]}
@@ -251,7 +252,7 @@ export function BulkTriageStudio({
                 value={ui.markingValue}
                 onChange={(event) => patch({ markingValue: event.target.value as Marking })}
                 data-testid="bulk-triage-marking-value"
-              >
+               aria-label="Bulk triage marking value">
                 {TLP_OPTIONS.map((marking) => (
                   <option key={marking} value={marking}>
                     {marking}
@@ -266,7 +267,7 @@ export function BulkTriageStudio({
                 value={ui.tagsText}
                 onChange={(event) => patch({ tagsText: event.target.value })}
                 data-testid="bulk-triage-tags"
-              />
+               aria-label="Bulk triage tags" />
             )}
             {ui.operation === "set_confidence" && (
               <input
@@ -274,7 +275,7 @@ export function BulkTriageStudio({
                 value={ui.confidence}
                 onChange={(event) => patch({ confidence: event.target.value })}
                 data-testid="bulk-triage-confidence"
-              />
+               aria-label="Bulk triage confidence" />
             )}
             {ui.operation === "append_analyst_note" && (
               <textarea
@@ -283,7 +284,7 @@ export function BulkTriageStudio({
                 value={ui.note}
                 onChange={(event) => patch({ note: event.target.value })}
                 data-testid="bulk-triage-note"
-              />
+               aria-label="Bulk triage note" />
             )}
             {ui.operation === "add_to_watchlist" && (
               <>
@@ -293,14 +294,14 @@ export function BulkTriageStudio({
                   value={ui.watchlistName}
                   onChange={(event) => patch({ watchlistName: event.target.value })}
                   data-testid="bulk-triage-watchlist"
-                />
+                 aria-label="Bulk triage watchlist" />
                 <input
                   className={`${CONTROL} mb-2 w-full`}
                   placeholder="Optional rationale"
                   value={ui.rationale}
                   onChange={(event) => patch({ rationale: event.target.value })}
                   data-testid="bulk-triage-rationale"
-                />
+                 aria-label="Bulk triage rationale" />
               </>
             )}
             <input
@@ -309,7 +310,7 @@ export function BulkTriageStudio({
               value={ui.reason}
               onChange={(event) => patch({ reason: event.target.value })}
               data-testid="bulk-triage-reason"
-            />
+             aria-label="Bulk triage reason" />
             <button
               type="button"
               className={CONTROL}
