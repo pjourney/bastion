@@ -49,6 +49,8 @@ pub mod agent;
 pub mod api;
 pub mod app;
 pub mod bastion_showcase;
+#[cfg(test)]
+mod case_open_http;
 pub mod cli;
 pub mod collectors;
 pub mod compat;
