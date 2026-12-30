@@ -233,7 +233,7 @@ describe("GraphAnalyticsStudio", () => {
     expect(onOpenInGraph).toHaveBeenCalledWith("e1");
   });
 
-  it("shows an approximate betweenness badge for sampled reports", async () => {
+  it("toggles the approximate badge with the selected metric", async () => {
     const sampled: CentralityReport = {
       ...centrality,
       method: "sampled",
@@ -252,9 +252,23 @@ describe("GraphAnalyticsStudio", () => {
         onSelectEntity={vi.fn()}
       />,
     );
+    await screen.findByTestId("analytics-leaderboard");
+    expect(screen.queryByTestId("centrality-approx-badge")).not.toBeInTheDocument();
+    expect(screen.getByTestId("centrality-exact-badge")).toHaveTextContent("Exact");
+
+    await userEvent.selectOptions(screen.getByTestId("analytics-metric"), "betweenness");
     const badge = await screen.findByTestId("centrality-approx-badge");
     expect(badge).toHaveTextContent("Approximate (512 pivots)");
     expect(badge).toHaveAttribute("title", expect.stringContaining("512 seeded pivots"));
+    expect(screen.queryByTestId("centrality-exact-badge")).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByTestId("analytics-metric"), "pagerank");
+    expect(screen.queryByTestId("centrality-approx-badge")).not.toBeInTheDocument();
+    expect(screen.getByTestId("centrality-exact-badge")).toHaveTextContent("Exact");
+
+    await userEvent.selectOptions(screen.getByTestId("analytics-metric"), "core_number");
+    expect(screen.queryByTestId("centrality-approx-badge")).not.toBeInTheDocument();
+    expect(screen.getByTestId("centrality-exact-badge")).toHaveTextContent("Exact");
   });
 
   it("runs shortest-path search and highlights path entities", async () => {

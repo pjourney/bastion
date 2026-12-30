@@ -90,6 +90,7 @@ pub struct ExportOptions {
 pub struct ExportAnalytics {
     pub pagerank: BTreeMap<Uuid, f64>,
     pub betweenness: BTreeMap<Uuid, f64>,
+    pub betweenness_method: crate::model::BetweennessMethod,
     pub k_core: BTreeMap<Uuid, usize>,
     pub community: BTreeMap<Uuid, usize>,
 }
@@ -99,9 +100,14 @@ impl ExportAnalytics {
         Self {
             pagerank: BTreeMap::new(),
             betweenness: BTreeMap::new(),
+            betweenness_method: crate::model::BetweennessMethod::Exact,
             k_core: BTreeMap::new(),
             community: BTreeMap::new(),
         }
+    }
+
+    pub fn betweenness_method_label(&self) -> String {
+        self.betweenness_method.label()
     }
 }
 
@@ -232,6 +238,7 @@ fn compute_analytics(data: &InvestigationData) -> ExportAnalytics {
     ExportAnalytics {
         pagerank,
         betweenness,
+        betweenness_method: centrality.betweenness_method,
         k_core,
         community,
     }

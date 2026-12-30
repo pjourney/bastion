@@ -146,7 +146,7 @@ The domain type and HTTP/CLI JSON carry an enum so an approximate result cannot 
 
 PageRank and k-core stay exact. After the dense rewrite they are not the 100k bottleneck: PageRank ≈ 437 ms, k-core ≈ 990 ms, sampled Brandes ≈ 6.2 s, full report ≈ 7.8 s.
 
-The web UI starts `POST …/graph/centrality/jobs`, polls progress, and can cancel. `GET …/graph/centrality` remains the synchronous CLI/script path.
+The web UI starts `POST …/graph/centrality/jobs`, polls progress, and can cancel. `GET …/graph/centrality` remains the synchronous CLI/script path. Network Analytics shows the approximate badge only while Betweenness is the selected ranking; PageRank, degree, and k-core stay labeled exact.
 
 ### Quality (synth 10k, sampled vs exact)
 

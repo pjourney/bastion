@@ -19,7 +19,7 @@ import type {
   MotifsReport,
   ShortestPathsReport,
 } from "../../api/types";
-import { BetweennessMethodBadge, centralityProgressLabel } from "./BetweennessMethodBadge";
+import { CentralityMetricBadge, centralityProgressLabel } from "./BetweennessMethodBadge";
 import { MarkingPill } from "../../components/MarkingPill";
 import {
   ANALYTICS_PANEL_OPTIONS,
@@ -475,7 +475,7 @@ function KeyPlayersPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-[13px] font-semibold tracking-tight">Key Players · Centrality</h2>
-          {centrality && <BetweennessMethodBadge report={centrality} />}
+          {centrality && <CentralityMetricBadge report={centrality} metric={metric} />}
         </div>
         <select
           value={metric}

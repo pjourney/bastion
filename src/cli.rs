@@ -7297,7 +7297,7 @@ fn graph_centrality_command(
         return print_json(&report);
     }
     println!(
-        "CENTRALITY  entities={}  edges={}  max_core={}  iterations={}  converged={}  betweenness={}",
+        "CENTRALITY  entities={}  edges={}  max_core={}  iterations={}  converged={}  pagerank=exact  k-core=exact  betweenness={}",
         report.entity_count,
         report.edge_count,
         report.max_core,
